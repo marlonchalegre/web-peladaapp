@@ -378,9 +378,7 @@ describe("PeladaTeamsMobileView", () => {
       screen.queryByRole("button", { name: "Ações do jogador" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("NOVA PELADA")).not.toBeInTheDocument();
-    expect(
-      screen.queryByLabelText("Goleiros fixos"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Goleiros fixos")).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("invite-player-button"),
     ).not.toBeInTheDocument();
