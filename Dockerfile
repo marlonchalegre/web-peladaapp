@@ -1,5 +1,5 @@
 # Frontend dev image - runs Vite
-FROM node:20-alpine AS dev
+FROM node:22-alpine AS dev
 ARG TARGETARCH
 WORKDIR /app
 # Use BuildKit cache for npm
@@ -15,7 +15,7 @@ EXPOSE 8080
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "8080"]
 
 # Frontend prod image - builds then serves via nginx
-FROM --platform=$BUILDPLATFORM node:20-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 ARG TARGETARCH
 ARG VITE_APP_VERSION=dev
 ARG VITE_GOOGLE_ANALYTICS_ID
