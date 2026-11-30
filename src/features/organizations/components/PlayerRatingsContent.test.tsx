@@ -111,7 +111,7 @@ describe("PlayerRatingsContent", () => {
     expect(screen.getByText("User 200")).toBeDefined();
 
     // Go to next page
-    const nextButton = screen.getByTitle("Go to next page");
+    const nextButton = screen.getByLabelText(/go to next page/i);
     fireEvent.click(nextButton);
 
     // Header + 5 items
