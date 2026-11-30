@@ -125,7 +125,7 @@ describe("MembersSection", () => {
     );
 
     // Go to next page
-    const nextButton = screen.getByTitle("Go to next page");
+    const nextButton = screen.getByLabelText(/go to next page/i);
     fireEvent.click(nextButton);
 
     expect(defaultProps.onPageChange).toHaveBeenCalledWith(1);

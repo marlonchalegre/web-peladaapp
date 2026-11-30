@@ -196,9 +196,7 @@ describe("PeladaTeamsMobileView", () => {
     const gptBtn = screen.getByText("Por regras");
     fireEvent.click(gptBtn);
 
-    const historySwitch = screen.getByRole("checkbox", {
-      name: "Usar sinais históricos",
-    });
+    const historySwitch = screen.getByLabelText("Usar sinais históricos");
     fireEvent.click(historySwitch);
 
     const drawBtn = screen.getByTestId("draw-teams-button");
@@ -245,9 +243,7 @@ describe("PeladaTeamsMobileView", () => {
     const openPanelBtn = screen.getByText("SORTEAR");
     fireEvent.click(openPanelBtn);
 
-    const fixedGkSwitch = screen.getByRole("checkbox", {
-      name: "Goleiros fixos",
-    });
+    const fixedGkSwitch = screen.getByLabelText("Goleiros fixos");
     fireEvent.click(fixedGkSwitch);
 
     expect(defaultProps.onToggleFixedGk).toHaveBeenCalledWith(false);
@@ -383,7 +379,7 @@ describe("PeladaTeamsMobileView", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByText("NOVA PELADA")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("checkbox", { name: "Goleiros fixos" }),
+      screen.queryByLabelText("Goleiros fixos"),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("invite-player-button"),
