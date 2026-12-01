@@ -39,6 +39,7 @@ import {
 } from "../utils/playerUtils";
 import { copyToClipboard } from "../utils/exportUtils";
 import { useCopyFeedback } from "../../../shared/hooks/useCopyFeedback";
+import { navigateBack } from "../../../shared/utils/navigation";
 
 const endpoints = createApi(api);
 
@@ -89,6 +90,15 @@ export default function AttendanceListPage() {
           user.admin_orgs?.includes(pelada.organization_id)))
     );
   }, [pelada, isAdmin, isOrgAdmin, user]);
+
+  const handleBack = () => {
+    navigateBack(
+      navigate,
+      pelada?.organization_id
+        ? `/organizations/${pelada.organization_id}`
+        : "/home",
+    );
+  };
 
   const onConfirmClose = () => {
     handleCloseAttendance();
@@ -324,7 +334,7 @@ export default function AttendanceListPage() {
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <IconButton
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               sx={{
                 color: "pitch.subtle",
                 p: 0.5,

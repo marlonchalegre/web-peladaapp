@@ -270,6 +270,7 @@ function AppLayout() {
     !isMatchRoute &&
     (location.pathname === "/home" ||
       location.pathname === "/profile" ||
+      location.pathname.startsWith("/peladas") ||
       (location.pathname.startsWith("/organizations") &&
         !location.pathname.includes("/management")));
 
@@ -448,7 +449,7 @@ function AppLayout() {
             flexGrow: 1,
             display: "flex",
             flexDirection: "column",
-            pb: showBottomNav ? "68px" : 0,
+            pb: showBottomNav ? { xs: "68px", md: 0 } : 0,
           }}
         >
           <PullToRefresh>

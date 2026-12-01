@@ -10,6 +10,7 @@ import {
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import { useNavigate } from "react-router-dom";
+import { navigateBack } from "../../../shared/utils/navigation";
 import { useTranslation } from "react-i18next";
 import type {
   Organization,
@@ -260,7 +261,12 @@ export default function OrganizationStatisticsMobileView({
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
           <Box
             component="button"
-            onClick={() => navigate(-1)}
+            onClick={() =>
+              navigateBack(
+                navigate,
+                org?.id ? `/organizations/${org.id}` : "/home",
+              )
+            }
             aria-label="Voltar"
             sx={{
               border: 0,

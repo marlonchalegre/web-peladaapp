@@ -14,6 +14,7 @@ import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SettingsIcon from "@mui/icons-material/Settings";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { navigateBack } from "../../../shared/utils/navigation";
 import { useTranslation } from "react-i18next";
 import type {
   Organization,
@@ -183,7 +184,7 @@ export default function OrganizationDetailMobileView({
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.4 }}>
           <Box
             component="button"
-            onClick={() => navigate(-1)}
+            onClick={() => navigateBack(navigate, "/home")}
             aria-label="Voltar"
             sx={{
               border: 0,

@@ -1112,4 +1112,71 @@ describe("AttendanceListPage", () => {
       ).length,
     ).toBeGreaterThan(0);
   });
+
+  it("navigates to organization page when back button is clicked without prior history", async () => {
+    const originalHistoryState = window.history.state;
+    window.history.replaceState({ idx: 0 }, "");
+
+    const mockFullDetails = {
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        organization_name: "Test Org",
+        status: "attendance",
+      },
+      available_players: [],
+      teams: [],
+      scores: {},
+      attendance: [],
+      users_map: {},
+      org_players_map: {},
+      voting_info: null,
+    };
+
+    (api.get as Mock).mockImplementation((path: string) => {
+      if (path === "/api/peladas/1/full-details")
+        return Promise.resolve(mockFullDetails);
+      if (path === "/api/organizations/101/admins") return Promise.resolve([]);
+      if (path === "/api/organizations/101/finance")
+        return Promise.resolve({ diarista_price: 30 });
+      return Promise.reject(new Error(`Not found: ${path}`));
+    });
+
+    try {
+      render(
+        <MemoryRouter initialEntries={["/peladas/1/attendance"]}>
+          <Routes>
+            <Route
+              path="/peladas/:id/attendance"
+              element={<AttendanceListPage />}
+            />
+            <Route
+              path="/organizations/:id"
+              element={<div>Organization Page</div>}
+            />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole("button", {
+            name: /peladas\.attendance\.back|voltar/i,
+          }),
+        ).toBeInTheDocument();
+      });
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /peladas\.attendance\.back|voltar/i,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText("Organization Page")).toBeInTheDocument();
+      });
+    } finally {
+      window.history.replaceState(originalHistoryState, "");
+    }
+  });
 });

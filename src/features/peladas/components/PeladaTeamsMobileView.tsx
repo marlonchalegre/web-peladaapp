@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { navigateBack } from "../../../shared/utils/navigation";
 import { useTranslation } from "react-i18next";
 import { Box, Typography, Button, IconButton } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
@@ -248,7 +249,7 @@ export default function PeladaTeamsMobileView({
               if (pelada.organization_id) {
                 navigate(`/organizations/${pelada.organization_id}`);
               } else {
-                navigate(-1);
+                navigateBack(navigate, "/home");
               }
             }}
             size="small"

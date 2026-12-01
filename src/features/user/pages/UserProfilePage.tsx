@@ -16,6 +16,7 @@ import {
 import { useAuth } from "../../../app/providers/AuthContext";
 import { useAppTheme } from "../../../app/providers/ThemeContext";
 import { useNavigate } from "react-router-dom";
+import { navigateBack } from "../../../shared/utils/navigation";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
 import { getLocalizedErrorMessage } from "../../../shared/utils/error-handler";
@@ -324,7 +325,7 @@ export default function UserProfilePage() {
             if (isEditing) {
               setIsEditing(false);
             } else {
-              navigate(-1);
+              navigateBack(navigate, "/home");
             }
           }}
         />

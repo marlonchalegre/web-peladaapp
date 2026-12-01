@@ -403,14 +403,25 @@ describe("PeladaTeamsMobileView", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/organizations/org-1");
   });
 
-  it("navigates back (-1) when pelada has no organization_id", () => {
-    renderComponent({
-      pelada: { ...mockPelada, organization_id: "" },
-    });
+  it("navigates back (-1) when pelada has no organization_id and history exists, else /home", () => {
+    const originalHistoryState = window.history.state;
+    try {
+      window.history.replaceState({ idx: 1 }, "");
+      renderComponent({
+        pelada: { ...mockPelada, organization_id: "" },
+      });
 
-    const backBtn = screen.getByTestId("back-to-org-button");
-    fireEvent.click(backBtn);
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
+      const backBtn = screen.getByTestId("back-to-org-button");
+      fireEvent.click(backBtn);
+      expect(mockNavigate).toHaveBeenCalledWith(-1);
+
+      mockNavigate.mockClear();
+      window.history.replaceState({ idx: 0 }, "");
+      fireEvent.click(backBtn);
+      expect(mockNavigate).toHaveBeenCalledWith("/home");
+    } finally {
+      window.history.replaceState(originalHistoryState, "");
+    }
   });
 
   it("renders correctly in dark mode without throwing errors", () => {
