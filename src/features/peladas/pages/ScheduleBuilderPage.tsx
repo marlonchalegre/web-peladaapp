@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Container,
   Typography,
@@ -19,25 +19,28 @@ import {
   Select,
   MenuItem as MuiMenuItem,
   FormControl,
+  InputLabel,
   Card,
   CardContent,
   Tooltip,
   Chip,
+  alpha,
 } from "@mui/material";
 
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import SaveIcon from "@mui/icons-material/Save";
-import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
-import HistoryIcon from "@mui/icons-material/History";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
 import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
-import PeladaTabsBar from "../components/PeladaTabsBar";
-import PeladaFormatSelector from "../components/PeladaFormatSelector";
+import PeladaWizardStepper from "../components/PeladaWizardStepper";
+import { redirectByPeladaStatus } from "../utils/peladaNavigation";
+import { getMinTeamsForFormat } from "../utils/formatUtils";
 import { api } from "../../../shared/api/client";
 import {
   createApi,
@@ -45,21 +48,20 @@ import {
   type PeladaFormat,
   type PeladaFormatConfig,
 } from "../../../shared/api/endpoints";
-import { DEFAULT_PELADA_FORMAT_CONFIG } from "../../../shared/api/types";
+import {
+  DEFAULT_PELADA_FORMAT_CONFIG,
+  type PlannedMatch,
+} from "../../../shared/api/types";
 
 const endpoints = createApi(api);
-
-interface PlannedMatch {
-  home: string;
-  away: string;
-  stage?: string;
-}
 
 export default function ScheduleBuilderPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const peladaId = id!;
   const navigate = useNavigate();
+  const location = useLocation();
+  const previewRequestIdRef = useRef(0);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -77,6 +79,20 @@ export default function ScheduleBuilderPage() {
     try {
       setLoading(true);
       const data = await endpoints.getPeladaFullDetails(peladaId);
+      if (
+        redirectByPeladaStatus(
+          peladaId,
+          data.pelada.status,
+          navigate,
+          location.pathname,
+        )
+      ) {
+        return;
+      }
+      if (data.pelada.is_admin === false) {
+        navigate(`/peladas/${peladaId}`);
+        return;
+      }
       setTeams(data.teams);
       setOrganizationId(data.pelada.organization_id);
 
@@ -85,11 +101,24 @@ export default function ScheduleBuilderPage() {
       const savedConfig = data.pelada.format_config || {};
       setFormatConfig((prev) => ({ ...prev, ...savedConfig }));
 
-      const currentMatchesPerTeam = savedConfig.matches_per_team || 2;
+      const currentMatchesPerTeam =
+        savedConfig.matches_per_team ||
+        (!data.pelada.has_schedule_plan
+          ? data.pelada.org_default_format_config?.matches_per_team
+          : undefined) ||
+        2;
       setMatchesPerTeam(currentMatchesPerTeam);
 
       if (data.teams.length >= 2) {
-        if (data.pelada.has_schedule_plan) {
+        if (savedFormat === "winner_stays_on") {
+          setMatches([
+            {
+              home: data.teams[0].id,
+              away: data.teams[1].id,
+              stage: "regular",
+            },
+          ]);
+        } else if (data.pelada.has_schedule_plan) {
           const plan = await endpoints.getSchedulePlan(peladaId);
           setMatches(plan);
           if (!savedConfig.matches_per_team) {
@@ -119,41 +148,35 @@ export default function ScheduleBuilderPage() {
     } finally {
       setLoading(false);
     }
-  }, [peladaId, t]);
+  }, [peladaId, navigate, location.pathname, t]);
 
   useEffect(() => {
     fetchInitialData();
   }, [fetchInitialData]);
 
-  const handleFetchOptions = async (
-    newVal?: number,
-    newFormat?: PeladaFormat,
-  ) => {
+  const handleFetchOptions = async (newVal?: number) => {
     const val = newVal ?? matchesPerTeam;
-    const fmt = newFormat ?? format;
     if (teams.length < 2) return;
+    const requestId = ++previewRequestIdRef.current;
     try {
       setLoading(true);
-      const preview = await endpoints.getSchedulePreview(peladaId, val, fmt);
-      setMatches(preview.matches);
+      const preview = await endpoints.getSchedulePreview(peladaId, val, format);
+      if (requestId === previewRequestIdRef.current) {
+        setMatches(preview.matches);
+      }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : t("peladas.detail.schedule.error.preview_failed");
-      setError(message);
+      if (requestId === previewRequestIdRef.current) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : t("peladas.detail.schedule.error.preview_failed");
+        setError(message);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === previewRequestIdRef.current) {
+        setLoading(false);
+      }
     }
-  };
-
-  const handleFormatChange = (newFormat: PeladaFormat) => {
-    setFormat(newFormat);
-    handleFetchOptions(matchesPerTeam, newFormat);
-  };
-
-  const handleResetToDefault = () => {
-    handleFetchOptions(matchesPerTeam, format);
   };
 
   const handleMoveUp = (index: number) => {
@@ -191,39 +214,35 @@ export default function ScheduleBuilderPage() {
     setMatches(newMatches);
   };
 
-  const handleAddMatch = () => {
-    if (teams.length < 2) return;
-    const defaultStage =
-      format === "championship_final" || format === "championship_semis_final"
-        ? "group"
-        : "regular";
-    setMatches([
-      ...matches,
-      { home: teams[0].id, away: teams[1].id, stage: defaultStage },
-    ]);
-  };
-
   const handleRemoveMatch = (index: number) => {
     const newMatches = matches.filter((_, i) => i !== index);
     setMatches(newMatches);
   };
 
+  const saveCurrentSchedulePlan = async () => {
+    const matchesToSave =
+      format === "winner_stays_on" ? matches.slice(0, 1) : matches;
+    await endpoints.saveSchedulePlan(peladaId, matchesToSave, {
+      format,
+      format_config: {
+        ...formatConfig,
+        matches_per_team: matchesPerTeam,
+      },
+    });
+  };
+
+  const hasSameTeamMatches = () => matches.some((m) => m.home === m.away);
+
   const handleSave = async () => {
-    const hasInvalidMatches = matches.some((m) => m.home === m.away);
-    if (hasInvalidMatches) {
+    if (loading || saving) return;
+    if (hasSameTeamMatches()) {
       setError(t("peladas.detail.schedule.error.same_team"));
       return;
     }
 
     try {
       setSaving(true);
-      await endpoints.saveSchedulePlan(peladaId, matches, {
-        format,
-        format_config: {
-          ...formatConfig,
-          matches_per_team: matchesPerTeam,
-        },
-      });
+      await saveCurrentSchedulePlan();
       navigate(`/peladas/${peladaId}`);
     } catch (err: unknown) {
       const message =
@@ -236,14 +255,39 @@ export default function ScheduleBuilderPage() {
     }
   };
 
+  const handleNextToSummary = async () => {
+    if (loading || saving) return;
+    if (hasSameTeamMatches()) {
+      setError(t("peladas.detail.schedule.error.same_team"));
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError(null);
+      await saveCurrentSchedulePlan();
+      navigate(`/peladas/${peladaId}/summary`);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : t("peladas.detail.schedule.error.save_failed");
+      setError(message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const isScheduleValid =
-    matches.length > 0 && matches.every((m) => m.home !== m.away);
+    teams.length >= getMinTeamsForFormat(format) &&
+    (format === "winner_stays_on"
+      ? matches.length >= 1 && matches[0].home !== matches[0].away
+      : matches.length > 0 && matches.every((m) => m.home !== m.away));
 
   if (loading && teams.length === 0) return <Loading />;
 
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      <PeladaTabsBar peladaId={peladaId} status="open" active="matches" />
       <Container maxWidth="md" sx={{ py: 4 }}>
         <Box sx={{ mb: 4 }}>
           <BreadcrumbNav
@@ -260,34 +304,27 @@ export default function ScheduleBuilderPage() {
             ]}
           />
 
-          <Stack
-            direction="row"
+          <Typography
+            variant="h4"
+            gutterBottom
             sx={{
-              justifyContent: "space-between",
-              alignItems: "center",
+              fontWeight: "bold",
             }}
           >
-            <Box>
-              <Typography
-                variant="h4"
-                gutterBottom
-                sx={{
-                  fontWeight: "bold",
-                }}
-              >
-                {t("peladas.detail.button.build_schedule")}
-              </Typography>
-              <Typography
-                variant="body1"
-                sx={{
-                  color: "text.secondary",
-                }}
-              >
-                {t("peladas.detail.schedule.subtitle")}
-              </Typography>
-            </Box>
-          </Stack>
+            {t("peladas.detail.button.build_schedule")}
+          </Typography>
+          <Typography
+            variant="body1"
+            sx={{
+              color: "text.secondary",
+            }}
+          >
+            {t("peladas.detail.schedule.subtitle")}
+          </Typography>
         </Box>
+
+        <PeladaWizardStepper peladaId={peladaId} activeStep={2} />
+
         {error && (
           <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
             {error}
@@ -306,55 +343,70 @@ export default function ScheduleBuilderPage() {
           }}
         >
           <CardContent sx={{ p: 3 }}>
-            <PeladaFormatSelector
-              teamCount={teams.length}
-              format={format}
-              formatConfig={formatConfig}
-              matchesPerTeam={matchesPerTeam}
-              onFormatChange={handleFormatChange}
-              onFormatConfigChange={setFormatConfig}
-              onMatchesPerTeamChange={(val) => {
-                setMatchesPerTeam(val);
-                handleFetchOptions(val, format);
-              }}
-              disabled={loading || teams.length < 2}
-            />
-
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={2}
-              sx={{
-                mt: 2.5,
-                alignItems: { xs: "stretch", sm: "center" },
-              }}
-            >
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<HistoryIcon />}
-                onClick={handleResetToDefault}
-                disabled={loading || teams.length < 2}
-                sx={{ borderRadius: 2, py: 1, px: 3, fontWeight: "bold" }}
-              >
-                {t("peladas.detail.schedule.button.use_random")}
-              </Button>
-
-              <Box sx={{ flexGrow: 1 }} />
-
-              {format !== "winner_stays_on" && (
-                <Button
-                  variant="outlined"
-                  color="primary"
-                  startIcon={<AddIcon />}
-                  onClick={handleAddMatch}
-                  disabled={loading || teams.length < 2}
-                  data-testid="add-match-button"
-                  sx={{ borderRadius: 2, fontWeight: "bold" }}
-                >
-                  {t("peladas.detail.schedule.button.add_match")}
-                </Button>
-              )}
-            </Stack>
+            {format !== "winner_stays_on" ? (
+              <Stack spacing={2.5}>
+                <FormControl fullWidth size="small">
+                  <InputLabel id="schedule-matches-per-team-label">
+                    {format === "round_robin"
+                      ? t(
+                          "peladas.detail.schedule.matches_per_team_label",
+                          "Jogos por time",
+                        )
+                      : t(
+                          "peladas.formats.group_matches_per_team_label",
+                          "Jogos por time (1ª Fase / Classificatória)",
+                        )}
+                  </InputLabel>
+                  <Select
+                    labelId="schedule-matches-per-team-label"
+                    value={matchesPerTeam}
+                    label={
+                      format === "round_robin"
+                        ? t(
+                            "peladas.detail.schedule.matches_per_team_label",
+                            "Jogos por time",
+                          )
+                        : t(
+                            "peladas.formats.group_matches_per_team_label",
+                            "Jogos por time (1ª Fase / Classificatória)",
+                          )
+                    }
+                    data-testid="matches-per-team-select"
+                    disabled={loading || teams.length < 2}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setMatchesPerTeam(val);
+                      handleFetchOptions(val);
+                    }}
+                  >
+                    {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
+                      <MuiMenuItem key={n} value={n}>
+                        {t("peladas.detail.schedule.matches_count", {
+                          count: n,
+                          defaultValue: `${n} jogos`,
+                        })}{" "}
+                        (
+                        {teams.length >= 2
+                          ? Math.floor((teams.length * n) / 2)
+                          : n}{" "}
+                        {t(
+                          "peladas.detail.schedule.total_matches",
+                          "partidas na fase",
+                        )}
+                        )
+                      </MuiMenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Stack>
+            ) : (
+              <Alert severity="info">
+                {t(
+                  "peladas.formats.wso.schedule_info",
+                  "No modelo Quem Ganha Fica, apenas a 1ª partida é criada ao iniciar — os próximos confrontos são gerados automaticamente conforme os resultados.",
+                )}
+              </Alert>
+            )}
           </CardContent>
         </Card>
         <Box
@@ -427,13 +479,23 @@ export default function ScheduleBuilderPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {matches.map((match, index) => {
+              {(format === "winner_stays_on"
+                ? matches.slice(0, 1)
+                : matches
+              ).map((match, index) => {
                 const isInvalid = match.home === match.away;
                 return (
                   <TableRow
                     key={index}
                     hover
-                    sx={isInvalid ? { bgcolor: "error.lighter" } : {}}
+                    sx={
+                      isInvalid
+                        ? {
+                            bgcolor: (theme) =>
+                              alpha(theme.palette.error.main, 0.08),
+                          }
+                        : {}
+                    }
                   >
                     <TableCell align="center">
                       <Typography
@@ -478,7 +540,9 @@ export default function ScheduleBuilderPage() {
                       >
                         <Typography
                           variant="caption"
-                          color={isInvalid ? "white" : "text.secondary"}
+                          color={
+                            isInvalid ? "error.contrastText" : "text.secondary"
+                          }
                           sx={{
                             fontWeight: "bold",
                           }}
@@ -525,37 +589,41 @@ export default function ScheduleBuilderPage() {
                             <SwapHorizIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
-                        <Divider
-                          orientation="vertical"
-                          flexItem
-                          sx={{ mx: 0.5 }}
-                        />
-                        <IconButton
-                          size="small"
-                          onClick={() => handleMoveUp(index)}
-                          disabled={index === 0}
-                        >
-                          <ArrowUpwardIcon fontSize="small" />
-                        </IconButton>
-                        <IconButton
-                          size="small"
-                          onClick={() => handleMoveDown(index)}
-                          disabled={index === matches.length - 1}
-                        >
-                          <ArrowDownwardIcon fontSize="small" />
-                        </IconButton>
-                        <Divider
-                          orientation="vertical"
-                          flexItem
-                          sx={{ mx: 0.5 }}
-                        />
-                        <IconButton
-                          size="small"
-                          color="error"
-                          onClick={() => handleRemoveMatch(index)}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                        {format !== "winner_stays_on" && (
+                          <>
+                            <Divider
+                              orientation="vertical"
+                              flexItem
+                              sx={{ mx: 0.5 }}
+                            />
+                            <IconButton
+                              size="small"
+                              onClick={() => handleMoveUp(index)}
+                              disabled={index === 0}
+                            >
+                              <ArrowUpwardIcon fontSize="small" />
+                            </IconButton>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleMoveDown(index)}
+                              disabled={index === matches.length - 1}
+                            >
+                              <ArrowDownwardIcon fontSize="small" />
+                            </IconButton>
+                            <Divider
+                              orientation="vertical"
+                              flexItem
+                              sx={{ mx: 0.5 }}
+                            />
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => handleRemoveMatch(index)}
+                            >
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </>
+                        )}
                       </Stack>
                     </TableCell>
                   </TableRow>
@@ -706,29 +774,60 @@ export default function ScheduleBuilderPage() {
           </Paper>
         )}
 
-        <Box sx={{ mt: 4, display: "flex", justifyContent: "flex-end" }}>
+        <Stack
+          direction={{ xs: "column-reverse", sm: "row" }}
+          spacing={2}
+          sx={{ mt: 4, justifyContent: "space-between", alignItems: "center" }}
+        >
           <Button
-            variant="contained"
-            size="large"
-            color="primary"
-            startIcon={<SaveIcon />}
-            onClick={handleSave}
-            disabled={saving || !isScheduleValid}
-            data-testid="save-schedule-button"
-            sx={{
-              borderRadius: 3,
-              px: 6,
-              py: 1.5,
-              fontWeight: "bold",
-              fontSize: "1.1rem",
-              boxShadow: (theme) => theme.customShadows?.card,
-            }}
+            variant="outlined"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => navigate(`/peladas/${peladaId}`)}
+            disabled={saving}
+            data-testid="wizard-back-to-teams"
+            sx={{ borderRadius: 3, px: 3, fontWeight: "bold" }}
           >
-            {saving
-              ? t("common.actions.using")
-              : t("peladas.detail.schedule.button.use")}
+            {t("common.back", "Voltar")}
           </Button>
-        </Box>
+
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+            {format !== "winner_stays_on" && (
+              <Button
+                variant="outlined"
+                color="primary"
+                startIcon={<SaveIcon />}
+                onClick={handleSave}
+                disabled={loading || saving || !isScheduleValid}
+                data-testid="save-schedule-button"
+                sx={{ borderRadius: 3, px: 3, fontWeight: "bold" }}
+              >
+                {saving
+                  ? t("common.actions.saving", "Salvando...")
+                  : t("peladas.wizard.save_draft", "Salvar Rascunho")}
+              </Button>
+            )}
+
+            <Button
+              variant="contained"
+              size="large"
+              color="primary"
+              endIcon={<ArrowForwardIcon />}
+              onClick={handleNextToSummary}
+              disabled={loading || saving || !isScheduleValid}
+              data-testid="wizard-next-to-summary"
+              sx={{
+                borderRadius: 3,
+                px: 5,
+                py: 1.5,
+                fontWeight: "bold",
+                fontSize: "1.05rem",
+                boxShadow: (theme) => theme.customShadows?.card,
+              }}
+            >
+              {t("peladas.wizard.next_summary_step", "Próximo: Resumo")}
+            </Button>
+          </Stack>
+        </Stack>
       </Container>
     </Box>
   );

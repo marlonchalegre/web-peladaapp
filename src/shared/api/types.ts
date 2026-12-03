@@ -188,6 +188,8 @@ export interface Pelada {
   user_attendance_status?: AttendanceStatus | null;
   format?: PeladaFormat | null;
   format_config?: PeladaFormatConfig | null;
+  org_default_format?: PeladaFormat | null;
+  org_default_format_config?: PeladaFormatConfig | null;
 }
 
 export interface PeladaHistoryUserLine {
@@ -509,6 +511,12 @@ export interface OrganizationInvitation {
   token: string;
   status: "pending" | "accepted" | "rejected";
   created_at: string;
+}
+
+export interface PlannedMatch {
+  home: string;
+  away: string;
+  stage?: string;
 }
 
 export interface PeladaFullDetailsResponse {

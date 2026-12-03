@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   useState,
   useEffect,
@@ -6,13 +6,14 @@ import {
   useCallback,
   type DragEvent,
 } from "react";
-import { Container, Alert, useTheme, useMediaQuery } from "@mui/material";
+import { Container, Alert, Box, useTheme, useMediaQuery } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
 import { type PlayerWithUser } from "../components/TeamsSection";
 import DrawJustificationDialog from "../components/DrawJustificationDialog";
 import PeladaTeamsDesktopView from "../components/PeladaTeamsDesktopView";
 import PeladaTeamsMobileView from "../components/PeladaTeamsMobileView";
+import PeladaWizardStepper from "../components/PeladaWizardStepper";
 import { usePeladaDetail } from "../hooks/usePeladaDetail";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { api } from "../../../shared/api/client";
@@ -21,13 +22,13 @@ import {
   type Player,
   type User,
 } from "../../../shared/api/endpoints";
-import StartPeladaDialog from "../components/StartPeladaDialog";
 import SwapPlayerDialog from "../components/SwapPlayerDialog";
 import PrettyConfirmDialog from "../../../shared/components/PrettyConfirmDialog";
 import AddPlayersFromOrgDialog from "../components/AddPlayersFromOrgDialog";
 import ArrivalOrderDialog from "../components/ArrivalOrderDialog";
 import CaptainDraftDialog from "../components/CaptainDraftDialog";
 import { generateExportText, copyToClipboard } from "../utils/exportUtils";
+import { getMinTeamsForFormat } from "../utils/formatUtils";
 
 export default function PeladaDetailPage() {
   const { t } = useTranslation();
@@ -35,10 +36,10 @@ export default function PeladaDetailPage() {
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const { id } = useParams();
   const peladaId = id!;
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [isOrgAdmin, setIsOrgAdmin] = useState(false);
-  const [confirmStartWithScheduleOpen, setConfirmStartWithScheduleOpen] =
-    useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const {
     pelada,
@@ -52,14 +53,7 @@ export default function PeladaDetailPage() {
     error,
     processing,
     live,
-    startDialogOpen,
-    setStartDialogOpen,
-    matchesPerTeam,
-    setMatchesPerTeam,
     format,
-    setFormat,
-    formatConfig,
-    setFormatConfig,
     onDragStartPlayer,
     dropToBench,
     dropToTeam,
@@ -67,7 +61,6 @@ export default function PeladaDetailPage() {
     removeFixedGk,
     handleRandomizeTeams,
     drawJustification,
-    handleBeginPelada,
     handleCreateTeam,
     handleDeleteTeam,
     handlePerformSwap: handlePerformSwapHook,
@@ -149,15 +142,7 @@ export default function PeladaDetailPage() {
   const handleMoveToTeam = (playerId: string, targetTeamId: string) => {
     const targetTeamPlayers = teamPlayers[targetTeamId] || [];
     const maxPlayers = pelada?.players_per_team || 5;
-
-    // Find if player is in a team already
-    let sourceTeamId: string | null = null;
-    for (const tid in teamPlayers) {
-      if (teamPlayers[tid].some((p) => p.id === playerId)) {
-        sourceTeamId = String(tid);
-        break;
-      }
-    }
+    const sourceTeamId = findPlayerTeamId(teamPlayers, playerId);
 
     if (
       targetTeamPlayers.length >= maxPlayers &&
@@ -179,16 +164,7 @@ export default function PeladaDetailPage() {
       }
     }
 
-    // Mock the DragEvent since dropToTeam expects it
-    const mockEvent = {
-      preventDefault: () => {},
-      stopPropagation: () => {},
-      dataTransfer: {
-        getData: () => JSON.stringify({ playerId, sourceTeamId }),
-      },
-    } as unknown as DragEvent<HTMLElement>;
-
-    dropToTeam(mockEvent, targetTeamId);
+    dropToTeam(createMockDragEvent(playerId, sourceTeamId), targetTeamId);
   };
 
   const handleDropToTeam = async (
@@ -336,12 +312,24 @@ export default function PeladaDetailPage() {
   };
 
   const handleStartPeladaClick = () => {
-    if (pelada.has_schedule_plan) {
-      setConfirmStartWithScheduleOpen(true);
-    } else {
-      setStartDialogOpen(true);
+    const activeFormat = pelada.format || format || "round_robin";
+    const minTeams = getMinTeamsForFormat(activeFormat);
+
+    if (teams.length < minTeams) {
+      setValidationError(
+        t("peladas.wizard.error.min_teams", {
+          count: minTeams,
+          defaultValue: `São necessários pelo menos ${minTeams} times para o formato selecionado.`,
+        }),
+      );
+      return;
     }
+
+    setValidationError(null);
+    navigate(`/peladas/${peladaId}/build-schedule`);
   };
+
+  const displayedError = validationError || error;
 
   return (
     <>
@@ -354,10 +342,30 @@ export default function PeladaDetailPage() {
         {live}
       </div>
 
-      {error && (
+      {isAdmin && (
+        <Box
+          sx={{
+            bgcolor: "background.default",
+            pt: 3,
+            px: { xs: 1.5, sm: 3 },
+          }}
+        >
+          <Box sx={{ maxWidth: 1124, mx: "auto" }}>
+            <PeladaWizardStepper peladaId={peladaId} activeStep={1} />
+          </Box>
+        </Box>
+      )}
+
+      {displayedError && (
         <Container sx={{ mt: 2, px: { xs: 1, sm: 2 } }} disableGutters>
-          <Alert severity="error" onClose={clearError}>
-            {error}
+          <Alert
+            severity="error"
+            onClose={() => {
+              setValidationError(null);
+              clearError();
+            }}
+          >
+            {displayedError}
           </Alert>
         </Container>
       )}
@@ -465,27 +473,6 @@ export default function PeladaDetailPage() {
         playersPerTeam={pelada.players_per_team || 5}
         processing={processing}
         onConfirmDraft={handleConfirmCaptainDraft}
-      />
-
-      <StartPeladaDialog
-        open={startDialogOpen}
-        matchesPerTeam={matchesPerTeam}
-        onMatchesChange={setMatchesPerTeam}
-        onClose={() => setStartDialogOpen(false)}
-        onConfirm={handleBeginPelada}
-        teamCount={teams.length}
-        format={format}
-        formatConfig={formatConfig}
-        onFormatChange={setFormat}
-        onFormatConfigChange={setFormatConfig}
-      />
-
-      <PrettyConfirmDialog
-        open={confirmStartWithScheduleOpen}
-        onClose={() => setConfirmStartWithScheduleOpen(false)}
-        onConfirm={handleBeginPelada}
-        title={t("peladas.admin.start.title")}
-        description={t("peladas.admin.start.confirm")}
       />
 
       <PrettyConfirmDialog

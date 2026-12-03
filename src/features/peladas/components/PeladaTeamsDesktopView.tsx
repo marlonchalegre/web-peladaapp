@@ -1,6 +1,5 @@
 import { useState, useMemo, type DragEvent } from "react";
 import { Box, Typography, IconButton, Button, Tooltip } from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import PersonRemoveIcon from "@mui/icons-material/PersonRemove";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
@@ -8,6 +7,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { useTranslation } from "react-i18next";
 import AddPlayersButton from "./AddPlayersButton";
 import { copyToClipboard } from "../utils/exportUtils";
+import { getWizardNextStepLabel } from "../utils/formatUtils";
 import type {
   Pelada,
   Team,
@@ -253,14 +253,16 @@ export default function PeladaTeamsDesktopView({
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default", pb: 6 }}>
-      {/* Sub-nav tabs bar */}
-      <PeladaTabsBar
-        peladaId={pelada.id}
-        dateStr={`${dayStr}/${monthStr}`}
-        totalConfirmed={totalConfirmed}
-        status={pelada.status}
-        active="teams"
-      />
+      {/* Sub-nav tabs bar (hidden during admin setup wizard) */}
+      {!(isAdmin && pelada.status === "open") && (
+        <PeladaTabsBar
+          peladaId={pelada.id}
+          dateStr={`${dayStr}/${monthStr}`}
+          totalConfirmed={totalConfirmed}
+          status={pelada.status}
+          active="teams"
+        />
+      )}
 
       {/* Main Container */}
       <Box
@@ -382,64 +384,27 @@ export default function PeladaTeamsDesktopView({
             </Button>
             {isAdmin && (
               <Button
-                component={RouterLink}
-                to={`/peladas/${pelada.id}/build-schedule`}
-                data-testid={
-                  pelada.has_schedule_plan
-                    ? "build-schedule-button-edit"
-                    : "build-schedule-button"
-                }
+                onClick={onStartClick}
+                data-testid="wizard-next-to-schedule"
                 sx={{
-                  border: "1.5px solid",
-                  borderColor: "divider",
-                  bgcolor: "background.paper",
                   borderRadius: "11px",
+                  bgcolor: "text.primary",
                   py: 1.25,
-                  px: 1.75,
+                  px: 2,
                   fontFamily: "Archivo, sans-serif",
                   fontWeight: 800,
                   fontSize: "11px",
                   letterSpacing: ".04em",
-                  color: "text.primary",
+                  color: "background.paper",
                   textTransform: "none",
                   "&:hover": {
-                    bgcolor: "action.hover",
-                    borderColor: "text.primary",
+                    opacity: 0.9,
                   },
                 }}
               >
-                {pelada.has_schedule_plan
-                  ? t("peladas.detail.button.edit_schedule", "EDITAR PARTIDAS")
-                  : t("peladas.detail.button.build_schedule", "GERAR PARTIDAS")}
+                {getWizardNextStepLabel(pelada.format, t)}
               </Button>
             )}
-            <Button
-              onClick={onStartClick}
-              data-testid={
-                pelada.has_schedule_plan
-                  ? "start-pelada-button"
-                  : "desktop-save-button"
-              }
-              sx={{
-                borderRadius: "11px",
-                bgcolor: "text.primary",
-                py: 1.25,
-                px: 2,
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 800,
-                fontSize: "11px",
-                letterSpacing: ".04em",
-                color: "background.paper",
-                textTransform: "none",
-                "&:hover": {
-                  opacity: 0.9,
-                },
-              }}
-            >
-              {pelada.has_schedule_plan
-                ? t("peladas.admin.start.title", "INICIAR PELADA")
-                : t("peladas.teams.save_teams", "SALVAR TIMES")}
-            </Button>
           </Box>
         </Box>
 

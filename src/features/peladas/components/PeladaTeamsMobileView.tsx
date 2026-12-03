@@ -11,6 +11,7 @@ import CasinoIcon from "@mui/icons-material/Casino";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import AddPlayersButton from "./AddPlayersButton";
+import { getWizardNextStepLabel } from "../utils/formatUtils";
 import type {
   Pelada,
   Team,
@@ -383,18 +384,11 @@ export default function PeladaTeamsMobileView({
             <Button
               variant="contained"
               onClick={onStartClick}
+              data-testid="wizard-next-to-schedule-mobile"
               startIcon={<PlayArrowIcon />}
               sx={{
                 flex: 1,
                 minWidth: 130,
-                bgcolor: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "primary.main"
-                    : "text.primary",
-                color: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "primary.contrastText"
-                    : "background.paper",
                 borderRadius: "11px",
                 py: 1,
                 fontFamily: "Archivo, sans-serif",
@@ -402,15 +396,9 @@ export default function PeladaTeamsMobileView({
                 fontSize: "11px",
                 letterSpacing: ".04em",
                 textTransform: "uppercase",
-                "&:hover": {
-                  bgcolor: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? "primary.light"
-                      : "text.primary",
-                },
               }}
             >
-              {t("peladas.teams.start_pelada", "INICIAR PELADA")}
+              {getWizardNextStepLabel(pelada.format, t)}
             </Button>
           )}
 

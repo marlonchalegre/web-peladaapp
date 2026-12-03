@@ -357,6 +357,10 @@ describe("PeladaDetailPage", () => {
           <Routes>
             <Route path="/peladas/:id" element={<PeladaDetailPage />} />
             <Route
+              path="/peladas/:id/build-schedule"
+              element={<div>Schedule Builder Page</div>}
+            />
+            <Route
               path="/peladas/:id/matches"
               element={<div>Matches Page</div>}
             />
@@ -385,22 +389,17 @@ describe("PeladaDetailPage", () => {
     });
   });
 
-  it("handles start pelada action", async () => {
+  it("validates minimum teams before navigating to schedule step", async () => {
     renderPage();
     await waitFor(() =>
       expect(screen.getByTestId("start-pelada-button")).toBeInTheDocument(),
     );
     await user.click(screen.getByTestId("start-pelada-button"));
 
-    // Should show start dialog (confirm start with schedule plan)
     await waitFor(() =>
-      expect(screen.getByTestId("pretty-confirm-button")).toBeInTheDocument(),
-    );
-    const confirmBtn = screen.getByTestId("pretty-confirm-button");
-    await user.click(confirmBtn);
-    expect(api.post).toHaveBeenCalledWith(
-      expect.stringContaining("/begin"),
-      expect.anything(),
+      expect(
+        screen.getByText(/peladas\.wizard\.error\.min_teams/i),
+      ).toBeInTheDocument(),
     );
   });
 
@@ -735,25 +734,32 @@ describe("PeladaDetailPage", () => {
     );
   });
 
-  it("handles start dialog confirm with schedule open", async () => {
-    (api.post as Mock).mockResolvedValue({});
+  it("navigates to schedule builder when enough teams exist for format", async () => {
+    const twoTeamDetails = {
+      ...mockFullDetails,
+      teams: [
+        ...mockFullDetails.teams,
+        { id: "2", name: "Time 2", players: [] },
+      ],
+    };
+    (api.get as Mock).mockImplementation((path: string) => {
+      if (path === "/api/peladas/1/full-details")
+        return Promise.resolve(twoTeamDetails);
+      if (path === "/api/organizations/101/admins")
+        return Promise.resolve([{ user_id: "1" }]);
+      if (path === "/api/organizations/101/finance")
+        return Promise.resolve({ base_price: 10 });
+      return Promise.resolve({});
+    });
+
     renderPage();
     await waitFor(() =>
       expect(screen.getByTestId("start-pelada-button")).toBeInTheDocument(),
     );
 
     await user.click(screen.getByTestId("start-pelada-button"));
-    // PrettyConfirmDialog for schedule open uses common.confirm title
     await waitFor(() =>
-      expect(screen.getByText("common.confirm")).toBeInTheDocument(),
-    );
-
-    await user.click(screen.getByTestId("pretty-confirm-button"));
-    await waitFor(() =>
-      expect(api.post).toHaveBeenCalledWith(
-        expect.stringContaining("/begin"),
-        expect.anything(),
-      ),
+      expect(screen.getByText("Schedule Builder Page")).toBeInTheDocument(),
     );
   });
 
@@ -799,63 +805,11 @@ describe("PeladaDetailPage", () => {
     });
   });
 
-  it("handles start dialog confirm when has_schedule_plan is false and handles failed api begins", async () => {
-    const customDetails = {
-      ...mockFullDetails,
-      pelada: {
-        ...mockFullDetails.pelada,
-        has_schedule_plan: false,
-      },
-    };
-    (api.get as Mock).mockImplementation((path: string) => {
-      if (path === "/api/peladas/1/full-details")
-        return Promise.resolve(customDetails);
-      if (path === "/api/organizations/101/admins")
-        return Promise.resolve([{ user_id: "1" }]);
-      if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
-      return Promise.resolve({});
-    });
-
+  it("renders wizard stepper for admin on open pelada", async () => {
     renderPage();
     await waitFor(() =>
-      expect(screen.getByTestId("start-pelada-button")).toBeInTheDocument(),
+      expect(screen.getByTestId("pelada-wizard-stepper")).toBeInTheDocument(),
     );
-
-    // 1. Open StartPeladaDialog
-    await user.click(screen.getByTestId("start-pelada-button"));
-
-    // Verify it is open
-    await waitFor(() =>
-      expect(
-        screen.getByLabelText("peladas.dialog.start.matches_per_team"),
-      ).toBeInTheDocument(),
-    );
-
-    // 2. Change matches per team
-    const matchesInput = screen.getByLabelText(
-      "peladas.dialog.start.matches_per_team",
-    );
-    await user.clear(matchesInput);
-    await user.type(matchesInput, "3");
-
-    // 3. Confirm failure path
-    const axiosError = {
-      isAxiosError: true,
-      response: {
-        status: 400,
-        data: { message: "Failed to begin pelada" },
-      },
-    };
-    (api.post as Mock).mockRejectedValueOnce(axiosError);
-
-    await user.click(screen.getByTestId("confirm-start-pelada-button"));
-
-    await waitFor(() => {
-      expect(api.post).toHaveBeenCalledWith(expect.stringContaining("/begin"), {
-        matches_per_team: 3,
-      });
-    });
   });
 
   it("covers SwapPlayerDialog onClose", async () => {

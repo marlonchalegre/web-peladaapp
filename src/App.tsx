@@ -98,9 +98,17 @@ const PeladaDetailPage = lazyRetry(
   () => import("./features/peladas/pages/PeladaDetailPage"),
   "PeladaDetailPage",
 );
+const PeladaFormatPage = lazyRetry(
+  () => import("./features/peladas/pages/PeladaFormatPage"),
+  "PeladaFormatPage",
+);
 const ScheduleBuilderPage = lazyRetry(
   () => import("./features/peladas/pages/ScheduleBuilderPage"),
   "ScheduleBuilderPage",
+);
+const PeladaSummaryPage = lazyRetry(
+  () => import("./features/peladas/pages/PeladaSummaryPage"),
+  "PeladaSummaryPage",
 );
 const AttendanceListPage = lazyRetry(
   () => import("./features/peladas/pages/AttendanceListPage"),
@@ -487,8 +495,16 @@ function AppLayout() {
                   />
                   <Route path="/peladas/:id" element={<PeladaDetailPage />} />
                   <Route
+                    path="/peladas/:id/format"
+                    element={<PeladaFormatPage />}
+                  />
+                  <Route
                     path="/peladas/:id/build-schedule"
                     element={<ScheduleBuilderPage />}
+                  />
+                  <Route
+                    path="/peladas/:id/summary"
+                    element={<PeladaSummaryPage />}
                   />
                   <Route
                     path="/peladas/:id/attendance"

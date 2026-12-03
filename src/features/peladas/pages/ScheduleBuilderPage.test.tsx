@@ -98,12 +98,17 @@ describe("ScheduleBuilderPage", () => {
     });
   });
 
-  it("adds and removes matches", async () => {
+  it("removes matches from the schedule table", async () => {
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/peladas/1/full-details")
         return Promise.resolve(mockFullDetails);
       if (path.includes("/schedule/preview"))
-        return Promise.resolve(mockPreview);
+        return Promise.resolve({
+          matches: [
+            { home: "10", away: "11" },
+            { home: "11", away: "10" },
+          ],
+        });
       return Promise.reject(new Error(`Not found: ${path}`));
     });
 
@@ -116,15 +121,6 @@ describe("ScheduleBuilderPage", () => {
           />
         </Routes>
       </MemoryRouter>,
-    );
-
-    await waitFor(() =>
-      screen.getByText("peladas.detail.schedule.button.add_match"),
-    );
-
-    // Add match
-    fireEvent.click(
-      screen.getByText("peladas.detail.schedule.button.add_match"),
     );
 
     await waitFor(() => {
@@ -174,9 +170,7 @@ describe("ScheduleBuilderPage", () => {
     fireEvent.click(options[0]);
 
     await waitFor(() => {
-      const saveButton = screen
-        .getByText("peladas.detail.schedule.button.use")
-        .closest("button");
+      const saveButton = screen.getByTestId("save-schedule-button");
       expect(saveButton).toBeDisabled();
     });
   });
@@ -204,8 +198,8 @@ describe("ScheduleBuilderPage", () => {
       </MemoryRouter>,
     );
 
-    await waitFor(() => screen.getByText("peladas.detail.schedule.button.use"));
-    fireEvent.click(screen.getByText("peladas.detail.schedule.button.use"));
+    await waitFor(() => screen.getByTestId("save-schedule-button"));
+    fireEvent.click(screen.getByTestId("save-schedule-button"));
 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith(
@@ -262,9 +256,14 @@ describe("ScheduleBuilderPage", () => {
     });
   });
 
-  it("allows selecting championship formats when enough teams exist and shows bracket preview", async () => {
+  it("shows championship bracket preview when pelada format is championship_semis_final", async () => {
     const fourTeamsDetails = {
-      pelada: { id: "1", organization_id: "101", status: "open" },
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        format: "championship_semis_final",
+      },
       teams: [
         { id: "10", name: "Time A" },
         { id: "11", name: "Time B" },
@@ -290,16 +289,6 @@ describe("ScheduleBuilderPage", () => {
           />
         </Routes>
       </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(
-        screen.getByTestId("format-option-championship_semis_final"),
-      ).toBeInTheDocument();
-    });
-
-    fireEvent.click(
-      screen.getByTestId("format-option-championship_semis_final"),
     );
 
     await waitFor(() => {

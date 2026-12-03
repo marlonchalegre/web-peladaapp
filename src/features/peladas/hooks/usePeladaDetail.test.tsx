@@ -99,19 +99,6 @@ describe("usePeladaDetail", () => {
     expect(result.current.pelada?.id).toBe(peladaId);
   });
 
-  it("should handle handleBeginPelada successfully", async () => {
-    const { result } = renderHook(() => usePeladaDetail(peladaId), {
-      wrapper: MemoryRouter,
-    });
-    await waitFor(() => expect(result.current.pelada).not.toBe(null), {
-      timeout: 2000,
-    });
-    await act(async () => {
-      await result.current.handleBeginPelada();
-    });
-    expect(mockApi.beginPelada).toHaveBeenCalled();
-  });
-
   it("should handle handleRandomizeTeams successfully", async () => {
     const { result } = renderHook(() => usePeladaDetail(peladaId), {
       wrapper: MemoryRouter,
@@ -793,27 +780,11 @@ describe("usePeladaDetail", () => {
     expect(result.current.error).toBe("peladas.detail.error.update_failed");
   });
 
-  it("should cover handleBeginPelada, handleCreateTeam, and handleDeleteTeam branches and errors", async () => {
+  it("should cover handleCreateTeam and handleDeleteTeam branches and errors", async () => {
     const { result } = renderHook(() => usePeladaDetail(peladaId), {
       wrapper: MemoryRouter,
     });
     await waitFor(() => expect(result.current.pelada).not.toBe(null));
-
-    // handleBeginPelada with NaN matchesPerTeam
-    act(() => {
-      result.current.setMatchesPerTeam("not-a-number");
-    });
-    await act(async () => {
-      await result.current.handleBeginPelada();
-    });
-    expect(mockApi.beginPelada).toHaveBeenCalledWith(peladaId, 0);
-
-    // handleBeginPelada error
-    mockApi.beginPelada.mockRejectedValueOnce("Start Error");
-    await act(async () => {
-      await result.current.handleBeginPelada();
-    });
-    expect(result.current.error).toBe("peladas.detail.error.start_failed");
 
     // handleCreateTeam error
     mockApi.createTeam.mockRejectedValueOnce("Create Team Error");

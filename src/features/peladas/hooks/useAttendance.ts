@@ -166,7 +166,7 @@ export function useAttendance(peladaId: string) {
   const handleCloseAttendance = async () => {
     try {
       await endpoints.closeAttendance(peladaId);
-      navigate(`/peladas/${peladaId}`);
+      navigate(`/peladas/${peladaId}/format`);
     } catch (error: unknown) {
       const message =
         error instanceof Error

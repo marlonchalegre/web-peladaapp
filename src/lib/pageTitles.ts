@@ -5,7 +5,9 @@ const ORG_STATS_REGEX = /^\/organizations\/[^/]+\/statistics$/;
 const ORG_MGMT_REGEX = /^\/organizations\/[^/]+\/management$/;
 const ORG_DETAIL_REGEX = /^\/organizations\/[^/]+$/;
 
+const PELADA_FORMAT_REGEX = /^\/peladas\/[^/]+\/format$/;
 const PELADA_SCHEDULE_REGEX = /^\/peladas\/[^/]+\/build-schedule$/;
+const PELADA_SUMMARY_REGEX = /^\/peladas\/[^/]+\/summary$/;
 const PELADA_ATTENDANCE_REGEX = /^\/peladas\/[^/]+\/attendance$/;
 const PELADA_MATCHES_REGEX = /^\/peladas\/[^/]+\/matches$/;
 const PELADA_VOTING_REGEX = /^\/peladas\/[^/]+\/voting$/;
@@ -48,6 +50,12 @@ export const getPageTitle = (pathname: string): string => {
   }
 
   if (pathname.startsWith("/peladas/")) {
+    if (PELADA_FORMAT_REGEX.test(pathname)) {
+      return formatTitle("Formato da Pelada");
+    }
+    if (PELADA_SUMMARY_REGEX.test(pathname)) {
+      return formatTitle("Resumo da Pelada");
+    }
     if (PELADA_SCHEDULE_REGEX.test(pathname)) {
       return formatTitle("Montar Times");
     }

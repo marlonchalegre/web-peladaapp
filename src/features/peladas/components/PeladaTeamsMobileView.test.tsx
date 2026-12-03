@@ -146,14 +146,14 @@ describe("PeladaTeamsMobileView", () => {
 
     expect(screen.getByText("Sorteio de times")).toBeInTheDocument();
     expect(screen.getByText("SORTEAR")).toBeInTheDocument();
-    expect(screen.getByText("INICIAR PELADA")).toBeInTheDocument();
+    expect(screen.getByText("PRÓXIMO: PARTIDAS")).toBeInTheDocument();
     expect(screen.getByText("COPIAR P/ O ZAP")).toBeInTheDocument();
   });
 
-  it("triggers onStartClick when clicking INICIAR PELADA", () => {
+  it("triggers onStartClick when clicking PRÓXIMO: PARTIDAS", () => {
     renderComponent();
 
-    const startBtn = screen.getByText("INICIAR PELADA");
+    const startBtn = screen.getByText("PRÓXIMO: PARTIDAS");
     fireEvent.click(startBtn);
 
     expect(defaultProps.onStartClick).toHaveBeenCalledTimes(1);

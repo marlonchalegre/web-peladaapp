@@ -146,7 +146,7 @@ describe("PeladaTeamsDesktopView", () => {
     expect(screen.getByText("Gemini")).toBeInTheDocument();
     expect(screen.getByText("ChatGPT")).toBeInTheDocument();
     expect(screen.getByText("COPIAR P/ O ZAP")).toBeInTheDocument();
-    expect(screen.getByText("SALVAR TIMES")).toBeInTheDocument();
+    expect(screen.getByText("PRÓXIMO: PARTIDAS")).toBeInTheDocument();
     expect(screen.getByText("Time 1")).toBeInTheDocument();
     expect(screen.getByText("Time 2")).toBeInTheDocument();
     expect(screen.getByText("Time 3")).toBeInTheDocument();
@@ -194,7 +194,7 @@ describe("PeladaTeamsDesktopView", () => {
     expect(await screen.findByText("COPIADO!")).toBeInTheDocument();
   });
 
-  it("calls onStartClick when clicking SALVAR TIMES", () => {
+  it("calls onStartClick when clicking PRÓXIMO: PARTIDAS", () => {
     const onStartClick = vi.fn();
     render(
       <MemoryRouter>
@@ -202,7 +202,7 @@ describe("PeladaTeamsDesktopView", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByTestId("desktop-save-button"));
+    fireEvent.click(screen.getByTestId("wizard-next-to-schedule"));
     expect(onStartClick).toHaveBeenCalled();
   });
 
@@ -373,7 +373,7 @@ describe("PeladaTeamsDesktopView", () => {
 
     expect(screen.getByText("Sorteio de times")).toBeInTheDocument();
     expect(screen.getByText("COMO SORTEAR")).toBeInTheDocument();
-    expect(screen.getByTestId("desktop-save-button")).toBeInTheDocument();
+    expect(screen.getByTestId("wizard-next-to-schedule")).toBeInTheDocument();
   });
 
   it("displays player position from user profile when player.position is undefined", () => {
