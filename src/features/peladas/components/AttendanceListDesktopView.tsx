@@ -14,6 +14,7 @@ import {
   isMensalista,
   formatMemberType as formatMemberTypeHelper,
   getPaidPlayerIds,
+  getDailyFeesSummary,
 } from "../utils/playerUtils";
 import { AttendanceUserResponseCard } from "./AttendanceUserResponseCard";
 import { AttendanceTable } from "./AttendanceTable";
@@ -85,18 +86,32 @@ export default function AttendanceListDesktopView({
     [peladaTransactions],
   );
 
-  const { totalDiariasAmount, openDiariasCount, openDiariasAmount } =
-    useMemo(() => {
-      const diarias = confirmed.filter((p) => !isMensalista(p.member_type));
-      const totalAmount = diarias.length * price;
-      const openCount = diarias.filter((p) => !paidPlayerIds.has(p.id)).length;
-      const openAmount = openCount * price;
+  const dailyFeesSummary = useMemo(() => {
+    if (!isAdmin) {
       return {
-        totalDiariasAmount: totalAmount,
-        openDiariasCount: openCount,
-        openDiariasAmount: openAmount,
+        totalDiariasAmount: 0,
+        paidDiariasAmount: 0,
+        openDiariasCount: 0,
+        openDiariasAmount: 0,
       };
-    }, [confirmed, price, paidPlayerIds]);
+    }
+    return getDailyFeesSummary(
+      confirmed,
+      paidPlayerIds,
+      peladaTransactions,
+      price,
+    );
+  }, [isAdmin, confirmed, paidPlayerIds, peladaTransactions, price]);
+
+  const pendingMensalistasCount = useMemo(() => {
+    let count = 0;
+    for (const player of pending) {
+      if (isMensalista(player.member_type)) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [pending]);
 
   const handleMover = (
     player: Player,
@@ -294,31 +309,27 @@ export default function AttendanceListDesktopView({
 
           {/* Right column (298px) */}
           <Box sx={{ width: 298, flexShrink: 0 }}>
-            {/* Vagas card */}
             <AttendanceSpotsCard
               confirmedCount={confirmed.length}
               waitlistCount={waitlist.length}
               maxPlayers={maxPlayers}
             />
 
-            {/* Fila de espera card */}
             <AttendanceWaitlistCard
               waitlist={waitlist}
               formatMemberType={formatMemberType}
               onMovePlayer={handleMover}
             />
 
-            {/* Diárias desta pelada card */}
-            <AttendanceDailyFeesCard
-              openDiariasCount={openDiariasCount}
-              openDiariasAmount={openDiariasAmount}
-              totalDiariasAmount={totalDiariasAmount}
-              organizationName={pelada.organization_name}
-            />
+            {isAdmin && (
+              <AttendanceDailyFeesCard
+                summary={dailyFeesSummary}
+                organizationName={pelada.organization_name}
+              />
+            )}
 
-            {/* Pendentes card */}
             <AttendancePendingRemindersCard
-              pendingCount={pending.length}
+              pendingCount={pendingMensalistasCount}
               weekday={weekday}
               dayNumber={dayNumber}
             />

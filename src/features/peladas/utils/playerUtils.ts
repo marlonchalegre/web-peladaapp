@@ -481,6 +481,57 @@ export function getPaidPlayerIds(
   return ids;
 }
 
+export interface DailyFeesSummary {
+  totalDiariasAmount: number;
+  paidDiariasAmount: number;
+  openDiariasCount: number;
+  openDiariasAmount: number;
+}
+
+const roundMoney = (value: number): number => Math.round(value * 100) / 100;
+
+/**
+ * Computes collected and outstanding daily fee totals for confirmed non-mensalista players.
+ */
+export function getDailyFeesSummary(
+  confirmed: Array<{ id: string; member_type?: string | null }>,
+  paidPlayerIds: Set<string>,
+  transactions: Array<{
+    type?: string | null;
+    category?: string | null;
+    status?: string | null;
+    amount?: number | null;
+  }>,
+  diaristaPrice: number,
+): DailyFeesSummary {
+  let openDiariasCount = 0;
+  for (const player of confirmed) {
+    if (!isMensalista(player.member_type) && !paidPlayerIds.has(player.id)) {
+      openDiariasCount += 1;
+    }
+  }
+
+  let paidDiariasAmount = 0;
+  for (const tx of transactions) {
+    if (
+      tx.type === "income" &&
+      tx.category === "diarista_fee" &&
+      tx.status === "paid"
+    ) {
+      paidDiariasAmount += tx.amount ?? 0;
+    }
+  }
+
+  paidDiariasAmount = roundMoney(paidDiariasAmount);
+  const openDiariasAmount = roundMoney(openDiariasCount * diaristaPrice);
+  return {
+    totalDiariasAmount: roundMoney(paidDiariasAmount + openDiariasAmount),
+    paidDiariasAmount,
+    openDiariasCount,
+    openDiariasAmount,
+  };
+}
+
 export interface FormattedPlayerOption {
   id: string;
   userId?: string;

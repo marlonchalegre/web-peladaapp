@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import type { ComponentProps } from "react";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AttendanceListDesktopView from "./AttendanceListDesktopView";
@@ -70,7 +71,7 @@ const mockWaitlist: PlayerWithUser[] = [
   } as PlayerWithUser,
 ];
 
-const defaultProps = {
+const defaultProps: ComponentProps<typeof AttendanceListDesktopView> = {
   pelada: mockPelada,
   confirmed: mockConfirmed,
   waitlist: mockWaitlist,
@@ -259,5 +260,100 @@ describe("AttendanceListDesktopView", () => {
     expect(payButton.textContent).toContain(
       "R$ 21.5 · peladas.attendance.desktop.charge",
     );
+  });
+
+  const renderDesktopView = (
+    overrides: Partial<ComponentProps<typeof AttendanceListDesktopView>> = {},
+  ) =>
+    render(
+      <MemoryRouter>
+        <ThemeProvider theme={getTheme("light")}>
+          <AttendanceListDesktopView {...defaultProps} {...overrides} />
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+  const makePendingPlayer = (
+    id: string,
+    name: string,
+    member_type: PlayerWithUser["member_type"],
+  ): PlayerWithUser =>
+    ({
+      id,
+      organization_id: "org-1",
+      pelada_id: "pelada-1",
+      user_id: `u-${id}`,
+      member_type,
+      attendance_status: "pending",
+      user: { id: `u-${id}`, name } as unknown as User,
+    }) as PlayerWithUser;
+
+  it("counts only pending mensalistas (and mensalista_temporario) in the pending reminders card", () => {
+    const pendingPlayers: PlayerWithUser[] = [
+      makePendingPlayer("pm1", "Mensalista 1", "mensalista"),
+      makePendingPlayer("pm2", "Mensalista Temp", "mensalista_temporario"),
+      makePendingPlayer("pd1", "Diarista 1", "diarista"),
+      makePendingPlayer("pc1", "Convidado 1", "convidado"),
+    ];
+
+    renderDesktopView({ pending: pendingPlayers });
+
+    const pendingHeader = screen.getByText(
+      /peladas\.attendance\.desktop\.pending_section/,
+    );
+    expect(pendingHeader.textContent).toContain("· 2");
+    expect(pendingHeader.textContent).not.toContain("· 4");
+  });
+
+  it("shows collected daily fees amount and hides WhatsApp charge button when all daily players paid", () => {
+    renderDesktopView({
+      diaristaPrice: 43,
+      peladaTransactions: [
+        {
+          id: "tx-1",
+          organization_id: "org-1",
+          pelada_id: "pelada-1",
+          player_id: "p2",
+          amount: 43,
+          type: "income",
+          category: "diarista_fee",
+          status: "paid",
+          payment_date: "2026-09-25",
+        },
+      ],
+    });
+
+    expect(screen.getByTestId("daily-fees-paid-amount").textContent).toBe(
+      "R$ 43",
+    );
+    expect(
+      screen.queryByText("peladas.attendance.desktop.charge_whatsapp_count"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows WhatsApp charge button when there are unpaid daily players", () => {
+    renderDesktopView({ diaristaPrice: 43 });
+
+    expect(screen.getByTestId("daily-fees-paid-amount").textContent).toBe(
+      "R$ 0",
+    );
+    expect(
+      screen.getByText("peladas.attendance.desktop.charge_whatsapp_count"),
+    ).toBeInTheDocument();
+  });
+
+  it("hides financial data and payment controls for non-admin users", () => {
+    renderDesktopView({ isAdmin: false });
+
+    expect(
+      screen.queryByText("peladas.attendance.desktop.daily_fees_title"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("daily-fees-paid-amount"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("peladas.attendance.desktop.payment_col"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mark-as-paid-button")).not.toBeInTheDocument();
   });
 });

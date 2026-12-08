@@ -271,9 +271,11 @@ export function AttendanceTable({
           <Box sx={{ width: 104, flexShrink: 0 }}>
             {t("peladas.attendance.desktop.type_col", "TIPO")}
           </Box>
-          <Box sx={{ width: 104, flexShrink: 0 }}>
-            {t("peladas.attendance.desktop.payment_col", "PAGAMENTO")}
-          </Box>
+          {isAdmin && (
+            <Box sx={{ width: 104, flexShrink: 0 }}>
+              {t("peladas.attendance.desktop.payment_col", "PAGAMENTO")}
+            </Box>
+          )}
           {isAdmin && (
             <Box sx={{ width: 120, flexShrink: 0, textAlign: "right" }}>
               {t("peladas.attendance.desktop.move_to_col", "MOVER PARA")}
@@ -432,71 +434,73 @@ export function AttendanceTable({
                   </Box>
                 </Box>
 
-                {/* Payment Column */}
-                <Box sx={{ width: 104, flexShrink: 0 }}>
-                  {isMensalistaPlayer ? (
-                    <Typography
-                      sx={{
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: 600,
-                        fontSize: "11.5px",
-                        color: "text.secondary",
-                      }}
-                    >
-                      {t("peladas.attendance.desktop.paid_status", "em dia")}
-                    </Typography>
-                  ) : paidPlayerIds.has(player.id) ? (
-                    <Box
-                      component="button"
-                      data-testid="reverse-payment-button"
-                      onClick={() => onReversePayment?.(player.id)}
-                      title={t(
-                        "peladas.attendance.desktop.undo_payment",
-                        "Desfazer pagamento",
-                      )}
-                      sx={{
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: 700,
-                        fontSize: "11.5px",
-                        color: "primary.main",
-                        bgcolor: "transparent",
-                        border: "none",
-                        p: 0,
-                        cursor: onReversePayment ? "pointer" : "default",
-                      }}
-                    >
-                      <Box component="span" data-testid="paid-icon">
-                        {t("peladas.attendance.desktop.paid_check", "pago ✓")}
+                {/* Payment Column (admin only) */}
+                {isAdmin && (
+                  <Box sx={{ width: 104, flexShrink: 0 }}>
+                    {isMensalistaPlayer ? (
+                      <Typography
+                        sx={{
+                          fontFamily: "Archivo, sans-serif",
+                          fontWeight: 600,
+                          fontSize: "11.5px",
+                          color: "text.secondary",
+                        }}
+                      >
+                        {t("peladas.attendance.desktop.paid_status", "em dia")}
+                      </Typography>
+                    ) : paidPlayerIds.has(player.id) ? (
+                      <Box
+                        component="button"
+                        data-testid="reverse-payment-button"
+                        onClick={() => onReversePayment?.(player.id)}
+                        title={t(
+                          "peladas.attendance.desktop.undo_payment",
+                          "Desfazer pagamento",
+                        )}
+                        sx={{
+                          fontFamily: "Archivo, sans-serif",
+                          fontWeight: 700,
+                          fontSize: "11.5px",
+                          color: "primary.main",
+                          bgcolor: "transparent",
+                          border: "none",
+                          p: 0,
+                          cursor: onReversePayment ? "pointer" : "default",
+                        }}
+                      >
+                        <Box component="span" data-testid="paid-icon">
+                          {t("peladas.attendance.desktop.paid_check", "pago ✓")}
+                        </Box>
                       </Box>
-                    </Box>
-                  ) : (
-                    <Box
-                      component="button"
-                      data-testid="mark-as-paid-button"
-                      onClick={() => onMarkPaid?.(player.id)}
-                      title={t(
-                        "peladas.attendance.desktop.mark_daily_paid",
-                        "Marcar diária como paga",
-                      )}
-                      sx={{
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: 800,
-                        fontSize: "9.5px",
-                        letterSpacing: ".06em",
-                        color: "secondary.contrastText",
-                        bgcolor: "secondary.main",
-                        borderRadius: "7px",
-                        p: "6px 8px",
-                        border: "none",
-                        cursor: onMarkPaid ? "pointer" : "default",
-                        "&:hover": { opacity: 0.9 },
-                      }}
-                    >
-                      R$ {price} ·{" "}
-                      {t("peladas.attendance.desktop.charge", "PAGO ?")}
-                    </Box>
-                  )}
-                </Box>
+                    ) : (
+                      <Box
+                        component="button"
+                        data-testid="mark-as-paid-button"
+                        onClick={() => onMarkPaid?.(player.id)}
+                        title={t(
+                          "peladas.attendance.desktop.mark_daily_paid",
+                          "Marcar diária como paga",
+                        )}
+                        sx={{
+                          fontFamily: "Archivo, sans-serif",
+                          fontWeight: 800,
+                          fontSize: "9.5px",
+                          letterSpacing: ".06em",
+                          color: "secondary.contrastText",
+                          bgcolor: "secondary.main",
+                          borderRadius: "7px",
+                          p: "6px 8px",
+                          border: "none",
+                          cursor: onMarkPaid ? "pointer" : "default",
+                          "&:hover": { opacity: 0.9 },
+                        }}
+                      >
+                        R$ {price} ·{" "}
+                        {t("peladas.attendance.desktop.charge", "PAGO ?")}
+                      </Box>
+                    )}
+                  </Box>
+                )}
 
                 {/* Actions: Mover Para */}
                 {isAdmin && (

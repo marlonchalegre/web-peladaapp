@@ -175,8 +175,8 @@ describe("AttendanceListPage", () => {
         screen.getByText("peladas.attendance.desktop.spots_label"),
       ).toBeInTheDocument();
       expect(
-        screen.getByText("peladas.attendance.desktop.daily_fees_title"),
-      ).toBeInTheDocument();
+        screen.queryByText("peladas.attendance.desktop.daily_fees_title"),
+      ).not.toBeInTheDocument();
       expect(
         screen.getByText("peladas.attendance.desktop.your_response"),
       ).toBeInTheDocument();

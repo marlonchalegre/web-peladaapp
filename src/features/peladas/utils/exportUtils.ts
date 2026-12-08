@@ -201,3 +201,11 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Opens WhatsApp share dialog with a pre-filled message.
+ */
+export function openWhatsAppShare(message: string): void {
+  const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank");
+}

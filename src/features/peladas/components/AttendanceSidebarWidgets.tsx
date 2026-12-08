@@ -2,7 +2,11 @@ import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { PlayerWithUser } from "../hooks/useAttendance";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
-import { getPlayerAvatarProps } from "../utils/playerUtils";
+import {
+  getPlayerAvatarProps,
+  type DailyFeesSummary,
+} from "../utils/playerUtils";
+import { openWhatsAppShare } from "../utils/exportUtils";
 
 interface AttendanceSpotsCardProps {
   confirmedCount: number;
@@ -272,19 +276,21 @@ export function AttendanceWaitlistCard({
 }
 
 interface AttendanceDailyFeesCardProps {
-  openDiariasCount: number;
-  openDiariasAmount: number;
-  totalDiariasAmount: number;
+  summary: DailyFeesSummary;
   organizationName?: string;
 }
 
 export function AttendanceDailyFeesCard({
-  openDiariasCount,
-  openDiariasAmount,
-  totalDiariasAmount,
+  summary,
   organizationName,
 }: AttendanceDailyFeesCardProps) {
   const { t } = useTranslation();
+  const {
+    openDiariasCount,
+    openDiariasAmount,
+    paidDiariasAmount,
+    totalDiariasAmount,
+  } = summary;
 
   return (
     <Box
@@ -323,7 +329,10 @@ export function AttendanceDailyFeesCard({
             fontFamily: "Archivo, sans-serif",
             fontWeight: 700,
             fontSize: "11px",
-            color: "secondary.main",
+            color:
+              openDiariasCount === 0 && totalDiariasAmount > 0
+                ? "primary.main"
+                : "secondary.main",
           }}
         >
           {openDiariasCount}{" "}
@@ -339,15 +348,16 @@ export function AttendanceDailyFeesCard({
         }}
       >
         <Typography
+          data-testid="daily-fees-paid-amount"
           sx={{
             fontFamily: "'Archivo Narrow', Archivo, sans-serif",
             fontWeight: 700,
             fontSize: "34px",
             lineHeight: 0.9,
-            color: "secondary.main",
+            color: "primary.main",
           }}
         >
-          R$ {openDiariasAmount}
+          R$ {paidDiariasAmount}
         </Typography>
         <Typography
           sx={{
@@ -367,42 +377,43 @@ export function AttendanceDailyFeesCard({
           {t("peladas.attendance.desktop.expected", "previstos")}
         </Typography>
       </Box>
-      <Box
-        component="button"
-        onClick={() => {
-          const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(
-            t("peladas.attendance.desktop.whatsapp_daily_msg", {
-              org: organizationName || "",
-              amount: openDiariasAmount,
-              defaultValue: `Cobrança de diárias da pelada ${organizationName || ""}: R$ ${openDiariasAmount} em aberto.`,
-            }),
-          )}`;
-          window.open(url, "_blank");
-        }}
-        sx={{
-          width: "100%",
-          border: "1.5px solid",
-          borderColor: "divider",
-          borderRadius: "12px",
-          bgcolor: "background.paper",
-          color: "text.primary",
-          py: 1.4,
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "11.5px",
-          letterSpacing: ".06em",
-          cursor: "pointer",
-          mt: 1.8,
-          "&:hover": {
-            bgcolor: "action.hover",
-          },
-        }}
-      >
-        {t("peladas.attendance.desktop.charge_whatsapp_count", {
-          count: openDiariasCount,
-          defaultValue: `COBRAR OS ${openDiariasCount} NO ZAP`,
-        })}
-      </Box>
+      {openDiariasCount > 0 && (
+        <Box
+          component="button"
+          onClick={() =>
+            openWhatsAppShare(
+              t("peladas.attendance.desktop.whatsapp_daily_msg", {
+                org: organizationName || "",
+                amount: openDiariasAmount,
+                defaultValue: `Cobrança de diárias da pelada ${organizationName || ""}: R$ ${openDiariasAmount} em aberto.`,
+              }),
+            )
+          }
+          sx={{
+            width: "100%",
+            border: "1.5px solid",
+            borderColor: "divider",
+            borderRadius: "12px",
+            bgcolor: "background.paper",
+            color: "text.primary",
+            py: 1.4,
+            fontFamily: "Archivo, sans-serif",
+            fontWeight: 800,
+            fontSize: "11.5px",
+            letterSpacing: ".06em",
+            cursor: "pointer",
+            mt: 1.8,
+            "&:hover": {
+              bgcolor: "action.hover",
+            },
+          }}
+        >
+          {t("peladas.attendance.desktop.charge_whatsapp_count", {
+            count: openDiariasCount,
+            defaultValue: `COBRAR OS ${openDiariasCount} NO ZAP`,
+          })}
+        </Box>
+      )}
     </Box>
   );
 }
@@ -460,43 +471,44 @@ export function AttendancePendingRemindersCard({
           defaultValue: `${pendingCount} mensalistas ainda não responderam. Um lembrete no grupo costuma resolver antes de fechar a lista.`,
         })}
       </Typography>
-      <Box
-        component="button"
-        onClick={() => {
-          const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(
-            t("peladas.attendance.desktop.whatsapp_pending_msg", {
-              count: pendingCount,
-              weekday,
-              day: dayNumber,
-              defaultValue: `Lembrete: ${pendingCount} jogadores ainda não confirmaram presença na pelada de ${weekday} ${dayNumber}. Confirme sua presença pelo app!`,
-            }),
-          )}`;
-          window.open(url, "_blank");
-        }}
-        sx={{
-          width: "100%",
-          border: "none",
-          borderRadius: "12px",
-          bgcolor: (theme) =>
-            theme.palette.gold?.main || theme.palette.primary.main,
-          color: (theme) =>
-            theme.palette.gold?.contrastText ||
-            theme.palette.primary.contrastText,
-          py: 1.5,
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "11.5px",
-          letterSpacing: ".06em",
-          cursor: "pointer",
-          mt: 1.8,
-          "&:hover": { opacity: 0.9 },
-        }}
-      >
-        {t("peladas.attendance.desktop.remind_button_count", {
-          count: pendingCount,
-          defaultValue: `LEMBRAR OS ${pendingCount}`,
-        })}
-      </Box>
+      {pendingCount > 0 && (
+        <Box
+          component="button"
+          onClick={() =>
+            openWhatsAppShare(
+              t("peladas.attendance.desktop.whatsapp_pending_msg", {
+                count: pendingCount,
+                weekday,
+                day: dayNumber,
+                defaultValue: `Lembrete: ${pendingCount} jogadores ainda não confirmaram presença na pelada de ${weekday} ${dayNumber}. Confirme sua presença pelo app!`,
+              }),
+            )
+          }
+          sx={{
+            width: "100%",
+            border: "none",
+            borderRadius: "12px",
+            bgcolor: (theme) =>
+              theme.palette.gold?.main || theme.palette.primary.main,
+            color: (theme) =>
+              theme.palette.gold?.contrastText ||
+              theme.palette.primary.contrastText,
+            py: 1.5,
+            fontFamily: "Archivo, sans-serif",
+            fontWeight: 800,
+            fontSize: "11.5px",
+            letterSpacing: ".06em",
+            cursor: "pointer",
+            mt: 1.8,
+            "&:hover": { opacity: 0.9 },
+          }}
+        >
+          {t("peladas.attendance.desktop.remind_button_count", {
+            count: pendingCount,
+            defaultValue: `LEMBRAR OS ${pendingCount}`,
+          })}
+        </Box>
+      )}
     </Box>
   );
 }
