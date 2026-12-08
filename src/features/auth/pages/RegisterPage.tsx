@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import {
   Box,
@@ -17,18 +17,19 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { register, login } from "../../../shared/api/client";
 import { useAuth } from "../../../app/providers/AuthContext";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getLocalizedErrorMessage } from "../../../shared/utils/error-handler";
 import { PhoneInput } from "../../../shared/components/PhoneInput";
+import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
 const POSITIONS = ["Striker", "Midfielder", "Defender", "Goalkeeper"];
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
-  const { signIn, isAuthenticated } = useAuth();
+  const { signIn } = useAuth();
+  const { redirectPath, redirectQuery } = useAuthRedirect();
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -38,13 +39,6 @@ export default function RegisterPage() {
   const [position, setPosition] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect, { replace: true });
-    }
-  }, [isAuthenticated, navigate, searchParams]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -61,8 +55,7 @@ export default function RegisterPage() {
       );
       const { token, user } = await login(username, password);
       signIn(token, user);
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect);
+      navigate(redirectPath);
     } catch (error: unknown) {
       console.error("Registration/Login failed:", error);
       setError(
@@ -202,10 +195,7 @@ export default function RegisterPage() {
             </Button>
             <Typography variant="body2" align="center">
               {t("auth.register.link.existing_user")}{" "}
-              <MLink
-                href={`/login${searchParams.get("redirect") ? `?redirect=${encodeURIComponent(searchParams.get("redirect")!)}` : ""}`}
-                underline="hover"
-              >
+              <MLink href={`/login${redirectQuery}`} underline="hover">
                 {t("auth.register.link.login")}
               </MLink>
             </Typography>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import {
   Box,
@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../../../shared/api/client";
 import { createApi } from "../../../shared/api/endpoints";
 import { PhoneInput } from "../../../shared/components/PhoneInput";
+import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
 const endpoints = createApi(api);
 
@@ -25,7 +26,8 @@ const POSITIONS = ["Striker", "Midfielder", "Defender", "Goalkeeper"];
 export default function FirstAccessPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { signIn, isAuthenticated } = useAuth();
+  const { signIn } = useAuth();
+  const { redirectPath, redirectQuery } = useAuthRedirect();
   const [searchParams] = useSearchParams();
 
   const [name, setName] = useState("");
@@ -45,13 +47,6 @@ export default function FirstAccessPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect, { replace: true });
-    }
-  }, [isAuthenticated, navigate, searchParams]);
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -68,8 +63,7 @@ export default function FirstAccessPage() {
         position: position || undefined,
       });
       signIn(authToken, user);
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect);
+      navigate(redirectPath);
     } catch (error: unknown) {
       const message =
         error instanceof Error
@@ -206,10 +200,7 @@ export default function FirstAccessPage() {
                 : t("auth.first_access.button.submit")}
             </Button>
             <Typography variant="body2" align="center">
-              <MLink
-                href={`/login${searchParams.get("redirect") ? `?redirect=${encodeURIComponent(searchParams.get("redirect")!)}` : ""}`}
-                underline="hover"
-              >
+              <MLink href={`/login${redirectQuery}`} underline="hover">
                 {t("auth.register.link.login")}
               </MLink>
             </Typography>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import {
   Box,
@@ -16,26 +16,20 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { login } from "../../../shared/api/client";
 import { useAuth } from "../../../app/providers/AuthContext";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
-  const { signIn, isAuthenticated } = useAuth();
+  const { signIn } = useAuth();
+  const { redirectPath, redirectQuery } = useAuthRedirect();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect, { replace: true });
-    }
-  }, [isAuthenticated, navigate, searchParams]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -44,8 +38,7 @@ export default function LoginPage() {
     try {
       const { token, user } = await login(email, password);
       signIn(token, user);
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect);
+      navigate(redirectPath);
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : t("auth.login.error.failed");
@@ -130,7 +123,7 @@ export default function LoginPage() {
             <Typography variant="body2" align="center">
               {t("auth.login.link.new_user")}{" "}
               <MLink
-                href={`/register${searchParams.get("redirect") ? `?redirect=${encodeURIComponent(searchParams.get("redirect")!)}` : ""}`}
+                href={`/register${redirectQuery}`}
                 underline="hover"
                 data-analytics-id="register-link"
               >
@@ -139,7 +132,7 @@ export default function LoginPage() {
             </Typography>
             <Typography variant="body2" align="center">
               <MLink
-                href={`/forgot-password${searchParams.get("redirect") ? `?redirect=${encodeURIComponent(searchParams.get("redirect")!)}` : ""}`}
+                href={`/forgot-password${redirectQuery}`}
                 underline="hover"
                 data-testid="forgot-password-link"
                 data-analytics-id="forgot-password-link"

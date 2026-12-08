@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import {
   Box,
@@ -11,26 +11,16 @@ import {
   Link as MLink,
 } from "@mui/material";
 import { forgotPassword } from "../../../shared/api/client";
-import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../../../app/providers/AuthContext";
+import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
 export default function ForgotPasswordPage() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
+  const { redirectQuery } = useAuthRedirect();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      const redirect = searchParams.get("redirect") || "/home";
-      navigate(redirect, { replace: true });
-    }
-  }, [isAuthenticated, navigate, searchParams]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -72,11 +62,7 @@ export default function ForgotPasswordPage() {
             <Alert severity="success">
               {t("auth.forgot_password.success")}
             </Alert>
-            <Button
-              variant="text"
-              href={`/login${searchParams.get("redirect") ? `?redirect=${encodeURIComponent(searchParams.get("redirect")!)}` : ""}`}
-              fullWidth
-            >
+            <Button variant="text" href={`/login${redirectQuery}`} fullWidth>
               {t("auth.forgot_password.link.back_to_login")}
             </Button>
           </Stack>
@@ -130,7 +116,7 @@ export default function ForgotPasswordPage() {
               </Button>
               <Typography variant="body2" align="center">
                 <MLink
-                  href={`/login${searchParams.get("redirect") ? `?redirect=${encodeURIComponent(searchParams.get("redirect")!)}` : ""}`}
+                  href={`/login${redirectQuery}`}
                   underline="hover"
                   data-analytics-id="back-to-login-link"
                 >
