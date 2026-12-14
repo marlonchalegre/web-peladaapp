@@ -50,6 +50,7 @@ interface AttendanceListDesktopViewProps {
   diaristaPrice?: number | null;
   onMarkPaid?: (playerId: string) => void;
   onReversePayment?: (playerId: string) => void;
+  onSendReminder?: () => Promise<void>;
 }
 
 export default function AttendanceListDesktopView({
@@ -74,6 +75,7 @@ export default function AttendanceListDesktopView({
   diaristaPrice,
   onMarkPaid,
   onReversePayment,
+  onSendReminder,
 }: AttendanceListDesktopViewProps) {
   const { t } = useTranslation();
 
@@ -103,15 +105,10 @@ export default function AttendanceListDesktopView({
     );
   }, [isAdmin, confirmed, paidPlayerIds, peladaTransactions, price]);
 
-  const pendingMensalistasCount = useMemo(() => {
-    let count = 0;
-    for (const player of pending) {
-      if (isMensalista(player.member_type)) {
-        count += 1;
-      }
-    }
-    return count;
-  }, [pending]);
+  const pendingMensalistas = useMemo(
+    () => pending.filter((player) => isMensalista(player.member_type)),
+    [pending],
+  );
 
   const handleMover = (
     player: Player,
@@ -329,9 +326,12 @@ export default function AttendanceListDesktopView({
             )}
 
             <AttendancePendingRemindersCard
-              pendingCount={pendingMensalistasCount}
+              pendingPlayers={pendingMensalistas}
               weekday={weekday}
               dayNumber={dayNumber}
+              onSendReminder={
+                isAdmin && pelada.waha_enabled ? onSendReminder : undefined
+              }
             />
           </Box>
         </Box>

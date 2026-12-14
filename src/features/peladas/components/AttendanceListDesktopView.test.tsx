@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ComponentProps } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AttendanceListDesktopView from "./AttendanceListDesktopView";
 import { ThemeProvider } from "@mui/material";
@@ -8,9 +8,26 @@ import { getTheme } from "../../../lib/theme";
 import type { Pelada, User } from "../../../shared/api/endpoints";
 import type { PlayerWithUser } from "../hooks/useAttendance";
 
+const { mockOpenWhatsAppShare } = vi.hoisted(() => ({
+  mockOpenWhatsAppShare: vi.fn(),
+}));
+
+vi.mock("../utils/exportUtils", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../utils/exportUtils")>();
+  return {
+    ...actual,
+    openWhatsAppShare: mockOpenWhatsAppShare,
+  };
+});
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, opts?: string | Record<string, unknown>) => {
+      if (typeof opts === "object" && opts?.players) {
+        return `${key}:${String(opts.players)}`;
+      }
+      return key;
+    },
   }),
 }));
 
@@ -355,5 +372,66 @@ describe("AttendanceListDesktopView", () => {
       screen.queryByText("peladas.attendance.desktop.payment_col"),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("mark-as-paid-button")).not.toBeInTheDocument();
+  });
+
+  describe("pending reminders action", () => {
+    beforeEach(() => {
+      mockOpenWhatsAppShare.mockReset();
+    });
+
+    it("calls onSendReminder when admin and waha_enabled", async () => {
+      const mockOnSendReminder = vi.fn().mockResolvedValueOnce(undefined);
+      const pendingPlayers: PlayerWithUser[] = [
+        makePendingPlayer("pm1", "Mensalista 1", "mensalista"),
+        makePendingPlayer("pm2", "Mensalista 2", "mensalista_temporario"),
+      ];
+
+      renderDesktopView({
+        isAdmin: true,
+        pelada: { ...mockPelada, waha_enabled: true },
+        pending: pendingPlayers,
+        onSendReminder: mockOnSendReminder,
+      });
+
+      const remindBtn = screen.getByRole("button", {
+        name: "peladas.attendance.desktop.remind_button_count",
+      });
+      fireEvent.click(remindBtn);
+
+      await waitFor(() => {
+        expect(mockOnSendReminder).toHaveBeenCalledTimes(1);
+      });
+
+      expect(mockOpenWhatsAppShare).not.toHaveBeenCalled();
+      expect(
+        screen.getByText("peladas.attendance.desktop.reminder_sent"),
+      ).toBeInTheDocument();
+    });
+
+    it("falls back to WhatsApp share listing pending mensalistas when waha_enabled is false", () => {
+      const mockOnSendReminder = vi.fn();
+      const pendingPlayers: PlayerWithUser[] = [
+        makePendingPlayer("pm1", "Mensalista 1", "mensalista"),
+        makePendingPlayer("pd1", "Diarista 1", "diarista"),
+      ];
+
+      renderDesktopView({
+        isAdmin: true,
+        pelada: { ...mockPelada, waha_enabled: false },
+        pending: pendingPlayers,
+        onSendReminder: mockOnSendReminder,
+      });
+
+      const remindBtn = screen.getByRole("button", {
+        name: "peladas.attendance.desktop.remind_button_count",
+      });
+      fireEvent.click(remindBtn);
+
+      expect(mockOnSendReminder).not.toHaveBeenCalled();
+      expect(mockOpenWhatsAppShare).toHaveBeenCalledTimes(1);
+      const sharedMessage = mockOpenWhatsAppShare.mock.calls[0][0] as string;
+      expect(sharedMessage).toContain("• Mensalista 1");
+      expect(sharedMessage).not.toContain("Diarista 1");
+    });
   });
 });

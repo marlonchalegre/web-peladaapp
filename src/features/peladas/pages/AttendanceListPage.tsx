@@ -76,6 +76,7 @@ export default function AttendanceListPage() {
     handleCloseAttendance,
     handleMarkPaid,
     handleReversePayment,
+    handleSendAttendanceReminder,
   } = useAttendance(peladaId);
 
   // Derived admin status
@@ -265,6 +266,11 @@ export default function AttendanceListPage() {
           diaristaPrice={organizationFinance?.diarista_price}
           onMarkPaid={handleMarkPaid}
           onReversePayment={handleReversePayment}
+          onSendReminder={
+            isAnyAdmin && pelada.waha_enabled
+              ? handleSendAttendanceReminder
+              : undefined
+          }
         />
         <Dialog
           open={isConfirmDialogOpen}

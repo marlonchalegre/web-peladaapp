@@ -209,3 +209,32 @@ export function openWhatsAppShare(message: string): void {
   const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
 }
+
+/**
+ * Formats the WhatsApp fallback share message for pending attendance reminders.
+ */
+export function buildPendingReminderWhatsAppMessage(
+  playerNames: string[],
+  pendingCount: number,
+  weekday: string,
+  dayNumber: number,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string {
+  if (playerNames.length > 0) {
+    const playersList = playerNames.map((name) => `• ${name}`).join("\n");
+    return t("peladas.attendance.desktop.whatsapp_pending_msg_with_players", {
+      count: pendingCount,
+      weekday,
+      day: dayNumber,
+      players: playersList,
+      defaultValue: `Lembrete: ${pendingCount} jogadores ainda não confirmaram presença na pelada de ${weekday} ${dayNumber}:\n\n${playersList}\n\nConfirme sua presença pelo app!`,
+    });
+  }
+
+  return t("peladas.attendance.desktop.whatsapp_pending_msg", {
+    count: pendingCount,
+    weekday,
+    day: dayNumber,
+    defaultValue: `Lembrete: ${pendingCount} jogadores ainda não confirmaram presença na pelada de ${weekday} ${dayNumber}. Confirme sua presença pelo app!`,
+  });
+}

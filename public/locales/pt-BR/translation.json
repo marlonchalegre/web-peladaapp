@@ -1051,9 +1051,13 @@
         "see_all": "Ver todos →",
         "charge_whatsapp_count": "COBRAR OS {{count}} NO ZAP",
         "remind_button_count": "LEMBRAR OS {{count}}",
+        "sending_reminder": "ENVIANDO...",
+        "reminder_sent": "Lembrete enviado no grupo do WhatsApp!",
+        "reminder_send_error": "Erro ao enviar lembrete",
         "pending_reminder_hint_interpolated": "{{count}} mensalistas ainda não responderam. Um lembrete no grupo costuma resolver antes de fechar a lista.",
         "whatsapp_daily_msg": "Cobrança de diárias da pelada {{org}}: R$ {{amount}} em aberto.",
-        "whatsapp_pending_msg": "Lembrete: {{count}} jogadores ainda não confirmaram presença na pelada de {{weekday}} {{day}}. Confirme sua presença pelo app!"
+        "whatsapp_pending_msg": "Lembrete: {{count}} jogadores ainda não confirmaram presença na pelada de {{weekday}} {{day}}. Confirme sua presença pelo app!",
+        "whatsapp_pending_msg_with_players": "Lembrete: {{count}} jogadores ainda não confirmaram presença na pelada de {{weekday}} {{day}}:\n\n{{players}}\n\nConfirme sua presença pelo app!"
       }
     },
     "detail": {

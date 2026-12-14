@@ -182,6 +182,7 @@ export interface Pelada {
   closed_at?: string | null;
   is_admin?: boolean;
   has_schedule_plan?: boolean;
+  waha_enabled?: boolean;
   timer_started_at?: string | null;
   timer_accumulated_ms?: number | null;
   timer_status?: TimerStatus | null;

@@ -284,6 +284,15 @@ export function useAttendance(peladaId: string) {
     }
   };
 
+  const handleSendAttendanceReminder = useCallback(async () => {
+    if (!pelada?.organization_id) return;
+    await endpoints.sendNotification(pelada.organization_id, {
+      action: "resend",
+      notification_type: "attendance-reminder",
+      pelada_id: peladaId,
+    });
+  }, [pelada?.organization_id, peladaId]);
+
   const confirmed = sortPlayersByAttendanceTime(
     players.filter((p) => p.attendance_status === "confirmed"),
   );
@@ -328,5 +337,6 @@ export function useAttendance(peladaId: string) {
     handleAddPlayersFromOrg,
     handleMarkPaid,
     handleReversePayment,
+    handleSendAttendanceReminder,
   };
 }

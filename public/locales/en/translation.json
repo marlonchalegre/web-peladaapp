@@ -1051,9 +1051,13 @@
         "see_all": "See all →",
         "charge_whatsapp_count": "CHARGE THE {{count}} ON WHATSAPP",
         "remind_button_count": "REMIND THE {{count}}",
+        "sending_reminder": "SENDING...",
+        "reminder_sent": "Reminder sent to the WhatsApp group!",
+        "reminder_send_error": "Failed to send reminder",
         "pending_reminder_hint_interpolated": "{{count}} monthly members haven't responded yet. A group reminder usually works before closing the list.",
         "whatsapp_daily_msg": "Daily fee collection for {{org}}: R$ {{amount}} pending.",
-        "whatsapp_pending_msg": "Reminder: {{count}} players haven't confirmed attendance yet for the pelada on {{weekday}} {{day}}. Confirm your attendance in the app!"
+        "whatsapp_pending_msg": "Reminder: {{count}} players haven't confirmed attendance yet for the pelada on {{weekday}} {{day}}. Confirm your attendance in the app!",
+        "whatsapp_pending_msg_with_players": "Reminder: {{count}} players haven't confirmed attendance yet for the pelada on {{weekday}} {{day}}:\n\n{{players}}\n\nConfirm your attendance in the app!"
       }
     },
     "detail": {

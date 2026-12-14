@@ -1,4 +1,5 @@
-import { Box, Typography } from "@mui/material";
+import { useState } from "react";
+import { Alert, Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import type { PlayerWithUser } from "../hooks/useAttendance";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
@@ -6,7 +7,10 @@ import {
   getPlayerAvatarProps,
   type DailyFeesSummary,
 } from "../utils/playerUtils";
-import { openWhatsAppShare } from "../utils/exportUtils";
+import {
+  buildPendingReminderWhatsAppMessage,
+  openWhatsAppShare,
+} from "../utils/exportUtils";
 
 interface AttendanceSpotsCardProps {
   confirmedCount: number;
@@ -419,17 +423,70 @@ export function AttendanceDailyFeesCard({
 }
 
 interface AttendancePendingRemindersCardProps {
-  pendingCount: number;
+  pendingPlayers: PlayerWithUser[];
   weekday: string;
   dayNumber: number;
+  onSendReminder?: () => Promise<void>;
 }
 
 export function AttendancePendingRemindersCard({
-  pendingCount,
+  pendingPlayers,
   weekday,
   dayNumber,
+  onSendReminder,
 }: AttendancePendingRemindersCardProps) {
   const { t } = useTranslation();
+  const [sending, setSending] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+  const pendingCount = pendingPlayers.length;
+
+  const handleRemindClick = async () => {
+    if (onSendReminder) {
+      setSending(true);
+      setFeedback(null);
+      try {
+        await onSendReminder();
+        setFeedback({
+          type: "success",
+          message: t(
+            "peladas.attendance.desktop.reminder_sent",
+            "Lembrete enviado no grupo do WhatsApp!",
+          ),
+        });
+      } catch (err: unknown) {
+        setFeedback({
+          type: "error",
+          message:
+            err instanceof Error
+              ? err.message
+              : t(
+                  "peladas.attendance.desktop.reminder_send_error",
+                  "Erro ao enviar lembrete",
+                ),
+        });
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
+
+    const playerNames = pendingPlayers
+      .map((p) => p.user?.name)
+      .filter((name): name is string => Boolean(name));
+
+    openWhatsAppShare(
+      buildPendingReminderWhatsAppMessage(
+        playerNames,
+        pendingCount,
+        weekday,
+        dayNumber,
+        t,
+      ),
+    );
+  };
 
   return (
     <Box
@@ -474,16 +531,9 @@ export function AttendancePendingRemindersCard({
       {pendingCount > 0 && (
         <Box
           component="button"
-          onClick={() =>
-            openWhatsAppShare(
-              t("peladas.attendance.desktop.whatsapp_pending_msg", {
-                count: pendingCount,
-                weekday,
-                day: dayNumber,
-                defaultValue: `Lembrete: ${pendingCount} jogadores ainda não confirmaram presença na pelada de ${weekday} ${dayNumber}. Confirme sua presença pelo app!`,
-              }),
-            )
-          }
+          type="button"
+          disabled={sending}
+          onClick={handleRemindClick}
           sx={{
             width: "100%",
             border: "none",
@@ -498,16 +548,24 @@ export function AttendancePendingRemindersCard({
             fontWeight: 800,
             fontSize: "11.5px",
             letterSpacing: ".06em",
-            cursor: "pointer",
+            cursor: sending ? "not-allowed" : "pointer",
+            opacity: sending ? 0.7 : 1,
             mt: 1.8,
-            "&:hover": { opacity: 0.9 },
+            "&:hover": { opacity: sending ? 0.7 : 0.9 },
           }}
         >
-          {t("peladas.attendance.desktop.remind_button_count", {
-            count: pendingCount,
-            defaultValue: `LEMBRAR OS ${pendingCount}`,
-          })}
+          {sending
+            ? t("peladas.attendance.desktop.sending_reminder", "ENVIANDO...")
+            : t("peladas.attendance.desktop.remind_button_count", {
+                count: pendingCount,
+                defaultValue: `LEMBRAR OS ${pendingCount}`,
+              })}
         </Box>
+      )}
+      {feedback && (
+        <Alert severity={feedback.type} sx={{ mt: 1.2, fontSize: "12px" }}>
+          {feedback.message}
+        </Alert>
       )}
     </Box>
   );
