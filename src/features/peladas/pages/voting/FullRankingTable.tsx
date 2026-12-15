@@ -12,19 +12,10 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useTranslation } from "react-i18next";
-
-interface MVPPlayer {
-  player_id: string;
-  user_id?: string | null;
-  name: string;
-  average_stars: number;
-  position?: string | null;
-  goals: number;
-  assists: number;
-}
+import type { PlayerResult } from "../../../../shared/api/types";
 
 interface FullRankingTableProps {
-  mvp: MVPPlayer[];
+  mvp: PlayerResult[];
 }
 
 export default function FullRankingTable({ mvp }: FullRankingTableProps) {
@@ -89,31 +80,43 @@ export default function FullRankingTable({ mvp }: FullRankingTableProps) {
                     />
                   </TableCell>
                   <TableCell align="center">
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 0.5,
-                      }}
-                    >
-                      <Typography
-                        color="primary"
+                    {p.average_stars != null ? (
+                      <Box
                         sx={{
-                          fontWeight: "bold",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 0.5,
                         }}
                       >
-                        {p.average_stars.toFixed(1)}
-                      </Typography>
+                        <Typography
+                          color="primary"
+                          sx={{
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {p.average_stars.toFixed(1)}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: "text.secondary",
+                          }}
+                        >
+                          ★
+                        </Typography>
+                      </Box>
+                    ) : (
                       <Typography
                         variant="caption"
                         sx={{
                           color: "text.secondary",
+                          fontStyle: "italic",
                         }}
                       >
-                        ★
+                        {t("peladas.voting.results.awaiting_min_evaluations")}
                       </Typography>
-                    </Box>
+                    )}
                   </TableCell>
                   <TableCell align="center">{p.goals}</TableCell>
                   <TableCell align="center">{p.assists}</TableCell>

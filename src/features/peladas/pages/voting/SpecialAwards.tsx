@@ -3,20 +3,11 @@ import Grid from "@mui/material/Grid";
 import SportsSoccerIcon from "@mui/icons-material/SportsSoccer";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import { useTranslation } from "react-i18next";
-
-interface AwardPlayer {
-  player_id: string;
-  user_id?: string;
-  name: string;
-  goals: number;
-  assists: number;
-  average_stars: number;
-  avatar_filename?: string | null;
-}
+import type { PlayerResult } from "../../../../shared/api/types";
 
 interface SpecialAwardsProps {
-  striker: AwardPlayer[];
-  garcom: AwardPlayer[];
+  striker: PlayerResult[];
+  garcom: PlayerResult[];
 }
 
 export default function SpecialAwards({ striker, garcom }: SpecialAwardsProps) {

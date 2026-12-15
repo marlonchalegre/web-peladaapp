@@ -1364,6 +1364,7 @@
         "full_ranking": "Full Ranking",
         "voter_transparency": "Who Voted",
         "no_awards": "No awards recorded",
+        "awaiting_min_evaluations": "Awaiting minimum number of evaluations",
         "error": {
           "load_failed": "Failed to load results",
           "not_found": "Results not found",

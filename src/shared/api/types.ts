@@ -393,11 +393,11 @@ export interface VotingInfo {
 
 export interface PlayerResult {
   player_id: string;
-  user_id?: string;
+  user_id?: string | null;
   name: string;
-  position?: string;
+  position?: string | null;
   avatar_filename?: string | null;
-  average_stars: number;
+  average_stars: number | null;
   goals: number;
   assists: number;
   own_goals: number;

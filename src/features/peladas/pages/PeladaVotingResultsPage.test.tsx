@@ -293,4 +293,105 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("displays awaiting minimum evaluations message when average_stars is null", async () => {
+    const makeVotingResults = (
+      mvp: Array<{
+        player_id: string;
+        user_id: string;
+        name: string;
+        average_stars: number | null;
+        position: string;
+        goals: number;
+        assists: number;
+      }>,
+      total_voted: number,
+    ) => ({
+      mvp,
+      striker: [],
+      garcom: [],
+      total_voted,
+      total_eligible: 5,
+      voters: [],
+      organization_id: "org1",
+      organization_name: "Org Name",
+    });
+
+    vi.mocked(api.get).mockResolvedValueOnce(
+      makeVotingResults(
+        [
+          {
+            player_id: "p1",
+            user_id: "u1",
+            name: "Rated Player",
+            average_stars: 4.6,
+            position: "Midfielder",
+            goals: 1,
+            assists: 0,
+          },
+          {
+            player_id: "p2",
+            user_id: "u2",
+            name: "Unrated Player",
+            average_stars: null,
+            position: "Striker",
+            goals: 2,
+            assists: 1,
+          },
+        ],
+        3,
+      ),
+    );
+
+    renderWithProviders();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("peladas.voting.results.hero_title"),
+      ).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByText(/4\.6/).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText("peladas.voting.results.awaiting_min_evaluations")
+        .length,
+    ).toBe(1);
+    expect(screen.getAllByText("Unrated Player").length).toBe(1);
+  });
+
+  it("displays awaiting minimum evaluations in podium and table when no players meet minimum", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({
+      mvp: [
+        {
+          player_id: "p1",
+          user_id: "u1",
+          name: "Player One",
+          average_stars: null,
+          position: "Defender",
+          goals: 0,
+          assists: 0,
+        },
+      ],
+      striker: [],
+      garcom: [],
+      total_voted: 2,
+      total_eligible: 5,
+      voters: [],
+      organization_id: "org1",
+      organization_name: "Org Name",
+    });
+
+    renderWithProviders();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("peladas.voting.results.hero_title"),
+      ).toBeInTheDocument();
+    });
+
+    expect(
+      screen.getAllByText("peladas.voting.results.awaiting_min_evaluations")
+        .length,
+    ).toBe(2);
+  });
 });
