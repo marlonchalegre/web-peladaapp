@@ -3,6 +3,7 @@ import {
   useMemo,
   useState,
   useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -32,7 +33,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  const sessionVersionRef = useRef(0);
+
   const signOut = useCallback(async () => {
+    sessionVersionRef.current += 1;
     setUser(null);
     localStorage.removeItem("authUser");
     try {
@@ -66,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isAuthenticated: Boolean(user),
       signIn: (t: string | null | undefined, u: User) => {
+        sessionVersionRef.current += 1;
         // We still receive the token in signIn for backward compatibility
         // and to extract additional info if needed, but we don't store it.
         try {
@@ -79,8 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(u);
       },
       refreshUser: async () => {
+        const version = sessionVersionRef.current;
         try {
           const freshUser = await api.get<User>("/api/users/me");
+          if (sessionVersionRef.current !== version) return;
 
           let adminOrgsList: string[] = [];
           if (!freshUser.is_blocked) {
@@ -88,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const userOrgs = await api.get<
               (Organization & { role: "admin" | "player" })[]
             >(`/api/users/${freshUser.id}/organizations`);
+            if (sessionVersionRef.current !== version) return;
 
             adminOrgsList = userOrgs
               .filter((org) => org.role === "admin")

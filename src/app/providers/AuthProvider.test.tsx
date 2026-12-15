@@ -159,4 +159,36 @@ describe("AuthProvider", () => {
     });
     expect(localStorage.getItem("authUser")).toBeNull();
   });
+
+  it("does not restore user if signOut is called while refreshUser is in-flight", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("authUser", JSON.stringify({ id: "1", name: "User" }));
+
+    let resolveMe!: (value: unknown) => void;
+    vi.mocked(api.get).mockImplementation((url: string) => {
+      if (url === "/api/users/me") {
+        return new Promise((resolve) => {
+          resolveMe = resolve;
+        });
+      }
+      return Promise.resolve([]);
+    });
+
+    render(
+      <AuthProvider>
+        <TestComponent />
+      </AuthProvider>,
+    );
+
+    await user.click(screen.getByText("Refresh"));
+    await user.click(screen.getByText("Sign Out"));
+
+    await act(async () => {
+      resolveMe({ id: "1", name: "Refreshed", is_blocked: false });
+    });
+
+    expect(screen.getByTestId("authenticated")).toHaveTextContent("false");
+    expect(screen.getByTestId("user")).toHaveTextContent("null");
+    expect(localStorage.getItem("authUser")).toBeNull();
+  });
 });
