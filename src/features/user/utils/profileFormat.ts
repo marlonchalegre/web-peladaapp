@@ -108,7 +108,7 @@ export const toRecentMatchRows = (
       ? `${line.team_name}${placeStr}`
       : pelada.location || "";
     const badge = line?.is_mvp ? "MVP" : line?.is_garcom ? garcomLabel : null;
-    const score = line?.score != null ? formatRating(line.score) : "—";
+    const score = formatRating(line?.score);
     return {
       id: pelada.id,
       date,
