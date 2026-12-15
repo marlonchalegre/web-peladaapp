@@ -30,7 +30,6 @@ const mockDashboard: UserProfileDashboard = {
   year: 2026,
   summary: {
     avg_rating: 7.4,
-    avg_stars: 4.2,
     matches_played: 21,
     goals: 18,
     assists: 32,
@@ -80,7 +79,7 @@ const mockDashboard: UserProfileDashboard = {
         goals: 2,
         assists: 1,
         own_goals: 0,
-        avg_stars: 4.1,
+        score: 9.1,
         is_mvp: true,
         is_garcom: false,
       },

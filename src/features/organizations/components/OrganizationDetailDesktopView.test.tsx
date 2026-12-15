@@ -192,7 +192,7 @@ describe("OrganizationDetailDesktopView", () => {
             goals: 2,
             assists: 1,
             own_goals: 0,
-            avg_stars: 4.5,
+            score: 9.5,
             is_mvp: true,
             is_garcom: false,
           },

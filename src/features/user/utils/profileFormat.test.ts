@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  formatRating,
-  formatSkill,
-  performanceFromStars,
-  toRecentMatchRows,
-} from "./profileFormat";
+import { formatRating, formatSkill, toRecentMatchRows } from "./profileFormat";
 import type { ProfileRecentPelada } from "../../../shared/api/endpoints";
 
 describe("profileFormat", () => {
@@ -20,28 +15,6 @@ describe("profileFormat", () => {
       expect(formatRating(undefined)).toBe("—");
       expect(formatSkill(null)).toBe("—");
       expect(formatSkill(undefined)).toBe("—");
-    });
-  });
-
-  describe("performanceFromStars", () => {
-    it("maps the 1-5 stars anchors onto the 1-10 scale", () => {
-      expect(performanceFromStars(1)).toBe(1);
-      expect(performanceFromStars(2)).toBe(4);
-      expect(performanceFromStars(3)).toBe(7);
-      expect(performanceFromStars(4)).toBe(9);
-      expect(performanceFromStars(5)).toBe(10);
-    });
-
-    it("interpolates between anchors", () => {
-      expect(performanceFromStars(1.5)).toBe(2.5);
-      expect(performanceFromStars(2.5)).toBe(5.5);
-      expect(performanceFromStars(3.5)).toBe(8);
-      expect(performanceFromStars(4.5)).toBe(9.5);
-    });
-
-    it("clamps values outside the 1-5 range", () => {
-      expect(performanceFromStars(0)).toBe(1);
-      expect(performanceFromStars(7)).toBe(10);
     });
   });
 
@@ -72,7 +45,7 @@ describe("profileFormat", () => {
             goals: 2,
             assists: 1,
             own_goals: 0,
-            avg_stars: 4.1,
+            score: 9.1,
             is_mvp: true,
             is_garcom: false,
           },
@@ -98,7 +71,7 @@ describe("profileFormat", () => {
             goals: 0,
             assists: 3,
             own_goals: 0,
-            avg_stars: null,
+            score: null,
             is_mvp: false,
             is_garcom: true,
           },

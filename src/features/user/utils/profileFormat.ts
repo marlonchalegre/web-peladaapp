@@ -54,18 +54,6 @@ export const formatRating = (value: number | null | undefined) =>
 export const formatSkill = (value: number | null | undefined) =>
   value == null ? "—" : value.toFixed(1).replace(".", ",");
 
-// Mirrors api-peladaapp.logic.grade/performance-from-stars so a per-pelada
-// score reads on the same 0-10 scale as the average rating.
-export const performanceFromStars = (stars: number) => {
-  const x = stars;
-  if (x <= 1) return 1;
-  if (x <= 2) return 1 + 3 * (x - 1);
-  if (x <= 3) return 4 + 3 * (x - 2);
-  if (x <= 4) return 7 + 2 * (x - 3);
-  if (x <= 5) return 9 + 1 * (x - 4);
-  return 10;
-};
-
 export interface RecentMatchRow {
   id: string;
   date: string;
@@ -120,10 +108,7 @@ export const toRecentMatchRows = (
       ? `${line.team_name}${placeStr}`
       : pelada.location || "";
     const badge = line?.is_mvp ? "MVP" : line?.is_garcom ? garcomLabel : null;
-    const score =
-      line?.avg_stars != null
-        ? formatRating(performanceFromStars(line.avg_stars))
-        : "—";
+    const score = line?.score != null ? formatRating(line.score) : "—";
     return {
       id: pelada.id,
       date,

@@ -200,7 +200,7 @@ export interface PeladaHistoryUserLine {
   goals: number;
   assists: number;
   own_goals: number;
-  avg_stars?: number | null;
+  score?: number | null;
   is_mvp: boolean;
   is_garcom: boolean;
 }
@@ -218,7 +218,6 @@ export interface PeladaHistoryEntry {
 
 export interface ProfileSummary {
   avg_rating: number | null;
-  avg_stars: number | null;
   matches_played: number;
   goals: number;
   assists: number;

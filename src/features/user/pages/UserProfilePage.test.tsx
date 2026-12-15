@@ -753,7 +753,6 @@ describe("UserProfilePage", () => {
       year: new Date().getFullYear(),
       summary: {
         avg_rating: 7.4,
-        avg_stars: 4.2,
         matches_played: 21,
         goals: 18,
         assists: 32,
