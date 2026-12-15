@@ -23,7 +23,6 @@ import {
   Star as StarIcon,
   SwapHoriz as SwapHorizIcon,
   Assessment as AssessmentIcon,
-  RateReview as RateReviewIcon,
   People as PeopleIcon,
   SportsSoccer as SportsSoccerIcon,
 } from "@mui/icons-material";
@@ -188,15 +187,6 @@ export function ManageFeatureFlagsDialog({
         "Painel de histórico de gols, artilharia, MVP e desempenho anual.",
       ),
       icon: <AssessmentIcon sx={{ color: theme.palette.secondary.main }} />,
-    },
-    {
-      key: "peer_voting" as const,
-      label: t("admin.dialogs.feature_flags.voting", "Votação Pós-Jogo"),
-      description: t(
-        "admin.dialogs.feature_flags.voting_desc",
-        "Permitir votação de notas/estrelas entre membros após a pelada.",
-      ),
-      icon: <RateReviewIcon sx={{ color: "matchEvents.vish" }} />,
     },
     {
       key: "unlimited_members" as const,

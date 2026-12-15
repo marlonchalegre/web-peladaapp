@@ -31,7 +31,6 @@ export interface OrganizationFeatureFlags {
   player_characteristics: boolean;
   monthly_substitutions: boolean;
   org_statistics: boolean;
-  peer_voting: boolean;
   unlimited_members: boolean;
   unlimited_peladas: boolean;
 }
