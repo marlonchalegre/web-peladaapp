@@ -252,7 +252,13 @@ export default function UserProfilePage() {
   }, [dashboard?.skills, t]);
 
   const recentMatches = useMemo(
-    () => toRecentMatchRows(dashboard?.recent_peladas, t),
+    () =>
+      toRecentMatchRows(
+        (dashboard?.recent_peladas ?? []).filter((pelada) =>
+          Boolean(pelada.user),
+        ),
+        t,
+      ),
     [dashboard?.recent_peladas, t],
   );
 
@@ -305,7 +311,11 @@ export default function UserProfilePage() {
           userInitials={userInitials}
           avatarFilename={avatarFilename || authUser?.avatar_filename}
           dashboard={dashboard}
+          profileSkills={profileSkills}
+          skillAverage={skillAverage}
+          recentMatches={recentMatches}
           onEditClick={() => setIsEditing(true)}
+          onPeladaClick={(peladaId) => navigate(`/peladas/${peladaId}/results`)}
         />
       ) : (
         <UserProfileMobileView

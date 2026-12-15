@@ -128,15 +128,62 @@ describe("UserProfileDesktopView", () => {
     expect(screen.getAllByText("PRESENÇA").length).toBeGreaterThan(0);
   });
 
-  it("renders subnav tabs and allows clicking", () => {
+  it("renders subnav tabs, switches between overview and history, and omits payments card", () => {
     render(<UserProfileDesktopView {...defaultProps} />);
 
     expect(screen.getByText("VISÃO GERAL")).toBeInTheDocument();
     expect(screen.getByText("HISTÓRICO DE JOGOS")).toBeInTheDocument();
-    expect(screen.getAllByText("PAGAMENTOS").length).toBeGreaterThan(0);
+    expect(screen.queryByText("PAGAMENTOS")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ver extrato/i)).not.toBeInTheDocument();
+    expect(screen.getByText("FICHA DE HABILIDADES")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("HISTÓRICO DE JOGOS"));
-    expect(screen.getByText("HISTÓRICO DE JOGOS")).toBeInTheDocument();
+    expect(screen.queryByText("FICHA DE HABILIDADES")).not.toBeInTheDocument();
+    expect(screen.getByText("09/09")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("VISÃO GERAL"));
+    expect(screen.getByText("FICHA DE HABILIDADES")).toBeInTheDocument();
+  });
+
+  it("switches to history view when clicking 'Histórico completo →'", () => {
+    render(<UserProfileDesktopView {...defaultProps} />);
+
+    expect(screen.getByText("FICHA DE HABILIDADES")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Histórico completo →"));
+    expect(screen.queryByText("FICHA DE HABILIDADES")).not.toBeInTheDocument();
+    expect(screen.queryByText("Histórico completo →")).not.toBeInTheDocument();
+    expect(screen.getByText("09/09")).toBeInTheDocument();
+  });
+
+  it("excludes peladas the user did not play and calls onPeladaClick when a row is clicked", () => {
+    const onPeladaClick = vi.fn();
+    const dashboardWithUnplayed: UserProfileDashboard = {
+      ...mockDashboard,
+      recent_peladas: [
+        ...mockDashboard.recent_peladas,
+        {
+          id: "p-unplayed",
+          scheduled_at: "2026-09-16T19:00:00Z",
+          matches_count: 4,
+          players_count: 20,
+          champion_team_name: "Time 99",
+          organization_id: "o1",
+          organization_name: "100Fôlego",
+        },
+      ],
+    };
+
+    render(
+      <UserProfileDesktopView
+        {...defaultProps}
+        dashboard={dashboardWithUnplayed}
+        onPeladaClick={onPeladaClick}
+      />,
+    );
+
+    expect(screen.queryByText("Campeão: Time 99")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("2 gols · 1 assist."));
+    expect(onPeladaClick).toHaveBeenCalledWith("p1");
   });
 
   it("renders skills card and real recent matches", () => {

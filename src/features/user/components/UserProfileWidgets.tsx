@@ -164,11 +164,17 @@ export function ProfileSkillsCard({
 type ProfileRecentMatchesCardProps = {
   recentMatches: RecentMatchRow[];
   variant: "desktop" | "mobile";
+  title?: string;
+  onViewHistoryClick?: () => void;
+  onPeladaClick?: (peladaId: string) => void;
 };
 
 export function ProfileRecentMatchesCard({
   recentMatches,
   variant,
+  title = "ÚLTIMAS PELADAS",
+  onViewHistoryClick,
+  onPeladaClick,
 }: ProfileRecentMatchesCardProps) {
   const isDesktop = variant === "desktop";
   if (!isDesktop && recentMatches.length === 0) return null;
@@ -181,7 +187,6 @@ export function ProfileRecentMatchesCard({
         borderColor: "divider",
         borderRadius: "16px",
         overflow: "hidden",
-        mt: isDesktop ? 2 : 0,
         mb: isDesktop ? 0 : 3,
       }}
     >
@@ -206,19 +211,30 @@ export function ProfileRecentMatchesCard({
               textTransform: "uppercase",
             }}
           >
-            ÚLTIMAS PELADAS
+            {title}
           </Typography>
-          <Typography
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 700,
-              fontSize: "11px",
-              color: "primary.main",
-              cursor: "pointer",
-            }}
-          >
-            Histórico completo →
-          </Typography>
+          {onViewHistoryClick && (
+            <Typography
+              component="button"
+              type="button"
+              onClick={onViewHistoryClick}
+              sx={{
+                background: "none",
+                border: "none",
+                p: 0,
+                fontFamily: "Archivo, sans-serif",
+                fontWeight: 700,
+                fontSize: "11px",
+                color: "primary.main",
+                cursor: "pointer",
+                "&:hover": {
+                  textDecoration: "underline",
+                },
+              }}
+            >
+              Histórico completo →
+            </Typography>
+          )}
         </Box>
       ) : (
         <Typography
@@ -230,118 +246,146 @@ export function ProfileRecentMatchesCard({
             p: "14px 16px 10px",
           }}
         >
-          ÚLTIMAS PELADAS
+          {title}
         </Typography>
       )}
 
       <Box sx={{ display: "flex", flexDirection: "column" }}>
-        {recentMatches.map((match, mIdx) => (
-          <Box
-            key={mIdx}
+        {recentMatches.length === 0 ? (
+          <Typography
             sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: isDesktop ? 1.75 : 1.5,
-              p: isDesktop ? "13px 16px" : "12px 16px",
-              borderTop: isDesktop ? undefined : "1.5px solid",
-              borderBottom: isDesktop
-                ? mIdx < recentMatches.length - 1
-                  ? (theme) => `1.5px solid ${theme.palette.divider}`
-                  : "none"
-                : undefined,
-              borderColor: "divider",
+              fontFamily: "Archivo, sans-serif",
+              fontWeight: 600,
+              fontSize: "12px",
+              color: "text.secondary",
+              p: "20px 16px",
+              textAlign: "center",
             }}
           >
-            <Box sx={{ width: isDesktop ? 70 : 56, flexShrink: 0 }}>
-              <Typography
-                sx={{
-                  fontFamily: "'Archivo Narrow', Archivo, sans-serif",
-                  fontWeight: 700,
-                  fontSize: isDesktop ? "14px" : "13px",
-                  color: "text.primary",
-                  lineHeight: 1,
-                }}
-              >
-                {match.date}
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 600,
-                  fontSize: isDesktop ? "10px" : "9px",
-                  color: "text.secondary",
-                  mt: 0.5,
-                  lineHeight: 1,
-                }}
-              >
-                {match.group}
-              </Typography>
-            </Box>
-
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                sx={{
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 700,
-                  fontSize: isDesktop ? "12px" : "11.5px",
-                  lineHeight: 1.3,
-                  color: "text.primary",
-                }}
-              >
-                {match.desc}
-              </Typography>
-              {(isDesktop || match.sub) && (
+            Nenhuma pelada jogada ainda.
+          </Typography>
+        ) : (
+          recentMatches.map((match, mIdx) => (
+            <Box
+              key={match.id || mIdx}
+              component={onPeladaClick ? "button" : "div"}
+              type={onPeladaClick ? "button" : undefined}
+              onClick={
+                onPeladaClick ? () => onPeladaClick(match.id) : undefined
+              }
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: isDesktop ? 1.75 : 1.5,
+                width: "100%",
+                textAlign: "left",
+                background: "none",
+                border: "none",
+                p: isDesktop ? "13px 16px" : "12px 16px",
+                borderTop: isDesktop ? undefined : "1.5px solid",
+                borderBottom: isDesktop
+                  ? mIdx < recentMatches.length - 1
+                    ? (theme) => `1.5px solid ${theme.palette.divider}`
+                    : "none"
+                  : undefined,
+                borderColor: "divider",
+                cursor: onPeladaClick ? "pointer" : "default",
+                "&:hover": onPeladaClick
+                  ? { bgcolor: "action.hover" }
+                  : undefined,
+              }}
+            >
+              <Box sx={{ width: isDesktop ? 70 : 56, flexShrink: 0 }}>
+                <Typography
+                  sx={{
+                    fontFamily: "'Archivo Narrow', Archivo, sans-serif",
+                    fontWeight: 700,
+                    fontSize: isDesktop ? "14px" : "13px",
+                    color: "text.primary",
+                    lineHeight: 1,
+                  }}
+                >
+                  {match.date}
+                </Typography>
                 <Typography
                   sx={{
                     fontFamily: "Archivo, sans-serif",
                     fontWeight: 600,
-                    fontSize: isDesktop ? "10.5px" : "10px",
-                    lineHeight: 1.3,
+                    fontSize: isDesktop ? "10px" : "9px",
                     color: "text.secondary",
-                    mt: isDesktop ? 0.3 : 0.25,
+                    mt: 0.5,
+                    lineHeight: 1,
                   }}
                 >
-                  {match.sub}
+                  {match.group}
                 </Typography>
-              )}
-            </Box>
+              </Box>
 
-            {match.badge && (
-              <Box
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontFamily: "Archivo, sans-serif",
+                    fontWeight: 700,
+                    fontSize: isDesktop ? "12px" : "11.5px",
+                    lineHeight: 1.3,
+                    color: "text.primary",
+                  }}
+                >
+                  {match.desc}
+                </Typography>
+                {(isDesktop || match.sub) && (
+                  <Typography
+                    sx={{
+                      fontFamily: "Archivo, sans-serif",
+                      fontWeight: 600,
+                      fontSize: isDesktop ? "10.5px" : "10px",
+                      lineHeight: 1.3,
+                      color: "text.secondary",
+                      mt: isDesktop ? 0.3 : 0.25,
+                    }}
+                  >
+                    {match.sub}
+                  </Typography>
+                )}
+              </Box>
+
+              {match.badge && (
+                <Box
+                  sx={{
+                    fontFamily: "Archivo, sans-serif",
+                    fontWeight: 800,
+                    fontSize: isDesktop ? "9px" : "8.5px",
+                    letterSpacing: isDesktop ? ".08em" : ".06em",
+                    color: "gold.contrastText",
+                    bgcolor: "gold.main",
+                    borderRadius: "6px",
+                    px: isDesktop ? 0.9 : 0.8,
+                    py: isDesktop ? 0.6 : 0.5,
+                    flexShrink: 0,
+                    lineHeight: 1,
+                  }}
+                >
+                  {match.badge}
+                </Box>
+              )}
+
+              <Typography
                 sx={{
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 800,
-                  fontSize: isDesktop ? "9px" : "8.5px",
-                  letterSpacing: isDesktop ? ".08em" : ".06em",
-                  color: "gold.contrastText",
-                  bgcolor: "gold.main",
-                  borderRadius: "6px",
-                  px: isDesktop ? 0.9 : 0.8,
-                  py: isDesktop ? 0.6 : 0.5,
+                  width: isDesktop ? 40 : 30,
                   flexShrink: 0,
+                  textAlign: "right",
+                  fontFamily: "'Archivo Narrow', Archivo, sans-serif",
+                  fontWeight: 700,
+                  fontSize: isDesktop ? "18px" : "16px",
                   lineHeight: 1,
+                  color: "text.primary",
                 }}
               >
-                {match.badge}
-              </Box>
-            )}
-
-            <Typography
-              sx={{
-                width: isDesktop ? 40 : 30,
-                flexShrink: 0,
-                textAlign: "right",
-                fontFamily: "'Archivo Narrow', Archivo, sans-serif",
-                fontWeight: 700,
-                fontSize: isDesktop ? "18px" : "16px",
-                lineHeight: 1,
-                color: "text.primary",
-              }}
-            >
-              {match.score}
-            </Typography>
-          </Box>
-        ))}
+                {match.score}
+              </Typography>
+            </Box>
+          ))
+        )}
       </Box>
     </Box>
   );

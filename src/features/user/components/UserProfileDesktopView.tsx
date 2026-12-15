@@ -7,6 +7,9 @@ import {
   toRecentMatchRows,
   buildProfileSkillRows,
   calculateSkillAverage,
+  summarizePresence,
+  type ProfileSkillRow,
+  type RecentMatchRow,
 } from "../utils/profileFormat";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
 import {
@@ -24,7 +27,11 @@ export interface UserProfileDesktopViewProps {
   userInitials: string;
   avatarFilename?: string | null;
   dashboard?: UserProfileDashboard | null;
+  profileSkills?: ProfileSkillRow[];
+  skillAverage?: number | null;
+  recentMatches?: RecentMatchRow[];
   onEditClick: () => void;
+  onPeladaClick?: (peladaId: string) => void;
 }
 
 export default function UserProfileDesktopView({
@@ -35,7 +42,11 @@ export default function UserProfileDesktopView({
   userInitials,
   avatarFilename,
   dashboard,
+  profileSkills: profileSkillsProp,
+  skillAverage: skillAverageProp,
+  recentMatches: recentMatchesProp,
   onEditClick,
+  onPeladaClick,
 }: UserProfileDesktopViewProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<"overview" | "history">(
@@ -45,30 +56,37 @@ export default function UserProfileDesktopView({
   const summary = dashboard?.summary;
   const skills = dashboard?.skills;
   const { skillRows, skillAverage } = useMemo(() => {
+    if (profileSkillsProp !== undefined && skillAverageProp !== undefined) {
+      return { skillRows: profileSkillsProp, skillAverage: skillAverageProp };
+    }
     const rows = buildProfileSkillRows(skills, t);
     return {
       skillRows: rows,
       skillAverage: calculateSkillAverage(rows),
     };
-  }, [skills, t]);
+  }, [profileSkillsProp, skillAverageProp, skills, t]);
 
-  const streak = useMemo(() => {
-    let count = 0;
-    for (const pelada of dashboard?.recent_peladas ?? []) {
-      if (pelada.user) count += 1;
-      else break;
-    }
-    return count;
-  }, [dashboard?.recent_peladas]);
+  const presenceWeeks = useMemo(
+    () => dashboard?.presence ?? [],
+    [dashboard?.presence],
+  );
+  const { streak, absentCount } = useMemo(
+    () => summarizePresence(presenceWeeks),
+    [presenceWeeks],
+  );
 
-  const presenceWeeks = dashboard?.presence ?? [];
-  const absentCount = presenceWeeks.filter(
-    (week) => week.status === "absent",
-  ).length;
-
-  const recentMatches = useMemo(
-    () => toRecentMatchRows(dashboard?.recent_peladas, t),
-    [dashboard?.recent_peladas, t],
+  const recentMatches = useMemo(() => {
+    if (recentMatchesProp !== undefined) return recentMatchesProp;
+    return toRecentMatchRows(
+      (dashboard?.recent_peladas ?? []).filter((pelada) =>
+        Boolean(pelada.user),
+      ),
+      t,
+    );
+  }, [recentMatchesProp, dashboard?.recent_peladas, t]);
+  const overviewMatches = useMemo(
+    () => recentMatches.slice(0, 5),
+    [recentMatches],
   );
 
   const displayName = name || user?.name || t("common.player", "Jogador");
@@ -421,14 +439,20 @@ export default function UserProfileDesktopView({
         }}
       >
         <Box sx={{ maxWidth: 1124, mx: "auto", display: "flex", gap: 0 }}>
-          {[
-            { id: "overview", label: "VISÃO GERAL" },
-            { id: "history", label: "HISTÓRICO DE JOGOS" },
-          ].map((tab) => (
+          {(
+            [
+              { id: "overview", label: "VISÃO GERAL" },
+              { id: "history", label: "HISTÓRICO DE JOGOS" },
+            ] as const
+          ).map((tab) => (
             <Box
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              component="button"
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
               sx={{
+                background: "none",
+                border: "none",
                 py: 1.75,
                 px: 2,
                 cursor: "pointer",
@@ -451,106 +475,67 @@ export default function UserProfileDesktopView({
         </Box>
       </Box>
 
-      {/* Main 2-Column Content */}
+      {/* Main Content */}
       <Box sx={{ px: { xs: 2, md: 4, lg: 5 }, pt: 3.25, pb: 4 }}>
-        <Box
-          sx={{
-            maxWidth: 1124,
-            mx: "auto",
-            display: "flex",
-            gap: 2.25,
-            alignItems: "flex-start",
-          }}
-        >
-          {/* Left Column */}
-          <Box sx={{ flex: 1.35, minWidth: 0 }}>
-            <ProfileSkillsCard
-              skillRows={skillRows}
-              skillAverage={skillAverage}
-              ratingsCount={skills?.ratings_count ?? 0}
-              variant="desktop"
-            />
+        {activeTab === "overview" ? (
+          <Box
+            sx={{
+              maxWidth: 1124,
+              mx: "auto",
+              display: "flex",
+              gap: 2.25,
+              alignItems: "flex-start",
+            }}
+          >
+            {/* Left Column */}
+            <Box
+              sx={{
+                flex: 1.35,
+                minWidth: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
+              }}
+            >
+              <ProfileSkillsCard
+                skillRows={skillRows}
+                skillAverage={skillAverage}
+                ratingsCount={skills?.ratings_count ?? 0}
+                variant="desktop"
+              />
+              <ProfileRecentMatchesCard
+                recentMatches={overviewMatches}
+                variant="desktop"
+                onViewHistoryClick={() => setActiveTab("history")}
+                onPeladaClick={onPeladaClick}
+              />
+            </Box>
+
+            {/* Right Column */}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <ProfilePresenceCard
+                presenceWeeks={presenceWeeks}
+                streak={streak}
+                absentCount={absentCount}
+                variant="desktop"
+              />
+
+              <ProfileGroupCardsList
+                groups={dashboard?.groups ?? []}
+                variant="desktop"
+              />
+            </Box>
+          </Box>
+        ) : (
+          <Box sx={{ maxWidth: 1124, mx: "auto" }}>
             <ProfileRecentMatchesCard
               recentMatches={recentMatches}
               variant="desktop"
+              title="HISTÓRICO DE JOGOS"
+              onPeladaClick={onPeladaClick}
             />
           </Box>
-
-          {/* Right Column */}
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <ProfilePresenceCard
-              presenceWeeks={presenceWeeks}
-              streak={streak}
-              absentCount={absentCount}
-              variant="desktop"
-            />
-
-            <ProfileGroupCardsList
-              groups={dashboard?.groups ?? []}
-              variant="desktop"
-            />
-
-            {/* Pagamentos Dark Card */}
-            <Box
-              sx={{
-                bgcolor: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "background.paper"
-                    : "grey.900",
-                border: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? `1.5px solid ${theme.palette.divider}`
-                    : "none",
-                borderRadius: "16px",
-                p: 2,
-                mt: 1.5,
-              }}
-            >
-              <Typography
-                sx={{
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 700,
-                  fontSize: "9.5px",
-                  letterSpacing: ".16em",
-                  color: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? theme.palette.text.secondary
-                      : theme.palette.grey[500],
-                  textTransform: "uppercase",
-                }}
-              >
-                PAGAMENTOS
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 600,
-                  fontSize: "12px",
-                  lineHeight: 1.5,
-                  color: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? theme.palette.text.primary
-                      : theme.palette.grey[100],
-                  mt: 1.4,
-                }}
-              >
-                Abra a tela do grupo para ver mensalidades e diárias.
-              </Typography>
-              <Typography
-                sx={{
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 700,
-                  fontSize: "11.5px",
-                  color: "gold.main",
-                  mt: 1.6,
-                  cursor: "pointer",
-                }}
-              >
-                Ver extrato →
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
+        )}
       </Box>
     </Box>
   );

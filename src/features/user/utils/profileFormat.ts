@@ -67,6 +67,7 @@ export const performanceFromStars = (stars: number) => {
 };
 
 export interface RecentMatchRow {
+  id: string;
   date: string;
   group: string;
   desc: string;
@@ -78,8 +79,15 @@ export interface RecentMatchRow {
 export const toRecentMatchRows = (
   peladas: ProfileRecentPelada[] | undefined,
   t?: TFunction,
-): RecentMatchRow[] =>
-  (peladas ?? []).map((pelada) => {
+): RecentMatchRow[] => {
+  const goalsLabel = t ? t("common.goals_short", "gols") : "gols";
+  const assistsLabel = t ? t("common.assists_short", "assist.") : "assist.";
+  const notPlayedLabel = t
+    ? t("user.profile.format.didnt_play", "Não jogou")
+    : "Não jogou";
+  const garcomLabel = t ? t("user.profile.format.garcom", "GARÇOM") : "GARÇOM";
+
+  return (peladas ?? []).map((pelada) => {
     const when = pelada.scheduled_at ? new Date(pelada.scheduled_at) : null;
     const date =
       when && !Number.isNaN(when.getTime())
@@ -88,8 +96,6 @@ export const toRecentMatchRows = (
           ).padStart(2, "0")}`
         : "--";
     const line = pelada.user;
-    const goalsLabel = t ? t("common.goals_short", "gols") : "gols";
-    const assistsLabel = t ? t("common.assists_short", "assist.") : "assist.";
     const championLabel = t
       ? t(
           "user.profile.format.champion",
@@ -99,17 +105,11 @@ export const toRecentMatchRows = (
           },
         )
       : `Campeão: ${pelada.champion_team_name}`;
-    const notPlayedLabel = t
-      ? t("user.profile.format.didnt_play", "Não jogou")
-      : "Não jogou";
     const placeStr = line?.team_position
       ? t
         ? ` · ${t("user.profile.format.place", `${line.team_position}º lugar`, { place: line.team_position })}`
         : ` · ${line.team_position}º lugar`
       : "";
-    const garcomLabel = t
-      ? t("user.profile.format.garcom", "GARÇOM")
-      : "GARÇOM";
 
     const desc = line
       ? `${line.goals} ${goalsLabel} · ${line.assists} ${assistsLabel}`
@@ -124,5 +124,35 @@ export const toRecentMatchRows = (
       line?.avg_stars != null
         ? formatRating(performanceFromStars(line.avg_stars))
         : "—";
-    return { date, group: pelada.organization_name, desc, sub, badge, score };
+    return {
+      id: pelada.id,
+      date,
+      group: pelada.organization_name,
+      desc,
+      sub,
+      badge,
+      score,
+    };
   });
+};
+
+export function summarizePresence(
+  presenceWeeks:
+    Array<{ status: "present" | "absent" | "no_game" }> | undefined,
+): { streak: number; absentCount: number } {
+  let streak = 0;
+  let current = 0;
+  let absentCount = 0;
+
+  for (const week of presenceWeeks ?? []) {
+    if (week.status === "present") {
+      current += 1;
+      if (current > streak) streak = current;
+    } else if (week.status === "absent") {
+      current = 0;
+      absentCount += 1;
+    }
+  }
+
+  return { streak, absentCount };
+}
