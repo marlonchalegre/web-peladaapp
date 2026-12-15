@@ -36,7 +36,7 @@ export default function FullRankingTable({ mvp }: FullRankingTableProps) {
       <TableContainer
         component={Paper}
         variant="outlined"
-        sx={{ borderRadius: 4 }}
+        sx={{ borderRadius: "16px" }}
       >
         <Table>
           <TableHead>

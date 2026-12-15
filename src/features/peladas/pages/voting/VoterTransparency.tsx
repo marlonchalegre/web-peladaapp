@@ -19,7 +19,7 @@ export default function VoterTransparency({ voters }: VoterTransparencyProps) {
 
   return (
     <Grid size={{ xs: 12 }}>
-      <Paper variant="outlined" sx={{ p: 3, borderRadius: 4 }}>
+      <Paper variant="outlined" sx={{ p: 3, borderRadius: "16px" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
           <GroupIcon color="action" />
           <Typography

@@ -74,7 +74,10 @@ export default function MvpPodium({ mvp }: MvpPodiumProps) {
   }, [mvp]);
 
   return (
-    <Paper variant="outlined" sx={{ p: 3, borderRadius: 4, height: "100%" }}>
+    <Paper
+      variant="outlined"
+      sx={{ p: 3, borderRadius: "16px", height: "100%" }}
+    >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
         <EmojiEventsIcon color="primary" fontSize="large" />
         <Typography

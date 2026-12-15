@@ -233,7 +233,7 @@ export default function PeladaVotingResultsPage() {
               },
               paper: {
                 sx: {
-                  borderRadius: 4,
+                  borderRadius: "16px",
                   p: 3,
                   maxWidth: "400px",
                   backgroundColor: "rgba(255, 255, 255, 0.85)",
@@ -284,7 +284,7 @@ export default function PeladaVotingResultsPage() {
                 fullWidth
                 component={RouterLink}
                 to={`/peladas/${peladaId}/matches`}
-                sx={{ borderRadius: 2, py: 1.5, textTransform: "none" }}
+                sx={{ borderRadius: "10px", py: 1.5, textTransform: "none" }}
               >
                 {t("peladas.detail.button.view_matches", "Ver Partidas")}
               </Button>
@@ -298,7 +298,7 @@ export default function PeladaVotingResultsPage() {
                     ? `/organizations/${displayResults!.organization_id}`
                     : "/home"
                 }
-                sx={{ borderRadius: 2, py: 1.5, textTransform: "none" }}
+                sx={{ borderRadius: "10px", py: 1.5, textTransform: "none" }}
               >
                 {displayResults!.organization_id &&
                 displayResults!.organization_id !== "0"
@@ -399,7 +399,7 @@ export default function PeladaVotingResultsPage() {
                 variant="outlined"
                 sx={{
                   p: 3,
-                  borderRadius: 4,
+                  borderRadius: "16px",
                   height: "100%",
                   display: "flex",
                   flexDirection: "column",

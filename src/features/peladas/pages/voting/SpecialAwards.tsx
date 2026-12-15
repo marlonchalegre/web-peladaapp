@@ -17,7 +17,7 @@ export default function SpecialAwards({ striker, garcom }: SpecialAwardsProps) {
     <>
       {/* Special Awards - Striker */}
       <Grid size={{ xs: 12, md: 6 }}>
-        <Card variant="outlined" sx={{ borderRadius: 4 }}>
+        <Card variant="outlined" sx={{ borderRadius: "16px" }}>
           <CardContent>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
               <SportsSoccerIcon color="error" />
@@ -81,7 +81,7 @@ export default function SpecialAwards({ striker, garcom }: SpecialAwardsProps) {
 
       {/* Special Awards - Assists */}
       <Grid size={{ xs: 12, md: 6 }}>
-        <Card variant="outlined" sx={{ borderRadius: 4 }}>
+        <Card variant="outlined" sx={{ borderRadius: "16px" }}>
           <CardContent>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
               <RestaurantIcon color="info" />
