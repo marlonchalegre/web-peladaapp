@@ -346,6 +346,9 @@ export interface OrganizationPlayerStats {
   assist: number;
   own_goal: number;
   avg_rating: number;
+  gk_matches?: number;
+  gk_goals_conceded?: number;
+  gk_wins?: number;
   titles?: number;
   total_peladas?: number;
 }

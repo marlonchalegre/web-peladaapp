@@ -29,8 +29,12 @@ import {
 } from "./OrganizationStatsWidgets";
 import {
   computeWeeklyPresenceSummary,
+  getGkGoalsConcededPerMatch,
+  getGkWinRate,
   getMetricNumericValue,
+  isGoalkeeperPlayer,
   isHighlightEligible,
+  pickGoalkeeperHighlights,
   sortStatsByMetric,
   type MetricType,
 } from "../utils/organizationStatsUtils";
@@ -230,7 +234,7 @@ export default function OrganizationStatisticsMobileView({
 
     const byRating = pick(
       stats,
-      (s) => (s.avg_rating || 0) > 0,
+      (s) => !isGoalkeeperPlayer(s) && (s.avg_rating || 0) > 0,
       (a, b) => (b.avg_rating || 0) - (a.avg_rating || 0),
     );
     if (byRating) {
@@ -242,6 +246,30 @@ export default function OrganizationStatisticsMobileView({
         label: `Maior nota média · ${byRating.avg_rating
           .toFixed(1)
           .replace(".", ",")}`,
+      });
+    }
+
+    const { gkWall: byGkWall, gkWinRate: byGkWinRate } =
+      pickGoalkeeperHighlights(stats, totalPeladas);
+    if (byGkWall) {
+      list.push({
+        key: "gk-wall",
+        player: byGkWall,
+        color: AVATAR_BG_COLORS[2] || "success.light",
+        label: `Muralha · ${getGkGoalsConcededPerMatch(byGkWall)
+          .toFixed(1)
+          .replace(".", ",")} gols/jogo`,
+      });
+    }
+
+    if (byGkWinRate) {
+      list.push({
+        key: "gk-win-rate",
+        player: byGkWinRate,
+        color: AVATAR_BG_COLORS[4] || "warning.light",
+        label: `Goleiro vencedor · ${Math.round(
+          getGkWinRate(byGkWinRate),
+        )}% vitórias`,
       });
     }
 

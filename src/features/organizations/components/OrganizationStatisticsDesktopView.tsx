@@ -29,7 +29,11 @@ import {
 } from "./OrganizationStatsWidgets";
 import {
   computeWeeklyPresenceSummary,
+  getGkGoalsConcededPerMatch,
+  getGkWinRate,
+  isGoalkeeperPlayer,
   isHighlightEligible,
+  pickGoalkeeperHighlights,
   sortStatsByMetric,
   type MetricType,
 } from "../utils/organizationStatsUtils";
@@ -153,10 +157,14 @@ export default function OrganizationStatisticsDesktopView({
     const eligibleStats = stats.filter((p) =>
       isHighlightEligible(p, totalPeladas),
     );
+    const { gkWall, gkWinRate } = pickGoalkeeperHighlights(
+      eligibleStats,
+      totalPeladas,
+    );
     return [
       {
         key: "top-scorer",
-        item: [...eligibleStats]
+        item: eligibleStats
           .filter((p) => (p.goal || 0) > 0)
           .sort((a, b) => (b.goal || 0) - (a.goal || 0))[0],
         color: theme.palette.gold?.main || theme.palette.primary.main,
@@ -164,7 +172,7 @@ export default function OrganizationStatisticsDesktopView({
       },
       {
         key: "top-assist",
-        item: [...eligibleStats]
+        item: eligibleStats
           .filter((p) => (p.assist || 0) > 0)
           .sort((a, b) => (b.assist || 0) - (a.assist || 0))[0],
         color: AVATAR_BG_COLORS[1] || "primary.light",
@@ -172,7 +180,7 @@ export default function OrganizationStatisticsDesktopView({
       },
       {
         key: "most-games",
-        item: [...eligibleStats]
+        item: eligibleStats
           .filter((p) => (p.peladas_played || 0) > 0)
           .sort((a, b) => (b.peladas_played || 0) - (a.peladas_played || 0))[0],
         color: AVATAR_BG_COLORS[4] || "secondary.light",
@@ -181,12 +189,26 @@ export default function OrganizationStatisticsDesktopView({
       },
       {
         key: "best-rating",
-        item: [...eligibleStats]
-          .filter((p) => (p.avg_rating || 0) > 0)
+        item: eligibleStats
+          .filter((p) => !isGoalkeeperPlayer(p) && (p.avg_rating || 0) > 0)
           .sort((a, b) => (b.avg_rating || 0) - (a.avg_rating || 0))[0],
         color: AVATAR_BG_COLORS[6] || "info.light",
         label: (p: OrganizationPlayerStats) =>
           `Nota média · ${(p.avg_rating || 0).toFixed(1)}`,
+      },
+      {
+        key: "gk-wall",
+        item: gkWall,
+        color: AVATAR_BG_COLORS[2] || "success.light",
+        label: (p: OrganizationPlayerStats) =>
+          `Muralha · ${getGkGoalsConcededPerMatch(p).toFixed(1)} gols/jogo`,
+      },
+      {
+        key: "gk-win-rate",
+        item: gkWinRate,
+        color: AVATAR_BG_COLORS[3] || "warning.light",
+        label: (p: OrganizationPlayerStats) =>
+          `Goleiro vencedor · ${Math.round(getGkWinRate(p))}% vitórias`,
       },
     ]
       .filter((h): h is typeof h & { item: OrganizationPlayerStats } =>

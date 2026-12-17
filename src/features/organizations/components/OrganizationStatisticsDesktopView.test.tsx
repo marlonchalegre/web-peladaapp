@@ -207,4 +207,35 @@ describe("OrganizationStatisticsDesktopView", () => {
     expect(screen.getByText("Artilheiro · 30 gols")).toBeInTheDocument();
     expect(screen.getByText("Garçom · 35 assist.")).toBeInTheDocument();
   });
+
+  it("excludes goalkeepers from Nota média and renders Muralha and Goleiro vencedor highlights", () => {
+    const statsWithGks: OrganizationPlayerStats[] = [
+      ...stats,
+      mkStat("gk1", "Goleiro Azul", 0, 0, {
+        player_position: "Goalkeeper",
+        peladas_played: 20,
+        avg_rating: 9.4,
+        gk_matches: 10,
+        gk_goals_conceded: 12,
+        gk_wins: 6,
+      }),
+      mkStat("gk2", "Goleiro Verde", 0, 0, {
+        player_position: "Goalkeeper",
+        peladas_played: 20,
+        avg_rating: 8.8,
+        gk_matches: 10,
+        gk_goals_conceded: 18,
+        gk_wins: 8,
+      }),
+    ];
+
+    renderView({ stats: statsWithGks });
+
+    expect(screen.queryByText("Nota média · 9.4")).not.toBeInTheDocument();
+    expect(screen.getByText("Nota média · 8.1")).toBeInTheDocument();
+    expect(screen.getByText("Muralha · 1.2 gols/jogo")).toBeInTheDocument();
+    expect(
+      screen.getByText("Goleiro vencedor · 80% vitórias"),
+    ).toBeInTheDocument();
+  });
 });

@@ -67,6 +67,75 @@ export function isHighlightEligible(
   return (player.peladas_played || 0) >= getHighlightMinPeladas(seasonTotal);
 }
 
+const GOALKEEPER_POSITION = "goalkeeper";
+
+export function isGoalkeeperPlayer(player: OrganizationPlayerStats): boolean {
+  return player.player_position?.toLowerCase() === GOALKEEPER_POSITION;
+}
+
+export function isGoalkeeperHighlightEligible(
+  player: OrganizationPlayerStats,
+  totalPeladas = 0,
+): boolean {
+  if (!isHighlightEligible(player, totalPeladas)) return false;
+  const gkMatches = player.gk_matches || 0;
+  return isGoalkeeperPlayer(player) ? gkMatches > 0 : gkMatches >= 2;
+}
+
+export function getGkGoalsConcededPerMatch(
+  player: OrganizationPlayerStats,
+): number {
+  const matches = player.gk_matches || 0;
+  if (matches <= 0) return 0;
+  return (player.gk_goals_conceded || 0) / matches;
+}
+
+export function getGkWinRate(player: OrganizationPlayerStats): number {
+  const matches = player.gk_matches || 0;
+  if (matches <= 0) return 0;
+  return ((player.gk_wins || 0) / matches) * 100;
+}
+
+export function pickGoalkeeperHighlights(
+  stats: OrganizationPlayerStats[],
+  totalPeladas = 0,
+): {
+  gkWall?: OrganizationPlayerStats;
+  gkWinRate?: OrganizationPlayerStats;
+} {
+  let gkWall: OrganizationPlayerStats | undefined;
+  let bestConceded = Infinity;
+  let gkWinRate: OrganizationPlayerStats | undefined;
+  let bestWinRate = -Infinity;
+
+  for (const player of stats) {
+    if (!isGoalkeeperHighlightEligible(player, totalPeladas)) continue;
+
+    const matches = player.gk_matches || 0;
+    const conceded = getGkGoalsConcededPerMatch(player);
+    if (
+      !gkWall ||
+      conceded < bestConceded ||
+      (conceded === bestConceded && matches > (gkWall.gk_matches || 0))
+    ) {
+      gkWall = player;
+      bestConceded = conceded;
+    }
+
+    const winRate = getGkWinRate(player);
+    if (
+      !gkWinRate ||
+      winRate > bestWinRate ||
+      (winRate === bestWinRate && matches > (gkWinRate.gk_matches || 0))
+    ) {
+      gkWinRate = player;
+      bestWinRate = winRate;
+    }
+  }
+
+  return { gkWall, gkWinRate };
+}
+
 export function computeWeeklyPresenceSummary(weeklyPresence: WeeklyPresence[]) {
   const presenceMax = Math.max(1, ...weeklyPresence.map((w) => w.confirmed));
   const presenceWeeksAvg = weeklyPresence.length
