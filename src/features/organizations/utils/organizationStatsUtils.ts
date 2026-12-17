@@ -49,6 +49,24 @@ export function getMetricNumericValue(
   }
 }
 
+export const HIGHLIGHT_MIN_PARTICIPATION_RATE = 0.4;
+export const HIGHLIGHT_MIN_PELADAS_FLOOR = 2;
+
+export function getHighlightMinPeladas(totalPeladas: number): number {
+  return Math.max(
+    HIGHLIGHT_MIN_PELADAS_FLOOR,
+    Math.ceil(Math.max(0, totalPeladas) * HIGHLIGHT_MIN_PARTICIPATION_RATE),
+  );
+}
+
+export function isHighlightEligible(
+  player: OrganizationPlayerStats,
+  totalPeladas = 0,
+): boolean {
+  const seasonTotal = Math.max(player.total_peladas ?? 0, totalPeladas, 0);
+  return (player.peladas_played || 0) >= getHighlightMinPeladas(seasonTotal);
+}
+
 export function computeWeeklyPresenceSummary(weeklyPresence: WeeklyPresence[]) {
   const presenceMax = Math.max(1, ...weeklyPresence.map((w) => w.confirmed));
   const presenceWeeksAvg = weeklyPresence.length

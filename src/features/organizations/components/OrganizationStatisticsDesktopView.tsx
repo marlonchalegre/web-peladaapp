@@ -29,6 +29,7 @@ import {
 } from "./OrganizationStatsWidgets";
 import {
   computeWeeklyPresenceSummary,
+  isHighlightEligible,
   sortStatsByMetric,
   type MetricType,
 } from "../utils/organizationStatsUtils";
@@ -149,50 +150,55 @@ export default function OrganizationStatisticsDesktopView({
   );
 
   const highlights: HighlightItem[] = useMemo(() => {
+    const eligibleStats = stats.filter((p) =>
+      isHighlightEligible(p, totalPeladas),
+    );
     return [
       {
         key: "top-scorer",
-        item: [...stats].sort((a, b) => (b.goal || 0) - (a.goal || 0))[0],
+        item: [...eligibleStats]
+          .filter((p) => (p.goal || 0) > 0)
+          .sort((a, b) => (b.goal || 0) - (a.goal || 0))[0],
         color: theme.palette.gold?.main || theme.palette.primary.main,
         label: (p: OrganizationPlayerStats) => `Artilheiro · ${p.goal} gols`,
-        eligible: (p: OrganizationPlayerStats) => (p.goal || 0) > 0,
       },
       {
         key: "top-assist",
-        item: [...stats].sort((a, b) => (b.assist || 0) - (a.assist || 0))[0],
+        item: [...eligibleStats]
+          .filter((p) => (p.assist || 0) > 0)
+          .sort((a, b) => (b.assist || 0) - (a.assist || 0))[0],
         color: AVATAR_BG_COLORS[1] || "primary.light",
         label: (p: OrganizationPlayerStats) => `Garçom · ${p.assist} assist.`,
-        eligible: (p: OrganizationPlayerStats) => (p.assist || 0) > 0,
       },
       {
         key: "most-games",
-        item: [...stats].sort(
-          (a, b) => (b.peladas_played || 0) - (a.peladas_played || 0),
-        )[0],
+        item: [...eligibleStats]
+          .filter((p) => (p.peladas_played || 0) > 0)
+          .sort((a, b) => (b.peladas_played || 0) - (a.peladas_played || 0))[0],
         color: AVATAR_BG_COLORS[4] || "secondary.light",
         label: (p: OrganizationPlayerStats) =>
           `Presença · ${p.peladas_played} jogos`,
-        eligible: (p: OrganizationPlayerStats) => (p.peladas_played || 0) > 0,
       },
       {
         key: "best-rating",
-        item: [...stats]
+        item: [...eligibleStats]
           .filter((p) => (p.avg_rating || 0) > 0)
           .sort((a, b) => (b.avg_rating || 0) - (a.avg_rating || 0))[0],
         color: AVATAR_BG_COLORS[6] || "info.light",
         label: (p: OrganizationPlayerStats) =>
           `Nota média · ${(p.avg_rating || 0).toFixed(1)}`,
-        eligible: (p: OrganizationPlayerStats) => (p.avg_rating || 0) > 0,
       },
     ]
-      .filter((h) => h.item && h.eligible(h.item))
+      .filter((h): h is typeof h & { item: OrganizationPlayerStats } =>
+        Boolean(h.item),
+      )
       .map((h) => ({
         key: h.key,
         player: h.item,
         color: h.color,
-        label: h.item ? h.label(h.item) : "",
+        label: h.label(h.item),
       }));
-  }, [stats, theme]);
+  }, [stats, totalPeladas, theme]);
 
   const myStat = currentUser
     ? stats.find((s) => s.user_id === currentUser.id)

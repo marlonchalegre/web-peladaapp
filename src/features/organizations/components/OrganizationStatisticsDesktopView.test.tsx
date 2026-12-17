@@ -185,4 +185,26 @@ describe("OrganizationStatisticsDesktopView", () => {
     const rosterTab = screen.getByRole("button", { name: /ELENCO/i });
     expect(rosterTab).toHaveTextContent(/^ELENCO 82$/);
   });
+
+  it("excludes players with fewer than 40% of season peladas (min 2) from Destaques", () => {
+    const statsWithOneGameOutlier: OrganizationPlayerStats[] = [
+      ...stats,
+      mkStat("u9", "Beatriz Teobaldo", 99, 99, {
+        peladas_played: 1,
+        avg_rating: 9.7,
+      }),
+      mkStat("u10", "Lucas Raro", 90, 90, {
+        peladas_played: 11,
+        avg_rating: 9.5,
+      }),
+    ];
+
+    renderView({ stats: statsWithOneGameOutlier });
+
+    expect(screen.queryByText("Nota média · 9.7")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nota média · 9.5")).not.toBeInTheDocument();
+    expect(screen.getByText("Nota média · 8.1")).toBeInTheDocument();
+    expect(screen.getByText("Artilheiro · 30 gols")).toBeInTheDocument();
+    expect(screen.getByText("Garçom · 35 assist.")).toBeInTheDocument();
+  });
 });

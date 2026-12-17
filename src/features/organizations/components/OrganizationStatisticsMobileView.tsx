@@ -30,6 +30,7 @@ import {
 import {
   computeWeeklyPresenceSummary,
   getMetricNumericValue,
+  isHighlightEligible,
   sortStatsByMetric,
   type MetricType,
 } from "../utils/organizationStatsUtils";
@@ -155,7 +156,12 @@ export default function OrganizationStatisticsMobileView({
       ) => number,
     ) =>
       [...candidates]
-        .filter((s) => eligible(s) && !used.has(s.player_id))
+        .filter(
+          (s) =>
+            isHighlightEligible(s, totalPeladas) &&
+            eligible(s) &&
+            !used.has(s.player_id),
+        )
         .sort(compare)[0];
 
     const byTitles = pick(
