@@ -215,7 +215,7 @@ export default function PeladaVotingResultsPage() {
 
   return (
     <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      <PeladaTabsBar peladaId={peladaId} status="closed" active="results" />
+      <PeladaTabsBar peladaId={peladaId} status="closed" active="voting" />
       <Container
         maxWidth="lg"
         sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 } }}

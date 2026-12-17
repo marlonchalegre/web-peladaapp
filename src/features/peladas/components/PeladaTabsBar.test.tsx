@@ -31,7 +31,7 @@ describe("PeladaTabsBar", () => {
     ).toHaveAttribute("href", "/peladas/p1/voting");
     expect(
       screen.getByRole("link", { name: /peladas\.tabs\.results/ }),
-    ).toHaveAttribute("href", "/peladas/p1/results");
+    ).toHaveAttribute("href", "/peladas/p1/matches?tab=sumula");
   });
 
   it("formats the date label from day and month", () => {

@@ -384,6 +384,7 @@ export interface VotingInfo {
     own_goals?: number;
   }[];
   is_admin?: boolean;
+  voting_ended?: boolean;
   current_votes?: { target_id: string; stars: number }[];
   voter_player_id?: string | null;
   message?: string;

@@ -282,10 +282,10 @@ describe("PeladaMatchesPage", () => {
     });
   });
 
-  const renderPage = () => {
+  const renderPage = (initialEntry = "/peladas/1/matches") => {
     return render(
       <ThemeContextProvider>
-        <MemoryRouter initialEntries={["/peladas/1/matches"]}>
+        <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
             <Route
               path="/peladas/:id/matches"
@@ -1333,5 +1333,15 @@ describe("PeladaMatchesPage", () => {
         assistant_id: "105",
       });
     });
+  });
+
+  it("opens the Súmula (timeline) tab when ?tab=sumula is in the URL", async () => {
+    renderPage("/peladas/1/matches?tab=sumula");
+    await waitFor(() =>
+      expect(screen.getByTestId("pill-tab-sumula")).toHaveAttribute(
+        "aria-selected",
+        "true",
+      ),
+    );
   });
 });

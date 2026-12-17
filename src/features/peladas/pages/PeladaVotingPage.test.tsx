@@ -399,4 +399,53 @@ describe("PeladaVotingPage", () => {
       expect(secureAvatars.length).toBeGreaterThanOrEqual(2);
     });
   });
+
+  it("hides view results button when voting has not ended even if user cannot vote", async () => {
+    const adminInfoNotEnded = {
+      ...mockVotingInfo,
+      can_vote: false,
+      is_admin: true,
+      voting_ended: false,
+    };
+    setupMocks(adminInfoNotEnded);
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/voting"]}>
+        <Routes>
+          <Route path="/peladas/:id/voting" element={<PeladaVotingPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("voting-page-container")).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByText("peladas.voting.button.view_results"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows view results button only when voting has ended", async () => {
+    const endedInfo = {
+      ...mockVotingInfo,
+      can_vote: false,
+      is_admin: true,
+      voting_ended: true,
+    };
+    setupMocks(endedInfo);
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/voting"]}>
+        <Routes>
+          <Route path="/peladas/:id/voting" element={<PeladaVotingPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("peladas.voting.button.view_results"),
+      ).toBeInTheDocument();
+    });
+  });
 });

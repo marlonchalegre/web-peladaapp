@@ -175,7 +175,7 @@ export default function PeladaTabsBar({
         {/* 5. Súmula */}
         <Button
           component={RouterLink}
-          to={`/peladas/${peladaId}/results`}
+          to={`/peladas/${peladaId}/matches?tab=sumula`}
           sx={tabButtonSx("results")}
         >
           {t("peladas.tabs.results")}

@@ -384,23 +384,24 @@ export default function PeladaDetailHeader({
                       : t("peladas.detail.button.vote")}
                 </Button>
               )}
-            {pelada.status === "closed" && !votingInfo?.can_vote && (
-              <Button
-                component={RouterLink}
-                to={`/peladas/${pelada.id}/results`}
-                variant="outlined"
-                color="primary"
-                startIcon={<AssessmentIcon />}
-                sx={{
-                  textTransform: "none",
-                  borderRadius: 10,
-                  fontWeight: 900,
-                  px: 3,
-                }}
-              >
-                {t("peladas.detail.button.view_results")}
-              </Button>
-            )}
+            {pelada.status === "closed" &&
+              Boolean(votingInfo?.voting_ended) && (
+                <Button
+                  component={RouterLink}
+                  to={`/peladas/${pelada.id}/results`}
+                  variant="outlined"
+                  color="primary"
+                  startIcon={<AssessmentIcon />}
+                  sx={{
+                    textTransform: "none",
+                    borderRadius: 10,
+                    fontWeight: 900,
+                    px: 3,
+                  }}
+                >
+                  {t("peladas.detail.button.view_results")}
+                </Button>
+              )}
           </Stack>
         )}
       </Stack>

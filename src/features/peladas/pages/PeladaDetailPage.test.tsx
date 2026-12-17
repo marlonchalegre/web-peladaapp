@@ -773,6 +773,7 @@ describe("PeladaDetailPage", () => {
       voting_info: {
         can_vote: false,
         has_voted: false,
+        voting_ended: true,
         message: "Voting Closed Message",
       },
     };

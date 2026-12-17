@@ -406,7 +406,7 @@ export default function PeladaVotingPage() {
                 {t("peladas.detail.button.view_matches")}
               </Box>
             </Button>
-            {!votingInfo?.can_vote && (
+            {votingInfo?.voting_ended && (
               <Button
                 variant="outlined"
                 component={RouterLink}

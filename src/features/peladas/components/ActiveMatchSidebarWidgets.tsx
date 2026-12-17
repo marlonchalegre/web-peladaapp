@@ -413,6 +413,66 @@ type MatchSupportRowProps = {
   onNavigateToSupportTab?: () => void;
 };
 
+interface SupportPersonItemProps {
+  testId: string;
+  iconTestId: string;
+  title: string;
+  name: string | null;
+  unassignedLabel: string;
+  IconComponent: typeof VideocamOutlinedIcon;
+  iconSize: number;
+  fontSize: string;
+  gap: string;
+  truncateContainer?: boolean;
+}
+
+function SupportPersonItem({
+  testId,
+  iconTestId,
+  title,
+  name,
+  unassignedLabel,
+  IconComponent,
+  iconSize,
+  fontSize,
+  gap,
+  truncateContainer = false,
+}: SupportPersonItemProps) {
+  const color = name ? "text.primary" : "text.secondary";
+  return (
+    <Box
+      data-testid={testId}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap,
+        minWidth: 0,
+        ...(truncateContainer ? { overflow: "hidden" } : {}),
+      }}
+    >
+      <Tooltip title={title}>
+        <IconComponent
+          data-testid={iconTestId}
+          aria-label={title}
+          sx={{ fontSize: iconSize, color, flexShrink: 0 }}
+        />
+      </Tooltip>
+      <Typography
+        noWrap
+        sx={{
+          fontFamily: "Archivo, sans-serif",
+          fontWeight: 600,
+          fontSize,
+          lineHeight: 1.2,
+          color,
+        }}
+      >
+        {name || unassignedLabel}
+      </Typography>
+    </Box>
+  );
+}
+
 export function MatchSupportRow({
   match,
   getPlayerName,
@@ -457,7 +517,8 @@ export function MatchSupportRow({
       <Box
         sx={{
           p: "12px 14px",
-          border: (theme) => `1.5px dashed ${theme.palette.divider}`,
+          bgcolor: "background.paper",
+          border: (theme) => `1.5px solid ${theme.palette.divider}`,
           borderRadius: "13px",
         }}
         data-testid="active-match-support-lineup-card"
@@ -482,65 +543,28 @@ export function MatchSupportRow({
             gap: "6px",
           }}
         >
-          <Box
-            data-testid="support-camera-person"
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "7px",
-              minWidth: 0,
-            }}
-          >
-            <Tooltip title={camTitle}>
-              <VideocamOutlinedIcon
-                data-testid="support-camera-icon"
-                aria-label={camTitle}
-                sx={{ fontSize: 16, color: "text.secondary", flexShrink: 0 }}
-              />
-            </Tooltip>
-            <Typography
-              noWrap
-              sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 600,
-                fontSize: "12px",
-                lineHeight: 1.2,
-                color: "text.secondary",
-              }}
-            >
-              {cam || unassigned}
-            </Typography>
-          </Box>
-
-          <Box
-            data-testid="support-stats-person"
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "7px",
-              minWidth: 0,
-            }}
-          >
-            <Tooltip title={statsTitle}>
-              <AssignmentOutlinedIcon
-                data-testid="support-stats-icon"
-                aria-label={statsTitle}
-                sx={{ fontSize: 16, color: "text.secondary", flexShrink: 0 }}
-              />
-            </Tooltip>
-            <Typography
-              noWrap
-              sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 600,
-                fontSize: "12px",
-                lineHeight: 1.2,
-                color: "text.secondary",
-              }}
-            >
-              {stats || unassigned}
-            </Typography>
-          </Box>
+          <SupportPersonItem
+            testId="support-camera-person"
+            iconTestId="support-camera-icon"
+            title={camTitle}
+            name={cam}
+            unassignedLabel={unassigned}
+            IconComponent={VideocamOutlinedIcon}
+            iconSize={16}
+            fontSize="12px"
+            gap="7px"
+          />
+          <SupportPersonItem
+            testId="support-stats-person"
+            iconTestId="support-stats-icon"
+            title={statsTitle}
+            name={stats}
+            unassignedLabel={unassigned}
+            IconComponent={AssignmentOutlinedIcon}
+            iconSize={16}
+            fontSize="12px"
+            gap="7px"
+          />
         </Box>
       </Box>
     );
@@ -555,7 +579,8 @@ export function MatchSupportRow({
         mt: 0,
         mb: "12px",
         p: "12px 14px",
-        border: (theme) => `1.5px dashed ${theme.palette.divider}`,
+        bgcolor: "background.paper",
+        border: (theme) => `1.5px solid ${theme.palette.divider}`,
         borderRadius: "13px",
       }}
       data-testid="active-match-support-lineup-card"
@@ -584,67 +609,30 @@ export function MatchSupportRow({
           overflow: "hidden",
         }}
       >
-        <Box
-          data-testid="support-camera-person"
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-            minWidth: 0,
-            overflow: "hidden",
-          }}
-        >
-          <Tooltip title={camTitle}>
-            <VideocamOutlinedIcon
-              data-testid="support-camera-icon"
-              aria-label={camTitle}
-              sx={{ fontSize: 15, color: "text.secondary", flexShrink: 0 }}
-            />
-          </Tooltip>
-          <Typography
-            noWrap
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 600,
-              fontSize: "11.5px",
-              lineHeight: 1.2,
-              color: "text.secondary",
-            }}
-          >
-            {cam || unassigned}
-          </Typography>
-        </Box>
-
-        <Box
-          data-testid="support-stats-person"
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-            minWidth: 0,
-            overflow: "hidden",
-          }}
-        >
-          <Tooltip title={statsTitle}>
-            <AssignmentOutlinedIcon
-              data-testid="support-stats-icon"
-              aria-label={statsTitle}
-              sx={{ fontSize: 15, color: "text.secondary", flexShrink: 0 }}
-            />
-          </Tooltip>
-          <Typography
-            noWrap
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 600,
-              fontSize: "11.5px",
-              lineHeight: 1.2,
-              color: "text.secondary",
-            }}
-          >
-            {stats || unassigned}
-          </Typography>
-        </Box>
+        <SupportPersonItem
+          testId="support-camera-person"
+          iconTestId="support-camera-icon"
+          title={camTitle}
+          name={cam}
+          unassignedLabel={unassigned}
+          IconComponent={VideocamOutlinedIcon}
+          iconSize={15}
+          fontSize="11.5px"
+          gap="5px"
+          truncateContainer
+        />
+        <SupportPersonItem
+          testId="support-stats-person"
+          iconTestId="support-stats-icon"
+          title={statsTitle}
+          name={stats}
+          unassignedLabel={unassigned}
+          IconComponent={AssignmentOutlinedIcon}
+          iconSize={15}
+          fontSize="11.5px"
+          gap="5px"
+          truncateContainer
+        />
       </Box>
 
       {escalaLink}

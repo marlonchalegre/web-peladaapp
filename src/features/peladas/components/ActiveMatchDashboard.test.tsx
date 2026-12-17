@@ -811,12 +811,21 @@ describe("ActiveMatchDashboard", () => {
       expect(supportCard).toBeInTheDocument();
       expect(screen.getByTestId("support-camera-icon")).toBeInTheDocument();
       expect(screen.getByTestId("support-stats-icon")).toBeInTheDocument();
-      expect(screen.getByTestId("support-camera-person")).toHaveTextContent(
-        "Player One",
+      const camPerson = screen.getByTestId("support-camera-person");
+      const statsPerson = screen.getByTestId("support-stats-person");
+      expect(camPerson).toHaveTextContent("Player One");
+      expect(statsPerson).toHaveTextContent("Player Two");
+      expect(window.getComputedStyle(supportCard).backgroundColor).toBe(
+        "rgb(255, 255, 255)",
       );
-      expect(screen.getByTestId("support-stats-person")).toHaveTextContent(
-        "Player Two",
-      );
+      expect(
+        window.getComputedStyle(within(camPerson).getByText("Player One"))
+          .color,
+      ).toBe("rgb(23, 24, 26)");
+      expect(
+        window.getComputedStyle(within(statsPerson).getByText("Player Two"))
+          .color,
+      ).toBe("rgb(23, 24, 26)");
     });
   });
 

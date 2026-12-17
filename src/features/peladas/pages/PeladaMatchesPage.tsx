@@ -1,4 +1,8 @@
-import { useParams, Link as RouterLink } from "react-router-dom";
+import {
+  useParams,
+  useSearchParams,
+  Link as RouterLink,
+} from "react-router-dom";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Paper,
@@ -194,13 +198,42 @@ function HeaderSessionBadge({
   );
 }
 
+const SUMULA_TAB_INDEX = 2;
+
+const TAB_PARAM_BY_INDEX: Record<number, string> = {
+  1: "standings",
+  [SUMULA_TAB_INDEX]: "sumula",
+  3: "support",
+};
+
+const getTabIndexFromParam = (tabParam: string | null): number => {
+  if (tabParam === "standings") return 1;
+  if (tabParam === "sumula") return SUMULA_TAB_INDEX;
+  if (tabParam === "support") return 3;
+  return 0;
+};
+
 export default function PeladaMatchesPage() {
   const { t } = useTranslation();
   const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = getTabIndexFromParam(searchParams.get("tab"));
   const peladaId = id!;
   const { user } = useAuth();
   const [isOrgAdmin, setIsOrgAdmin] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
+
+  const setActiveTab = useCallback(
+    (nextIndex: number) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        const param = TAB_PARAM_BY_INDEX[nextIndex];
+        if (param) next.set("tab", param);
+        else next.delete("tab");
+        return next;
+      });
+    },
+    [setSearchParams],
+  );
   const [resetConfirmOpen, setResetConfirmOpen] = useState<{
     type: "session" | "match";
   } | null>(null);
@@ -666,7 +699,7 @@ export default function PeladaMatchesPage() {
           peladaId={peladaId}
           dateStr={dateStr}
           status={pelada?.status}
-          active="matches"
+          active={activeTab === SUMULA_TAB_INDEX ? "results" : "matches"}
         />
       )}
 
