@@ -47,6 +47,7 @@ interface OrganizationStatisticsDesktopViewProps {
   onOpenImport: () => void;
   onOpenExport: () => void;
   weeklyPresence?: WeeklyPresence[];
+  playersCount?: number;
 }
 
 const HEADER_ACTION_BUTTON_SX = {
@@ -80,6 +81,7 @@ export default function OrganizationStatisticsDesktopView({
   onOpenImport,
   onOpenExport,
   weeklyPresence = [],
+  playersCount,
 }: OrganizationStatisticsDesktopViewProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -234,7 +236,7 @@ export default function OrganizationStatisticsDesktopView({
         orgId={org.id}
         orgName={org.name}
         active="statistics"
-        playersCount={stats.length}
+        playersCount={playersCount}
         isAdmin={isAdmin}
       />
       <Box

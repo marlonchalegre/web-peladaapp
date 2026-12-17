@@ -178,4 +178,11 @@ describe("OrganizationStatisticsDesktopView", () => {
     expect(window.getComputedStyle(importBtn).color).toBe("rgb(255, 255, 255)");
     expect(window.getComputedStyle(exportBtn).color).toBe("rgb(255, 255, 255)");
   });
+
+  it("displays playersCount in GroupTabsBar instead of stats.length", () => {
+    renderView({ playersCount: 82 });
+
+    const rosterTab = screen.getByRole("button", { name: /ELENCO/i });
+    expect(rosterTab).toHaveTextContent(/^ELENCO 82$/);
+  });
 });

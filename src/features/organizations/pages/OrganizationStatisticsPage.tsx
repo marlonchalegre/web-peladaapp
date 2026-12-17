@@ -110,6 +110,7 @@ export default function OrganizationStatisticsPage() {
           onOpenImport={() => setImportOpen(true)}
           onOpenExport={() => setExportOpen(true)}
           weeklyPresence={weeklyPresence}
+          playersCount={players.length}
         />
         <ImportStatsDialog
           open={importOpen}
