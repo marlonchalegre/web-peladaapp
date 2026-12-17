@@ -533,7 +533,7 @@ describe("PeladaMatchesPage", () => {
       screen.getByText("peladas.matches.button.close_pelada"),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText("peladas.panel.stats.title").length,
+      screen.getAllByText(/peladas\.panel\.stats\.title/i).length,
     ).toBeGreaterThan(0);
 
     // Timeline

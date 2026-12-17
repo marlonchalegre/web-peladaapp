@@ -19,6 +19,28 @@ export function getStandingPoints(
   return row.points ?? row.wins * 3 + row.draws;
 }
 
+export function formatGoalDifference(gd: number): string {
+  return `${gd > 0 ? "+" : ""}${gd}`;
+}
+
+export function getTopPlayersByStat<
+  T extends { goals: number; assists: number },
+>(stats: T[], field: "goals" | "assists"): T[] {
+  let max = 0;
+  let leaders: T[] = [];
+  for (const row of stats) {
+    const val = row[field];
+    if (val <= 0) continue;
+    if (val > max) {
+      max = val;
+      leaders = [row];
+    } else if (val === max) {
+      leaders.push(row);
+    }
+  }
+  return leaders;
+}
+
 export function isAbsoluteTie(a: StandingRow, b: StandingRow): boolean {
   return (
     getStandingPoints(a) === getStandingPoints(b) &&

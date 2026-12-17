@@ -21,6 +21,7 @@ import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import { useMemo } from "react";
 import type { Match } from "../../../shared/api/endpoints";
 import {
+  formatGoalDifference,
   getStandingPoints,
   getMathematicalChampion,
   getMatchStageLabel,
@@ -31,10 +32,22 @@ import {
 
 export type { StandingRow };
 
+const STAT_HEADER_SX = {
+  width: { xs: 32, sm: 44 },
+  px: { xs: 0.5, sm: 1.5 },
+} as const;
+
+const NUMERIC_CELL_SX = {
+  px: { xs: 0.5, sm: 1.5 },
+  fontVariantNumeric: "tabular-nums",
+} as const;
+
 type Props = {
   standings: StandingRow[];
   showHighlights?: boolean;
   matches?: Match[];
+  embedded?: boolean;
+  championTeamId?: string | null;
 };
 
 function StandingsHighlights({ champion }: { champion: StandingRow }) {
@@ -169,30 +182,38 @@ export default function StandingsPanel({
   standings,
   showHighlights,
   matches,
+  embedded = false,
+  championTeamId,
 }: Props) {
   const { t } = useTranslation();
-  const champion = useMemo(
-    () => getMathematicalChampion(standings, matches),
-    [standings, matches],
+  const computedChampion = useMemo(
+    () =>
+      championTeamId !== undefined
+        ? null
+        : getMathematicalChampion(standings, matches),
+    [championTeamId, standings, matches],
   );
-
-  const teamNameMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const s of standings) {
-      map[s.teamId] = s.name;
-    }
-    return map;
-  }, [standings]);
+  const resolvedChampionTeamId =
+    championTeamId !== undefined ? championTeamId : computedChampion?.teamId;
 
   const knockoutMatches = useMemo(() => {
     if (!matches) return [];
     return matches.filter((m) => isKnockoutStage(m.stage));
   }, [matches]);
 
-  return (
-    <Paper variant="outlined" sx={{ mb: 2, overflow: "hidden" }}>
-      {showHighlights && champion && (
-        <StandingsHighlights champion={champion} />
+  const teamNameMap = useMemo(() => {
+    if (knockoutMatches.length === 0) return {};
+    const map: Record<string, string> = {};
+    for (const s of standings) {
+      map[s.teamId] = s.name;
+    }
+    return map;
+  }, [knockoutMatches.length, standings]);
+
+  const content = (
+    <>
+      {showHighlights && computedChampion && (
+        <StandingsHighlights champion={computedChampion} />
       )}
       {knockoutMatches.length > 0 && (
         <Box
@@ -304,27 +325,35 @@ export default function StandingsPanel({
           </Stack>
         </Box>
       )}
-      <Box
-        sx={{
-          bgcolor: "action.hover",
-          p: 1.5,
-          borderBottom: 1,
-          borderColor: "divider",
-        }}
-      >
-        <Typography
-          variant="subtitle1"
+      {!embedded && (
+        <Box
           sx={{
-            fontWeight: "bold",
+            bgcolor: "action.hover",
+            p: 1.5,
+            borderBottom: 1,
+            borderColor: "divider",
           }}
         >
-          {t("peladas.panel.standings.title")}
-        </Typography>
-      </Box>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: "bold",
+            }}
+          >
+            {t("peladas.panel.standings.title")}
+          </Typography>
+        </Box>
+      )}
       <TableContainer>
         <Table size="small" data-testid="standings-table">
           <TableHead>
             <TableRow sx={{ height: 56 }}>
+              <TableCell
+                align="center"
+                sx={{ width: 36, px: { xs: 0.5, sm: 1 } }}
+              >
+                #
+              </TableCell>
               <TableCell sx={{ minWidth: { xs: 100, sm: 140 } }}>
                 {t("common.team")}
               </TableCell>
@@ -334,34 +363,19 @@ export default function StandingsPanel({
               >
                 {t("common.points_short")}
               </TableCell>
-              <TableCell
-                align="center"
-                sx={{ width: { xs: 32, sm: 44 }, px: { xs: 0.5, sm: 1.5 } }}
-              >
+              <TableCell align="center" sx={STAT_HEADER_SX}>
                 {t("common.wins_short")}
               </TableCell>
-              <TableCell
-                align="center"
-                sx={{ width: { xs: 32, sm: 44 }, px: { xs: 0.5, sm: 1.5 } }}
-              >
+              <TableCell align="center" sx={STAT_HEADER_SX}>
                 {t("common.draws_short")}
               </TableCell>
-              <TableCell
-                align="center"
-                sx={{ width: { xs: 32, sm: 44 }, px: { xs: 0.5, sm: 1.5 } }}
-              >
+              <TableCell align="center" sx={STAT_HEADER_SX}>
                 {t("common.losses_short")}
               </TableCell>
-              <TableCell
-                align="center"
-                sx={{ width: { xs: 32, sm: 44 }, px: { xs: 0.5, sm: 1.5 } }}
-              >
+              <TableCell align="center" sx={STAT_HEADER_SX}>
                 GP
               </TableCell>
-              <TableCell
-                align="center"
-                sx={{ width: { xs: 32, sm: 44 }, px: { xs: 0.5, sm: 1.5 } }}
-              >
+              <TableCell align="center" sx={STAT_HEADER_SX}>
                 SG
               </TableCell>
             </TableRow>
@@ -369,7 +383,7 @@ export default function StandingsPanel({
           <TableBody>
             {standings.map((row, index) => {
               const points = getStandingPoints(row);
-              const isChampion = champion?.teamId === row.teamId;
+              const isChampion = resolvedChampionTeamId === row.teamId;
               return (
                 <TableRow
                   key={`stand-${row.teamId}`}
@@ -379,6 +393,18 @@ export default function StandingsPanel({
                     height: 48,
                   }}
                 >
+                  <TableCell
+                    align="center"
+                    sx={{
+                      width: 36,
+                      px: { xs: 0.5, sm: 1 },
+                      fontWeight: 700,
+                      color: isChampion ? "warning.main" : "text.secondary",
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  >
+                    {index + 1}
+                  </TableCell>
                   <TableCell sx={{ minWidth: { xs: 100, sm: 140 } }}>
                     <Stack
                       direction="row"
@@ -407,27 +433,27 @@ export default function StandingsPanel({
                   </TableCell>
                   <TableCell
                     align="center"
-                    sx={{ fontWeight: "bold", px: { xs: 0.5, sm: 1.5 } }}
+                    sx={{ ...NUMERIC_CELL_SX, fontWeight: "bold" }}
                   >
                     {points}
                   </TableCell>
-                  <TableCell align="center" sx={{ px: { xs: 0.5, sm: 1.5 } }}>
+                  <TableCell align="center" sx={NUMERIC_CELL_SX}>
                     {row.wins}
                   </TableCell>
-                  <TableCell align="center" sx={{ px: { xs: 0.5, sm: 1.5 } }}>
+                  <TableCell align="center" sx={NUMERIC_CELL_SX}>
                     {row.draws}
                   </TableCell>
-                  <TableCell align="center" sx={{ px: { xs: 0.5, sm: 1.5 } }}>
+                  <TableCell align="center" sx={NUMERIC_CELL_SX}>
                     {row.losses}
                   </TableCell>
-                  <TableCell align="center" sx={{ px: { xs: 0.5, sm: 1.5 } }}>
+                  <TableCell align="center" sx={NUMERIC_CELL_SX}>
                     {row.goalsFor}
                   </TableCell>
                   <TableCell
                     align="center"
-                    sx={{ px: { xs: 0.5, sm: 1.5 }, fontWeight: 600 }}
+                    sx={{ ...NUMERIC_CELL_SX, fontWeight: 600 }}
                   >
-                    {(row.goalDifference > 0 ? "+" : "") + row.goalDifference}
+                    {formatGoalDifference(row.goalDifference)}
                   </TableCell>
                 </TableRow>
               );
@@ -435,6 +461,14 @@ export default function StandingsPanel({
           </TableBody>
         </Table>
       </TableContainer>
+    </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <Paper variant="outlined" sx={{ mb: 2, overflow: "hidden" }}>
+      {content}
     </Paper>
   );
 }

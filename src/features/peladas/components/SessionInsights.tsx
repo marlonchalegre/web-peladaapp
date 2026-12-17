@@ -1,8 +1,9 @@
-import { Box, Tabs, Tab, Paper, Grid } from "@mui/material";
+import { Box, Tabs, Tab, Paper } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import StandingsPanel, { type StandingRow } from "./StandingsPanel";
-import PlayerStatsPanel, { type PlayerStatRow } from "./PlayerStatsPanel";
+import { type StandingRow } from "../utils/standingsUtils";
+import { type PlayerStatRow } from "./PlayerStatsPanel";
+import SessionSummarySection from "./SessionSummarySection";
 import PeladaTimeline from "./PeladaTimeline";
 import type { Match, MatchEvent } from "../../../shared/api/endpoints";
 import AssessmentIcon from "@mui/icons-material/Assessment";
@@ -115,22 +116,13 @@ export default function SessionInsights({
 
       <CustomTabPanel value={tabValue} index={0}>
         <Box sx={{ p: 2 }}>
-          <Grid container spacing={3}>
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <StandingsPanel
-                standings={standings}
-                matches={matches}
-                showHighlights={isClosed}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <PlayerStatsPanel
-                playerStats={playerStats}
-                onToggleSort={onToggleSort}
-                showHighlights={isClosed}
-              />
-            </Grid>
-          </Grid>
+          <SessionSummarySection
+            standings={standings}
+            playerStats={playerStats}
+            onToggleSort={onToggleSort}
+            matches={matches}
+            showHighlights={isClosed}
+          />
         </Box>
       </CustomTabPanel>
 

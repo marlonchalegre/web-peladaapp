@@ -21,6 +21,52 @@ import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
 import { getInitials } from "../../../shared/utils/initials";
+import { getTopPlayersByStat } from "../utils/standingsUtils";
+
+const NUMERIC_CELL_SX = {
+  px: { xs: 0.5, sm: 1.5 },
+  fontVariantNumeric: "tabular-nums",
+} as const;
+
+const SORTABLE_HEADER_SX = {
+  width: { xs: 44, sm: 68 },
+  px: { xs: 0.5, sm: 1.5 },
+} as const;
+
+const COMPACT_HEADER_SX = {
+  width: { xs: 40, sm: 56 },
+  px: { xs: 0.5, sm: 1.5 },
+} as const;
+
+function SortableStatHeader({
+  label,
+  tooltip,
+  onSort,
+}: {
+  label: string;
+  tooltip: string;
+  onSort: () => void;
+}) {
+  return (
+    <TableCell align="center" sx={SORTABLE_HEADER_SX}>
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "center" }}
+      >
+        {label}
+        <Tooltip title={tooltip}>
+          <IconButton
+            size="small"
+            onClick={onSort}
+            sx={{ ml: 0.5, p: 0, color: "inherit" }}
+          >
+            <SwapVertIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Stack>
+    </TableCell>
+  );
+}
 
 export type PlayerStatRow = {
   playerId: string;
@@ -38,6 +84,7 @@ type Props = {
   playerStats: PlayerStatRow[];
   onToggleSort: (by: "goals" | "assists") => void;
   showHighlights?: boolean;
+  embedded?: boolean;
 };
 
 const HighlightCard = ({
@@ -163,17 +210,15 @@ const HighlightCard = ({
 function StatsHighlights({ stats }: { stats: PlayerStatRow[] }) {
   const { t } = useTranslation();
 
-  const topScorers = useMemo(() => {
-    const maxGoals = Math.max(...stats.map((s) => s.goals));
-    if (maxGoals <= 0) return [];
-    return stats.filter((s) => s.goals === maxGoals);
-  }, [stats]);
+  const topScorers = useMemo(
+    () => getTopPlayersByStat(stats, "goals"),
+    [stats],
+  );
 
-  const topAssists = useMemo(() => {
-    const maxAssists = Math.max(...stats.map((s) => s.assists));
-    if (maxAssists <= 0) return [];
-    return stats.filter((s) => s.assists === maxAssists);
-  }, [stats]);
+  const topAssists = useMemo(
+    () => getTopPlayersByStat(stats, "assists"),
+    [stats],
+  );
 
   if (topScorers.length === 0 && topAssists.length === 0) return null;
 
@@ -230,124 +275,155 @@ export default function PlayerStatsPanel({
   playerStats,
   onToggleSort,
   showHighlights,
+  embedded = false,
 }: Props) {
   const { t } = useTranslation();
 
-  return (
-    <Paper variant="outlined" sx={{ overflow: "hidden" }}>
+  const content = (
+    <>
       {showHighlights && <StatsHighlights stats={playerStats} />}
-      <Box
-        sx={{
-          bgcolor: "action.hover",
-          p: 1.5,
-          borderBottom: 1,
-          borderColor: "divider",
-        }}
-      >
-        <Typography
-          variant="subtitle1"
+      {!embedded && (
+        <Box
           sx={{
-            fontWeight: "bold",
+            bgcolor: "action.hover",
+            p: 1.5,
+            borderBottom: 1,
+            borderColor: "divider",
           }}
         >
-          {t("peladas.panel.stats.title")}
-        </Typography>
-      </Box>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              fontWeight: "bold",
+            }}
+          >
+            {t("peladas.panel.stats.title")}
+          </Typography>
+        </Box>
+      )}
       <TableContainer>
         <Table size="small" data-testid="player-stats-table">
           <TableHead>
             <TableRow sx={{ height: 56 }}>
               <TableCell>{t("common.player")}</TableCell>
-              <TableCell align="center">{t("common.matches_played")}</TableCell>
-              <TableCell align="center">
-                <Stack
-                  direction="row"
-                  sx={{
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {t("common.goals")}
-                  <Tooltip title={t("peladas.panel.stats.sort.goals")}>
-                    <IconButton
-                      size="small"
-                      onClick={() => onToggleSort("goals")}
-                      sx={{ ml: 0.5, p: 0, color: "inherit" }}
-                    >
-                      <SwapVertIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
+              <TableCell
+                align="center"
+                sx={{ width: { xs: 36, sm: 52 }, px: { xs: 0.5, sm: 1.5 } }}
+              >
+                {t("common.matches_played")}
               </TableCell>
-              <TableCell align="center">
-                <Stack
-                  direction="row"
-                  sx={{
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {t("common.assists_short")}
-                  <Tooltip title={t("peladas.panel.stats.sort.assists")}>
-                    <IconButton
-                      size="small"
-                      onClick={() => onToggleSort("assists")}
-                      sx={{ ml: 0.5, p: 0, color: "inherit" }}
-                    >
-                      <SwapVertIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </Stack>
+              <SortableStatHeader
+                label={t("common.goals")}
+                tooltip={t("peladas.panel.stats.sort.goals")}
+                onSort={() => onToggleSort("goals")}
+              />
+              <SortableStatHeader
+                label={t("common.assists_short")}
+                tooltip={t("peladas.panel.stats.sort.assists")}
+                onSort={() => onToggleSort("assists")}
+              />
+              <TableCell align="center" sx={COMPACT_HEADER_SX}>
+                G+A
               </TableCell>
-              <TableCell align="center">
+              <TableCell align="center" sx={COMPACT_HEADER_SX}>
                 {t("common.own_goals_short")}
               </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {playerStats.map((p, index) => (
-              <TableRow
-                key={`pst-${p.playerId}`}
-                hover
-                sx={{
-                  bgcolor: index % 2 === 1 ? "action.hover" : "inherit",
-                  height: 48,
-                }}
-              >
-                <TableCell sx={{ whiteSpace: "nowrap" }}>
-                  <Stack
-                    direction="row"
-                    spacing={1.5}
+            {playerStats.map((p, index) => {
+              const goalContributions = p.goals + p.assists;
+              return (
+                <TableRow
+                  key={`pst-${p.playerId}`}
+                  hover
+                  sx={{
+                    bgcolor: index % 2 === 1 ? "action.hover" : "inherit",
+                    height: 48,
+                  }}
+                >
+                  <TableCell sx={{ minWidth: 0 }}>
+                    <Stack
+                      direction="row"
+                      spacing={1.25}
+                      sx={{
+                        alignItems: "center",
+                        minWidth: 0,
+                      }}
+                    >
+                      <SecureAvatar
+                        userId={p.userId}
+                        filename={p.avatar_filename}
+                        sx={{
+                          width: 28,
+                          height: 28,
+                          fontSize: "0.75rem",
+                          flexShrink: 0,
+                        }}
+                        fallbackText={getInitials(p.name)}
+                      />
+                      <Tooltip title={p.name}>
+                        <Typography
+                          variant="body2"
+                          noWrap
+                          sx={{
+                            fontWeight: 600,
+                            maxWidth: { xs: 140, sm: 280, md: 380 },
+                          }}
+                        >
+                          {p.name}
+                        </Typography>
+                      </Tooltip>
+                    </Stack>
+                  </TableCell>
+                  <TableCell align="center" sx={NUMERIC_CELL_SX}>
+                    {p.matchesPlayed ?? "-"}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{ ...NUMERIC_CELL_SX, fontWeight: "bold" }}
+                  >
+                    {p.goals}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{ ...NUMERIC_CELL_SX, fontWeight: 500 }}
+                  >
+                    {p.assists}
+                  </TableCell>
+                  <TableCell
+                    align="center"
                     sx={{
-                      alignItems: "center",
+                      ...NUMERIC_CELL_SX,
+                      fontWeight: 700,
+                      color:
+                        goalContributions > 0
+                          ? "primary.main"
+                          : "text.secondary",
                     }}
                   >
-                    <SecureAvatar
-                      userId={p.userId}
-                      filename={p.avatar_filename}
-                      sx={{ width: 28, height: 28, fontSize: "0.75rem" }}
-                      fallbackText={p.name.charAt(0)}
-                    />
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {p.name}
-                    </Typography>
-                  </Stack>
-                </TableCell>
-                <TableCell align="center">{p.matchesPlayed ?? "-"}</TableCell>
-                <TableCell align="center" sx={{ fontWeight: "bold" }}>
-                  {p.goals}
-                </TableCell>
-                <TableCell align="center" sx={{ fontWeight: 500 }}>
-                  {p.assists}
-                </TableCell>
-                <TableCell align="center" sx={{ color: "text.secondary" }}>
-                  {p.ownGoals}
-                </TableCell>
-              </TableRow>
-            ))}
+                    {goalContributions}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{ ...NUMERIC_CELL_SX, color: "text.secondary" }}
+                  >
+                    {p.ownGoals}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </TableContainer>
+    </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <Paper variant="outlined" sx={{ overflow: "hidden" }}>
+      {content}
     </Paper>
   );
 }

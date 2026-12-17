@@ -17,7 +17,6 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
-  Grid,
   IconButton,
   type Theme,
 } from "@mui/material";
@@ -33,9 +32,8 @@ import PeladaTabsBar from "../components/PeladaTabsBar";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
 import { usePeladaMatches } from "../hooks/usePeladaMatches";
-import StandingsPanel from "../components/StandingsPanel";
+import SessionSummarySection from "../components/SessionSummarySection";
 import { isKnockoutStage } from "../utils/standingsUtils";
-import PlayerStatsPanel from "../components/PlayerStatsPanel";
 import PeladaTimeline from "../components/PeladaTimeline";
 import EditTimelineEventDialog from "../components/EditTimelineEventDialog";
 import { useAuth } from "../../../app/providers/AuthContext";
@@ -529,22 +527,13 @@ export default function PeladaMatchesPage() {
   const standingsContent = useMemo(
     () => (
       <Box>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <StandingsPanel
-              standings={standings}
-              matches={matches}
-              showHighlights={isPeladaClosed}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <PlayerStatsPanel
-              playerStats={playerStats}
-              onToggleSort={togglePlayerSort}
-              showHighlights={isPeladaClosed}
-            />
-          </Grid>
-        </Grid>
+        <SessionSummarySection
+          standings={standings}
+          playerStats={playerStats}
+          onToggleSort={togglePlayerSort}
+          matches={matches}
+          showHighlights={isPeladaClosed}
+        />
         {isAdmin && !isPeladaClosed && (
           <Paper
             sx={{
