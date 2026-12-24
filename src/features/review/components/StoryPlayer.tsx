@@ -11,9 +11,12 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import VolumeOffRoundedIcon from "@mui/icons-material/VolumeOffRounded";
+import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
 import { useTranslation } from "react-i18next";
 import { STAGE_WIDTH } from "../../../shared/share/stage";
 import { prefersReducedMotion } from "../../../shared/utils/motion";
+import { useReviewMusic } from "../music/useReviewMusic";
 import { paintSlide, type Slide } from "../slides";
 
 interface StoryPlayerProps {
@@ -44,6 +47,13 @@ export default function StoryPlayer({
   sharing,
 }: StoryPlayerProps) {
   const { t } = useTranslation();
+  const {
+    mount: musicMount,
+    button: musicButton,
+    playing: musicPlaying,
+    available: musicAvailable,
+    toggle: toggleMusic,
+  } = useReviewMusic();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const barsRef = useRef<HTMLDivElement>(null);
   const [still] = useState(prefersReducedMotion);
@@ -194,6 +204,16 @@ export default function StoryPlayer({
       }}
     >
       <Box
+        ref={musicMount}
+        inert
+        data-testid="story-music-player"
+        sx={{
+          position: "absolute",
+          inset: 0,
+          "& iframe": { border: 0, display: "block" },
+        }}
+      />
+      <Box
         component="canvas"
         ref={canvasRef}
         aria-hidden="true"
@@ -307,6 +327,25 @@ export default function StoryPlayer({
             "& > *": { pointerEvents: "auto" },
           }}
         >
+          {musicAvailable && (
+            <IconButton
+              ref={musicButton}
+              color="inherit"
+              data-testid="story-music"
+              aria-label={t(
+                musicPlaying
+                  ? "review.player.music_off"
+                  : "review.player.music_on",
+              )}
+              onClick={toggleMusic}
+            >
+              {musicPlaying ? (
+                <VolumeUpRoundedIcon />
+              ) : (
+                <VolumeOffRoundedIcon />
+              )}
+            </IconButton>
+          )}
           {!still && (
             <IconButton
               color="inherit"

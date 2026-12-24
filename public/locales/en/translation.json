@@ -1978,6 +1978,8 @@
       "next": "Next screen",
       "play": "Resume",
       "pause": "Pause",
+      "music_on": "Turn music on",
+      "music_off": "Turn music off",
       "close": "Close review",
       "again": "Watch again",
       "share": "Share"
