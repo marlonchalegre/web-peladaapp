@@ -16,9 +16,11 @@ export default defineConfig(({ mode }) => ({
       includeAssets: [
         "logo.png",
         "logo.svg",
-        "apple-icon-180.png",
-        "manifest-icon-192.maskable.png",
-        "manifest-icon-512.maskable.png",
+        "apple-touch-icon.png",
+        "icon-192.png",
+        "icon-512.png",
+        "icon-maskable-192.png",
+        "icon-maskable-512.png",
       ],
       manifest: {
         name: "Minha Pelada",
@@ -43,41 +45,37 @@ export default defineConfig(({ mode }) => ({
             short_name: "Início",
             description: "Ir para a página inicial",
             url: "/",
-            icons: [
-              { src: "/manifest-icon-192.maskable.png", sizes: "192x192" },
-            ],
+            icons: [{ src: "/icon-192.png", sizes: "192x192" }],
           },
           {
             name: "Meu Perfil",
             short_name: "Perfil",
             description: "Ver meu perfil",
             url: "/profile",
-            icons: [
-              { src: "/manifest-icon-192.maskable.png", sizes: "192x192" },
-            ],
+            icons: [{ src: "/icon-192.png", sizes: "192x192" }],
           },
         ],
         icons: [
           {
-            src: "/manifest-icon-192.maskable.png",
+            src: "/icon-192.png",
             sizes: "192x192",
             type: "image/png",
             purpose: "any",
           },
           {
-            src: "/manifest-icon-512.maskable.png",
+            src: "/icon-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any",
           },
           {
-            src: "/manifest-icon-192.maskable.png",
+            src: "/icon-maskable-192.png",
             sizes: "192x192",
             type: "image/png",
             purpose: "maskable",
           },
           {
-            src: "/manifest-icon-512.maskable.png",
+            src: "/icon-maskable-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
