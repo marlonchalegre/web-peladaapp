@@ -80,23 +80,27 @@ export default function FinanceSection({
     null,
   );
 
-  const fetchConfig = useCallback(async () => {
-    setConfigLoading(true);
-    try {
-      const financeRes = await api.getOrganizationFinance(orgId);
-      if (financeRes) {
-        setFinance(financeRes);
-        setMensalistaPriceStr(String(financeRes.mensalista_price));
-        setDiaristaPriceStr(String(financeRes.diarista_price));
-        setMonthlyFineAmountStr(String(financeRes.monthly_fine_amount || 0));
-        setMonthlyCutOffDay(financeRes.monthly_cut_off_day || 5);
+  // A superseded answer must not overwrite prices already being typed.
+  const fetchConfig = useCallback(
+    async (isStale: () => boolean = () => false) => {
+      setConfigLoading(true);
+      try {
+        const financeRes = await api.getOrganizationFinance(orgId);
+        if (financeRes && !isStale()) {
+          setFinance(financeRes);
+          setMensalistaPriceStr(String(financeRes.mensalista_price));
+          setDiaristaPriceStr(String(financeRes.diarista_price));
+          setMonthlyFineAmountStr(String(financeRes.monthly_fine_amount || 0));
+          setMonthlyCutOffDay(financeRes.monthly_cut_off_day || 5);
+        }
+      } catch (err) {
+        console.error("Failed to fetch finance config", err);
+      } finally {
+        if (!isStale()) setConfigLoading(false);
       }
-    } catch (err) {
-      console.error("Failed to fetch finance config", err);
-    } finally {
-      setConfigLoading(false);
-    }
-  }, [api, orgId]);
+    },
+    [api, orgId],
+  );
 
   const fetchDynamicData = useCallback(async () => {
     setDynamicLoading(true);
@@ -125,7 +129,11 @@ export default function FinanceSection({
   }, [api, orgId, page, rowsPerPage, selectedYear, selectedMonth, t]);
 
   useEffect(() => {
-    fetchConfig();
+    let stale = false;
+    fetchConfig(() => stale);
+    return () => {
+      stale = true;
+    };
   }, [fetchConfig]);
 
   useEffect(() => {

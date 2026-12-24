@@ -1,27 +1,34 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import FinanceSection from "./FinanceSection";
 import * as endpoints from "../../../shared/api/endpoints";
 
 // Mock translations
+const mockT = (key: string, options?: { returnObjects?: boolean }) => {
+  if (
+    key === "organizations.management.finance.categories" &&
+    options?.returnObjects
+  ) {
+    return {
+      monthly_fee: "Monthly Fee",
+      diarista_fee: "Game Fee",
+      field_rent: "Field Rent",
+      equipment: "Equipment",
+      other: "Other",
+    };
+  }
+  return key;
+};
+
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { returnObjects?: boolean }) => {
-      if (
-        key === "organizations.management.finance.categories" &&
-        options?.returnObjects
-      ) {
-        return {
-          monthly_fee: "Monthly Fee",
-          diarista_fee: "Game Fee",
-          field_rent: "Field Rent",
-          equipment: "Equipment",
-          other: "Other",
-        };
-      }
-      return key;
-    },
-  }),
+  useTranslation: () => ({ t: mockT }),
 }));
 
 // Mock API client
@@ -98,6 +105,32 @@ describe("FinanceSection", () => {
     vi.spyOn(endpoints, "createApi").mockReturnValue(
       mockApi as unknown as ReturnType<typeof endpoints.createApi>,
     );
+  });
+
+  it("keeps typed prices when a superseded load answers late", async () => {
+    const answers: ((value: unknown) => void)[] = [];
+    const answerLater = () =>
+      new Promise((resolve) => {
+        answers.push(resolve);
+      });
+    mockApi.getOrganizationFinance
+      .mockImplementationOnce(answerLater)
+      .mockImplementationOnce(answerLater);
+
+    render(
+      <StrictMode>
+        <FinanceSection orgId={"10"} isAdmin={true} />
+      </StrictMode>,
+    );
+    await waitFor(() => expect(answers).toHaveLength(2));
+
+    await act(async () => answers[1](mockFinance));
+    fireEvent.click(await screen.findByTestId("finance-tab-config"));
+    const input = screen.getByTestId("mensalista-price-input");
+    fireEvent.change(input, { target: { value: "180" } });
+    await act(async () => answers[0](mockFinance));
+
+    expect(screen.getByTestId("mensalista-price-input")).toHaveValue("180");
   });
 
   it("renders summary cards with correct values", async () => {

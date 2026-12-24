@@ -36,63 +36,73 @@ export default function PeladaFormatPage() {
     formatConfig: PeladaFormatConfig | null;
   }>({ format: null, formatConfig: null });
 
-  const fetchPelada = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await endpoints.getPeladaFullDetails(peladaId);
-      const status = data.pelada.status || "";
+  // A superseded answer must not undo a format already being picked.
+  const fetchPelada = useCallback(
+    async (isStale: () => boolean) => {
+      try {
+        setLoading(true);
+        const data = await endpoints.getPeladaFullDetails(peladaId);
+        if (isStale()) return;
+        const status = data.pelada.status || "";
 
-      if (
-        redirectByPeladaStatus(peladaId, status, navigate, location.pathname)
-      ) {
-        return;
+        if (
+          redirectByPeladaStatus(peladaId, status, navigate, location.pathname)
+        ) {
+          return;
+        }
+        if (!data.pelada.is_admin) {
+          navigate(`/peladas/${peladaId}`);
+          return;
+        }
+
+        setOrganizationId(data.pelada.organization_id);
+
+        const savedConfig = data.pelada.format_config || {};
+        const hasSavedConfig = Object.keys(savedConfig).length > 0;
+        const orgDefaultConfig = data.pelada.org_default_format_config || {};
+
+        const initialFormat = (
+          hasSavedConfig || data.pelada.has_schedule_plan
+            ? data.pelada.format ||
+              data.pelada.org_default_format ||
+              "round_robin"
+            : data.pelada.org_default_format ||
+              data.pelada.format ||
+              "round_robin"
+        ) as PeladaFormat;
+        const resolvedConfig = {
+          ...DEFAULT_PELADA_FORMAT_CONFIG,
+          ...(hasSavedConfig ? savedConfig : orgDefaultConfig),
+        };
+
+        initialPersistedRef.current = {
+          format: hasSavedConfig
+            ? (data.pelada.format as PeladaFormat) || "round_robin"
+            : null,
+          formatConfig: hasSavedConfig ? resolvedConfig : null,
+        };
+        setFormat(initialFormat);
+        setFormatConfig(resolvedConfig);
+      } catch (err: unknown) {
+        if (isStale()) return;
+        const message =
+          err instanceof Error
+            ? err.message
+            : t("peladas.detail.error.load_failed");
+        setError(message);
+      } finally {
+        if (!isStale()) setLoading(false);
       }
-      if (!data.pelada.is_admin) {
-        navigate(`/peladas/${peladaId}`);
-        return;
-      }
-
-      setOrganizationId(data.pelada.organization_id);
-
-      const savedConfig = data.pelada.format_config || {};
-      const hasSavedConfig = Object.keys(savedConfig).length > 0;
-      const orgDefaultConfig = data.pelada.org_default_format_config || {};
-
-      const initialFormat = (
-        hasSavedConfig || data.pelada.has_schedule_plan
-          ? data.pelada.format ||
-            data.pelada.org_default_format ||
-            "round_robin"
-          : data.pelada.org_default_format ||
-            data.pelada.format ||
-            "round_robin"
-      ) as PeladaFormat;
-      const resolvedConfig = {
-        ...DEFAULT_PELADA_FORMAT_CONFIG,
-        ...(hasSavedConfig ? savedConfig : orgDefaultConfig),
-      };
-
-      initialPersistedRef.current = {
-        format: hasSavedConfig
-          ? (data.pelada.format as PeladaFormat) || "round_robin"
-          : null,
-        formatConfig: hasSavedConfig ? resolvedConfig : null,
-      };
-      setFormat(initialFormat);
-      setFormatConfig(resolvedConfig);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : t("peladas.detail.error.load_failed");
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [peladaId, navigate, location.pathname, t]);
+    },
+    [peladaId, navigate, location.pathname, t],
+  );
 
   useEffect(() => {
-    fetchPelada();
+    let stale = false;
+    fetchPelada(() => stale);
+    return () => {
+      stale = true;
+    };
   }, [fetchPelada]);
 
   const handleNext = async () => {
