@@ -103,6 +103,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({
       }}
     >
       <Box
+        aria-hidden={!isRefreshing}
         sx={{
           position: "absolute",
           top: 0,
