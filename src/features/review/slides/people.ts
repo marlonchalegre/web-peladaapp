@@ -5,7 +5,11 @@ import type { SlideContext } from "./types";
 
 const WIDTH = STAGE_WIDTH - MARGIN * 2;
 const GAP = 34;
-const TALLEST = 230;
+/** Beyond this a row only gains air, so that the figure leaves room for names. */
+const TALLEST = 158;
+const WIDEST_PITCH = 200;
+/** A long name shrinks down to this before it is cut. */
+const SMALLEST_NAME = 40;
 
 export interface PersonRow {
   user_id: string;
@@ -38,8 +42,8 @@ export function drawPeople(
   box: { top: number; bottom: number; longest: number; delay: number },
 ): void {
   const { ctx } = stage;
-  const pitch = Math.min(TALLEST, (box.bottom - box.top) / rows.length);
-  const tall = pitch * 0.9;
+  const pitch = Math.min(WIDEST_PITCH, (box.bottom - box.top) / rows.length);
+  const tall = Math.min(TALLEST, pitch * 0.9);
   const figure = {
     size: tall * 0.82,
     weight: 900,
@@ -86,17 +90,21 @@ export function drawPeople(
     );
     const left = MARGIN + tall + GAP / 2;
     const room = MARGIN + reach - left - GAP / 2;
-    const name = {
+    const label = [row.place, row.name].filter(Boolean).join(" ");
+    const regular = {
       size: Math.min(54, tall * 0.5),
       weight: 800,
       color: look.ink,
     };
-    stage.line(
-      stage.shorten(
-        [row.place, row.name].filter(Boolean).join(" "),
-        name,
-        room,
+    const name = {
+      ...regular,
+      size: Math.max(
+        Math.min(SMALLEST_NAME, regular.size),
+        stage.fit(label, regular, room).size,
       ),
+    };
+    stage.line(
+      stage.shorten(label, name, room),
       left,
       middle + (row.detail ? -4 : name.size * 0.34),
       name,
