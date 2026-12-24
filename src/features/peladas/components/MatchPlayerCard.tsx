@@ -1,15 +1,9 @@
-import { Box, Button, IconButton, Stack, Typography } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
+import { Box, IconButton, Typography } from "@mui/material";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { useTranslation } from "react-i18next";
 import type { TeamPlayer, Player } from "../../../shared/api/endpoints";
-
-const POSITION_SHORT: Record<string, string> = {
-  goalkeeper: "GOL",
-  defender: "ZAG",
-  midfielder: "MEI",
-  striker: "ATA",
-};
+import { getPositionLabel } from "../utils/playerUtils";
 
 interface MatchPlayerCardProps {
   player: TeamPlayer & { isEmpty?: boolean; side: "home" | "away" };
@@ -19,9 +13,9 @@ interface MatchPlayerCardProps {
   finished: boolean;
   isAdmin: boolean;
   onSubClick: () => void;
-  variant?: "mobile" | "desktop";
 }
 
+/** A player on the pitch, with what they did in this match. */
 export default function MatchPlayerCard({
   player,
   playerName,
@@ -30,238 +24,140 @@ export default function MatchPlayerCard({
   finished,
   isAdmin,
   onSubClick,
-  variant = "mobile",
 }: MatchPlayerCardProps) {
   const { t } = useTranslation();
-  const isDesktop = variant === "desktop";
-  const teamColor = player.side === "home" ? "home.main" : "away.main";
+  const canSwap = isAdmin && !finished;
 
-  const positionLabel = () => {
-    if (player.is_goalkeeper) return POSITION_SHORT.goalkeeper;
-    const pos = (
-      playerData?.position ||
-      playerData?.user_position ||
-      ""
-    ).toLowerCase();
-    if (pos in POSITION_SHORT) return POSITION_SHORT[pos];
-    return t(`common.positions.${pos || "player"}`).toUpperCase();
-  };
+  const rowSx = {
+    display: "flex",
+    alignItems: "center",
+    gap: 1,
+    minHeight: 48,
+    pl: 2,
+    pr: canSwap ? 0.5 : 2,
+    borderTop: "1px solid",
+    borderColor: "divider",
+  } as const;
 
   if (player.isEmpty) {
     return (
-      <Box
-        data-testid="player-row-empty"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 1,
-          bgcolor: "transparent",
-          border: (theme) => `1.5px dashed ${theme.palette.divider}`,
-          borderRadius: "12px",
-          px: isDesktop ? "12px" : "12px",
-          py: isDesktop ? "10px" : "8px",
-          minHeight: isDesktop ? 48 : 44,
-        }}
-      >
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <PersonAddIcon sx={{ fontSize: 16, color: "text.disabled" }} />
-          <Typography
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontSize: "11px",
-              fontWeight: 600,
-              color: "text.disabled",
-            }}
-          >
-            {t("peladas.dashboard.empty_slot", "Vaga disponível")}
-          </Typography>
-        </Stack>
-        {isAdmin && !finished && (
+      <Box component="li" data-testid="player-row-empty" sx={rowSx}>
+        <Typography
+          component="span"
+          sx={{ flex: 1, fontSize: "0.9375rem", color: "text.secondary" }}
+        >
+          {t("peladas.dashboard.empty_slot")}
+        </Typography>
+        {canSwap && (
           <IconButton
             onClick={onSubClick}
-            size="small"
             data-testid="add-player-button"
-            sx={{ color: teamColor, p: 0.5 }}
+            aria-label={t("peladas.matches.fill_slot", "Preencher vaga")}
+            sx={{ color: "primary.main" }}
           >
-            <AddIcon sx={{ fontSize: 18 }} />
+            <PersonAddIcon />
           </IconButton>
         )}
       </Box>
     );
   }
 
-  const swapButton = isDesktop ? (
-    <IconButton
-      onClick={onSubClick}
-      data-testid="sub-button"
-      aria-label={t("peladas.dashboard.live_state.swap_button", "Trocar")}
-      sx={{
-        flexShrink: 0,
-        width: 26,
-        height: 26,
-        minWidth: 0,
-        p: 0,
-        borderRadius: "8px",
-        border: (theme) => `1.5px solid ${theme.palette.divider}`,
-        bgcolor: "action.hover",
-        color: "text.secondary",
-        fontFamily: "Archivo, sans-serif",
-        fontWeight: 700,
-        fontSize: "11px",
-        lineHeight: 1,
-        "&:hover": {
-          borderColor: teamColor,
-          color: teamColor,
-          bgcolor: "action.selected",
-        },
-      }}
-    >
-      ⇄
-    </IconButton>
-  ) : (
-    <Button
-      onClick={onSubClick}
-      data-testid="sub-button"
-      sx={{
-        flexShrink: 0,
-        minWidth: 0,
-        ml: "auto",
-        border: (theme) => `1.5px solid ${theme.palette.divider}`,
-        bgcolor: "background.paper",
-        color: "text.primary",
-        borderRadius: "10px",
-        px: "11px",
-        py: "9px",
-        fontFamily: "Archivo, sans-serif",
-        fontWeight: 800,
-        fontSize: "10px",
-        lineHeight: 1,
-        letterSpacing: "0.06em",
-        "&:hover": {
-          bgcolor: "action.hover",
-          borderColor: teamColor,
-          color: teamColor,
-        },
-      }}
-    >
-      ⇄ {t("peladas.dashboard.live_state.swap_button", "TROCAR")}
-    </Button>
+  const position = getPositionLabel(
+    player.is_goalkeeper
+      ? "goalkeeper"
+      : playerData?.position || playerData?.user_position,
+    t,
   );
+  const marks = [
+    {
+      key: "goals",
+      count: stats.goals,
+      label: t("peladas.matches.mark_goals", { count: stats.goals }),
+      color: "primary.main",
+    },
+    {
+      key: "assists",
+      count: stats.assists,
+      label: t("peladas.matches.mark_assists", { count: stats.assists }),
+      color: "text.secondary",
+    },
+    {
+      key: "own-goals",
+      count: stats.ownGoals,
+      label: t("peladas.matches.mark_own_goals", { count: stats.ownGoals }),
+      color: "secondary.main",
+    },
+  ].filter((mark) => mark.count > 0);
 
   return (
-    <Box
-      data-testid="player-row"
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: isDesktop ? "10px" : "9px",
-        bgcolor: isDesktop ? "background.paper" : "background.default",
-        border: "1.5px solid",
-        borderColor: "divider",
-        borderRadius: "12px",
-        px: isDesktop ? "12px" : "8px",
-        pl: isDesktop ? "12px" : "12px",
-        py: isDesktop ? "10px" : "8px",
-      }}
-    >
+    <Box component="li" data-testid="player-row" sx={rowSx}>
       <Box
         data-testid={`player-row-${playerName}`}
         sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
           flex: 1,
           minWidth: 0,
-          overflow: "hidden",
+          display: "flex",
+          alignItems: "baseline",
+          gap: 1,
         }}
       >
         <Typography
+          component="span"
           data-testid="player-name"
           noWrap
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 700,
-            fontSize: isDesktop ? "13px" : "12.5px",
-            lineHeight: 1.2,
-            color: "text.primary",
-          }}
+          sx={{ fontWeight: 600, fontSize: "0.9375rem" }}
         >
           {playerName}
         </Typography>
-
-        <Typography
-          data-testid="player-position-label"
-          sx={{
-            flexShrink: 0,
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 700,
-            fontSize: isDesktop ? "9.5px" : "9px",
-            letterSpacing: isDesktop ? "0.08em" : "0.06em",
-            color: "text.secondary",
-          }}
-        >
-          {positionLabel()}
-        </Typography>
+        {position && (
+          <Typography
+            component="span"
+            data-testid="player-position-label"
+            noWrap
+            sx={{
+              flexShrink: 0,
+              fontSize: "0.8125rem",
+              color: "text.secondary",
+            }}
+          >
+            {position}
+          </Typography>
+        )}
       </Box>
-
-      {/* Live Match Stats: Goals, Assists, Own Goals */}
-      {(stats.goals > 0 || stats.assists > 0 || stats.ownGoals > 0) && (
+      {marks.length > 0 && (
         <Box
           data-testid="player-stats-container"
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-            flexShrink: 0,
-          }}
+          sx={{ display: "flex", gap: 1, flexShrink: 0 }}
         >
-          {stats.goals > 0 && (
+          {marks.map((mark) => (
             <Typography
-              data-testid="player-stat-goals"
+              key={mark.key}
+              component="span"
+              data-testid={`player-stat-${mark.key}`}
               sx={{
-                fontFamily: "ui-monospace, Menlo, monospace",
                 fontWeight: 700,
-                fontSize: isDesktop ? "11px" : "10px",
-                lineHeight: 1,
-                color: teamColor,
+                fontSize: "0.8125rem",
+                whiteSpace: "nowrap",
+                color: mark.color,
               }}
             >
-              {stats.goals}G
+              {mark.label}
             </Typography>
-          )}
-          {stats.assists > 0 && (
-            <Typography
-              data-testid="player-stat-assists"
-              sx={{
-                fontFamily: "ui-monospace, Menlo, monospace",
-                fontWeight: 700,
-                fontSize: isDesktop ? "11px" : "10px",
-                lineHeight: 1,
-                color: "primary.main",
-              }}
-            >
-              {stats.assists}A
-            </Typography>
-          )}
-          {stats.ownGoals > 0 && (
-            <Typography
-              data-testid="player-stat-own-goals"
-              sx={{
-                fontFamily: "ui-monospace, Menlo, monospace",
-                fontWeight: 700,
-                fontSize: isDesktop ? "11px" : "10px",
-                lineHeight: 1,
-                color: "secondary.main",
-              }}
-            >
-              {stats.ownGoals}GC
-            </Typography>
-          )}
+          ))}
         </Box>
       )}
-
-      {isAdmin && !finished && swapButton}
+      {canSwap && (
+        <IconButton
+          onClick={onSubClick}
+          data-testid="sub-button"
+          aria-label={t("peladas.matches.swap_player", {
+            name: playerName,
+            defaultValue: "Trocar {{name}}",
+          })}
+        >
+          <SwapHorizIcon />
+        </IconButton>
+      )}
     </Box>
   );
 }

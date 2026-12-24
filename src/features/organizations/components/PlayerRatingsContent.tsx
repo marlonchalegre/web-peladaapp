@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import {
   Typography,
   Box,
-  Paper,
   Table,
   TableBody,
   TableCell,
@@ -19,6 +18,9 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import StarIcon from "@mui/icons-material/Star";
 import { useTranslation } from "react-i18next";
+import Section from "../../../shared/components/layout/Section";
+import { stackedTableSx } from "../../../shared/components/layout/stackedTable";
+import RatingInput from "./RatingInput";
 import { api } from "../../../shared/api/client";
 import { createApi, type Player } from "../../../shared/api/endpoints";
 import PlayerRadarDialog from "./PlayerRadarDialog";
@@ -28,13 +30,11 @@ const endpoints = createApi(api);
 interface PlayerRatingsContentProps {
   orgId: string;
   initialPlayers: Player[];
-  orgName: string;
   onUpdateSuccess?: () => void;
 }
 
 export default function PlayerRatingsContent({
   initialPlayers,
-  orgName,
   onUpdateSuccess,
 }: PlayerRatingsContentProps) {
   const { t } = useTranslation();
@@ -139,29 +139,16 @@ export default function PlayerRatingsContent({
   };
 
   return (
-    <Box>
-      <Typography
-        variant="h5"
-        gutterBottom
-        sx={{
-          fontWeight: "bold",
-        }}
-      >
-        {t("organizations.ratings.title", { name: orgName })}
-      </Typography>
-      <Typography
-        variant="body1"
-        sx={{
-          color: "text.secondary",
-          mb: 3,
-        }}
-      >
-        {t("organizations.ratings.subtitle")}
-      </Typography>
-      <Box sx={{ mb: 3 }}>
+    <Section
+      isPage
+      flush
+      title={t("organizations.ratings.title")}
+      description={t("organizations.ratings.subtitle")}
+    >
+      <Box sx={{ p: 2, borderBottom: "1px solid", borderColor: "divider" }}>
         <TextField
           fullWidth
-          variant="outlined"
+          size="small"
           placeholder={t("organizations.ratings.search_placeholder")}
           value={searchTerm}
           onChange={(e) => {
@@ -169,6 +156,9 @@ export default function PlayerRatingsContent({
             setPage(0);
           }}
           slotProps={{
+            htmlInput: {
+              "aria-label": t("organizations.ratings.search_placeholder"),
+            },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -179,17 +169,24 @@ export default function PlayerRatingsContent({
           }}
         />
       </Box>
-      <TableContainer component={Paper} variant="outlined">
+      <TableContainer
+        sx={[
+          stackedTableSx,
+          {
+            "& tbody tr": {
+              gridTemplateColumns: { xs: "minmax(0, 1fr) auto auto" },
+            },
+          },
+        ]}
+      >
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: "action.hover" }}>
-              <TableCell sx={{ fontWeight: "bold" }}>
-                {t("organizations.ratings.table.player")}
-              </TableCell>
-              <TableCell align="center" sx={{ fontWeight: "bold" }}>
+            <TableRow>
+              <TableCell>{t("organizations.ratings.table.player")}</TableCell>
+              <TableCell align="center">
                 {t("organizations.ratings.table.current_rating")}
               </TableCell>
-              <TableCell align="right" sx={{ fontWeight: "bold" }}>
+              <TableCell align="right">
                 {t("organizations.ratings.table.actions")}
               </TableCell>
             </TableRow>
@@ -241,21 +238,13 @@ export default function PlayerRatingsContent({
                     </Box>
                   </TableCell>
                   <TableCell align="center">
-                    <TextField
-                      type="number"
-                      size="small"
-                      value={player.grade || "0"}
-                      onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        if (!isNaN(val)) {
-                          handleRatingChange(player.id, val);
-                        }
-                      }}
+                    <RatingInput
+                      value={player.grade}
+                      label={t("organizations.ratings.rating_of", {
+                        name: player.user_name,
+                      })}
+                      onCommit={(grade) => handleRatingChange(player.id, grade)}
                       data-testid={`rating-input-${player.id}`}
-                      sx={{ width: 80 }}
-                      slotProps={{
-                        htmlInput: { min: 0, max: 10, step: 0.5 },
-                      }}
                     />
                   </TableCell>
                   <TableCell align="right">
@@ -267,16 +256,6 @@ export default function PlayerRatingsContent({
                         gap: 1,
                       }}
                     >
-                      <Typography
-                        variant="body2"
-                        color="primary"
-                        data-testid={`grade-${player.id}`}
-                        sx={{
-                          fontWeight: "bold",
-                        }}
-                      >
-                        {player.grade ? player.grade.toFixed(1) : "-"}
-                      </Typography>
                       <Tooltip
                         title={t(
                           "common.characteristics.title",
@@ -287,9 +266,11 @@ export default function PlayerRatingsContent({
                           color="primary"
                           onClick={() => handlePlayerClick(player)}
                           data-testid={`edit-characteristics-btn-${player.id}`}
-                          size="small"
+                          aria-label={t("organizations.ratings.skills_of", {
+                            name: player.user_name,
+                          })}
                         >
-                          <StarIcon fontSize="small" />
+                          <StarIcon />
                         </IconButton>
                       </Tooltip>
                     </Box>
@@ -307,7 +288,6 @@ export default function PlayerRatingsContent({
           page={page}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
-          labelRowsPerPage={t("common.pagination.rows_per_page")}
         />
       </TableContainer>
       <Snackbar
@@ -327,6 +307,6 @@ export default function PlayerRatingsContent({
         onUpdatePlayer={handleUpdatePlayer}
         actionLoading={false}
       />
-    </Box>
+    </Section>
   );
 }

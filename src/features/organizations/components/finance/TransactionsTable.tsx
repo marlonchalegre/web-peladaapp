@@ -18,6 +18,7 @@ import AddIcon from "@mui/icons-material/Add";
 import UndoIcon from "@mui/icons-material/Undo";
 import { useTranslation } from "react-i18next";
 import type { Transaction } from "../../../../shared/api/endpoints";
+import { stackedTableSx } from "../../../../shared/components/layout/stackedTable";
 import { formatCurrency, formatDateOnly } from "./utils";
 
 interface TransactionsTableProps {
@@ -62,15 +63,9 @@ export default function TransactionsTable({
           </Button>
         </Box>
       )}
-      <Paper
-        variant="outlined"
-        sx={{
-          borderRadius: 2,
-          overflow: "hidden",
-        }}
-      >
-        <TableContainer>
-          <Table sx={{ minWidth: 650 }}>
+      <Paper variant="outlined" sx={{ overflow: "hidden" }}>
+        <TableContainer sx={stackedTableSx}>
+          <Table>
             <TableHead>
               <TableRow>
                 <TableCell>
@@ -124,6 +119,10 @@ export default function TransactionsTable({
                   >
                     <TableCell
                       sx={{
+                        gridRow: "2",
+                        gridColumn: "2",
+                        textAlign: { xs: "right", sm: "left" },
+                        color: { xs: "text.secondary", sm: "text.primary" },
                         textDecoration:
                           tx.status === "reversed" ? "line-through" : "none",
                       }}
@@ -132,6 +131,8 @@ export default function TransactionsTable({
                     </TableCell>
                     <TableCell
                       sx={{
+                        gridRow: "1",
+                        gridColumn: "1",
                         textDecoration:
                           tx.status === "reversed" ? "line-through" : "none",
                       }}
@@ -182,8 +183,7 @@ export default function TransactionsTable({
                           variant="caption"
                           sx={{
                             display: "block",
-                            color: "primary.main",
-                            fontStyle: "italic",
+                            color: "text.secondary",
                             mt: 0.25,
                           }}
                         >
@@ -194,18 +194,24 @@ export default function TransactionsTable({
                         </Typography>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell sx={{ gridRow: "2", gridColumn: "1" }}>
                       <Chip
                         label={t(
                           `organizations.management.finance.categories.${tx.category}`,
                           tx.category,
                         )}
                         size="small"
-                        variant="outlined"
                         disabled={tx.status === "reversed"}
                       />
                     </TableCell>
-                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                    <TableCell
+                      align="right"
+                      sx={{
+                        whiteSpace: "nowrap",
+                        gridRow: "1",
+                        gridColumn: "2",
+                      }}
+                    >
                       <Typography
                         color={
                           tx.status === "reversed"
@@ -238,14 +244,29 @@ export default function TransactionsTable({
                                 : "none",
                           }}
                         >
-                          (inclui{" "}
-                          {formatCurrency(tx.fine_amount, language, currency)}{" "}
-                          multa)
+                          {t(
+                            "organizations.management.finance.transactions.includes_fine",
+                            {
+                              amount: formatCurrency(
+                                tx.fine_amount,
+                                language,
+                                currency,
+                              ),
+                            },
+                          )}
                         </Typography>
                       ) : null}
                     </TableCell>
                     {isAdmin && (
-                      <TableCell align="right">
+                      <TableCell
+                        align="right"
+                        sx={{
+                          gridColumn: "1 / -1",
+                          "&:empty": {
+                            display: { xs: "none", sm: "table-cell" },
+                          },
+                        }}
+                      >
                         {tx.status === "paid" && (
                           <Tooltip
                             title={t(
@@ -254,8 +275,9 @@ export default function TransactionsTable({
                             )}
                           >
                             <IconButton
-                              size="small"
-                              color="warning"
+                              aria-label={t(
+                                "organizations.management.finance.transactions.mark_as_reversed",
+                              )}
                               onClick={() => onReverseTransactionClick(tx.id)}
                               data-testid={`reverse-transaction-${tx.id}`}
                               data-testclass="reverse-transaction-button"
@@ -283,7 +305,6 @@ export default function TransactionsTable({
           page={page}
           onPageChange={onPageChange}
           onRowsPerPageChange={onRowsPerPageChange}
-          labelRowsPerPage={t("common.pagination.rows_per_page")}
           sx={{ borderTop: "1px solid", borderColor: "divider" }}
         />
       </Paper>

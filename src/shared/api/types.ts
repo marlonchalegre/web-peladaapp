@@ -694,6 +694,119 @@ export interface RandomizeTeamsResponse {
   justification: DrawJustification | null;
 }
 
+export type PlayStyle =
+  | "wall"
+  | "scorer"
+  | "playmaker"
+  | "lucky_charm"
+  | "decisive"
+  | "ever_present"
+  | "all_rounder"
+  | "sheriff"
+  | "engine";
+
+export interface ReviewCompanion {
+  user_id: string;
+  name: string;
+  avatar_filename: string | null;
+  /** Matches shared, and how many of them had the result in question. */
+  matches: number;
+  count: number;
+}
+
+/** Someone of the group and how often both were on the same team. */
+export interface ReviewMate {
+  user_id: string;
+  name: string;
+  avatar_filename: string | null;
+  /** Peladas on the same team, out of the ones both went to. */
+  together: number;
+  peladas: number;
+}
+
+export type YearReview =
+  | { year: number; has_data: false }
+  | {
+      year: number;
+      has_data: true;
+      group: { id: string; name: string; players: number };
+      games: {
+        peladas: number;
+        matches: number;
+        minutes: number;
+        teammates: number;
+      };
+      scoring: {
+        goals: number;
+        assists: number;
+        goals_rank: number | null;
+        assists_rank: number | null;
+        group_goals: number;
+        goals_share: number;
+        decisive_wins: number;
+        best_night: {
+          pelada_id: string;
+          scheduled_at: string;
+          goals: number;
+          assists: number;
+        } | null;
+      };
+      results: {
+        wins: number;
+        draws: number;
+        losses: number;
+        titles: number;
+        longest_unbeaten: number;
+        /** Peladas in a row without finishing first. */
+        longest_drought: {
+          peladas: number;
+          from: string;
+          to: string;
+          /** Day of the title that ended it, null while it lasts. */
+          ended_at: string | null;
+        } | null;
+        /** Longest droughts of the group; the player is always in it. */
+        drought_ranking: {
+          user_id: string;
+          name: string;
+          avatar_filename: string | null;
+          peladas: number;
+          rank: number;
+        }[];
+        nights: {
+          pelada_id: string;
+          scheduled_at: string;
+          position: number | null;
+        }[];
+      };
+      partner: {
+        user_id: string;
+        name: string;
+        avatar_filename: string | null;
+        given: number;
+        received: number;
+        goals: number;
+      } | null;
+      company: { most: ReviewMate[]; least: ReviewMate[] };
+      lucky_teammate: ReviewCompanion | null;
+      nemesis: ReviewCompanion | null;
+      attendance: {
+        present: number;
+        total: number;
+        longest_streak: number;
+        /** Peladas attended in each month, January first. */
+        months: number[];
+      };
+      rating: {
+        average: number;
+        best: { pelada_id: string; scheduled_at: string; score: number };
+        by_month: { month: number; score: number }[];
+        mvp_count: number;
+        garcom_count: number;
+      } | null;
+      style: PlayStyle;
+    };
+
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;

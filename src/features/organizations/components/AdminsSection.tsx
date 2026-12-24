@@ -1,21 +1,17 @@
 import {
-  Paper,
   Box,
-  Typography,
-  Divider,
-  TextField,
-  MenuItem,
   Button,
   CircularProgress,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemSecondaryAction,
   IconButton,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import { useTranslation } from "react-i18next";
+import Section from "../../../shared/components/layout/Section";
 import {
   type User,
   type OrganizationAdmin,
@@ -43,17 +39,19 @@ export default function AdminsSection({
   const { t } = useTranslation();
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Typography variant="h5" gutterBottom>
-        {t("organizations.management.sections.admins")}
-      </Typography>
-      <Divider sx={{ mb: 2 }} />
-
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="subtitle2" gutterBottom>
-          {t("organizations.dialog.manage_admins.add_section_title")}
-        </Typography>
-        <Box sx={{ display: "flex", gap: 1 }}>
+    <Stack spacing={4} sx={{ maxWidth: 760 }}>
+      <Section
+        isPage
+        title={t("organizations.management.sections.admins")}
+        description={t("organizations.management.sections.admins_desc")}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            gap: 1.5,
+          }}
+        >
           <TextField
             select
             fullWidth
@@ -88,66 +86,90 @@ export default function AdminsSection({
             onClick={onAddAdmin}
             disabled={actionLoading || selectedAdminUserId === ""}
             data-testid="add-admin-button"
-            sx={{
-              minWidth: { xs: "40px", sm: "auto" },
-              px: { xs: 0, sm: 2 },
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+            startIcon={
+              actionLoading ? (
+                <CircularProgress size={18} color="inherit" />
+              ) : (
+                <AddIcon />
+              )
+            }
+            sx={{ flexShrink: 0 }}
           >
-            {actionLoading ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              <AddIcon sx={{ mr: { xs: 0, sm: 1 } }} />
-            )}
-            <Box
-              component="span"
-              sx={{ display: { xs: "none", sm: "inline" } }}
-            >
-              {t("common.add")}
-            </Box>
+            {t("common.add")}
           </Button>
         </Box>
-      </Box>
+      </Section>
 
-      <Typography variant="subtitle2" gutterBottom>
-        {t("organizations.dialog.manage_admins.current_admins_title")}
-      </Typography>
-      <List>
-        {admins.map((admin) => (
-          <ListItem key={admin.id}>
-            <ListItemText
-              primary={
-                admin.user_name ||
-                t("organizations.dialog.manage_admins.user_fallback", {
-                  id: admin.user_id,
-                })
-              }
-              secondary={admin.user_email}
-            />
-            <ListItemSecondaryAction>
-              <IconButton
-                edge="end"
-                onClick={() => onRemoveAdmin(admin.user_id)}
-                disabled={actionLoading || admins.length === 1}
-                title={
-                  admins.length === 1
-                    ? t(
-                        "organizations.dialog.manage_admins.cannot_remove_last_admin_tooltip",
-                      )
-                    : t(
-                        "organizations.dialog.manage_admins.remove_admin_tooltip",
-                      )
-                }
-                color="error"
+      <Section
+        flush
+        title={t("organizations.dialog.manage_admins.current_admins_title")}
+      >
+        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {admins.map((admin) => {
+            const name =
+              admin.user_name ||
+              t("organizations.dialog.manage_admins.user_fallback", {
+                id: admin.user_id,
+              });
+            const isLast = admins.length === 1;
+            return (
+              <Box
+                component="li"
+                key={admin.id}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  px: 2,
+                  py: 1,
+                  minHeight: 60,
+                  borderBottom: "1px solid",
+                  borderColor: "divider",
+                  "&:last-of-type": { borderBottom: 0 },
+                }}
               >
-                <DeleteIcon />
-              </IconButton>
-            </ListItemSecondaryAction>
-          </ListItem>
-        ))}
-      </List>
-    </Paper>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontWeight: 600 }}>
+                    {name}
+                  </Typography>
+                  {admin.user_email && (
+                    <Typography
+                      variant="body2"
+                      noWrap
+                      sx={{ color: "text.secondary" }}
+                    >
+                      {admin.user_email}
+                    </Typography>
+                  )}
+                </Box>
+                <IconButton
+                  onClick={() => onRemoveAdmin(admin.user_id)}
+                  disabled={actionLoading || isLast}
+                  aria-label={t(
+                    "organizations.dialog.manage_admins.remove_named",
+                    { name },
+                  )}
+                  title={
+                    isLast
+                      ? t(
+                          "organizations.dialog.manage_admins.cannot_remove_last_admin_tooltip",
+                        )
+                      : t(
+                          "organizations.dialog.manage_admins.remove_admin_tooltip",
+                        )
+                  }
+                  sx={{
+                    color: "text.secondary",
+                    "&:hover": { color: "error.main" },
+                  }}
+                >
+                  <DeleteIcon />
+                </IconButton>
+              </Box>
+            );
+          })}
+        </Box>
+      </Section>
+    </Stack>
   );
 }

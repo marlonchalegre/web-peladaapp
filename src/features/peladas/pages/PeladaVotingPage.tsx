@@ -1,160 +1,42 @@
-import { useEffect, useState, useMemo } from "react";
-import { useParams, useNavigate, Link as RouterLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, Link as RouterLink } from "react-router-dom";
 import {
-  Container,
-  Typography,
   Alert,
-  Button,
-  Stack,
-  Card,
-  CardContent,
-  Rating,
   Box,
-  Chip,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Grid,
-  Snackbar,
+  Button,
+  Container,
   Dialog,
-  DialogTitle,
+  DialogActions,
   DialogContent,
   DialogContentText,
-  DialogActions,
+  DialogTitle,
   LinearProgress,
+  Snackbar,
+  Typography,
 } from "@mui/material";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import PendingIcon from "@mui/icons-material/Pending";
-import AssessmentIcon from "@mui/icons-material/Assessment";
-import SportsSoccerIcon from "@mui/icons-material/SportsSoccer";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import VisibilityIcon from "@mui/icons-material/Visibility";
 import { api } from "../../../shared/api/client";
 import {
   createApi,
-  type VoterStatusItem,
   type VotingInfo,
   type VotingStatus,
 } from "../../../shared/api/endpoints";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
+import ActionBar from "../../../shared/components/layout/ActionBar";
+import EmptyState from "../../../shared/components/layout/EmptyState";
+import PageHeader from "../../../shared/components/layout/PageHeader";
+import Section from "../../../shared/components/layout/Section";
 import PeladaTabsBar from "../components/PeladaTabsBar";
-import { SecureAvatar } from "../../../shared/components/SecureAvatar";
-import { getPlayerInitials } from "../utils/playerUtils";
+import VoteCard, { type PlayerVote } from "./voting/VoteCard";
+import VoterStatusGroups from "./voting/VoterStatusGroups";
 
 const endpoints = createApi(api);
-
-type PlayerVote = {
-  playerId: string;
-  userId?: string;
-  avatarFilename?: string | null;
-  playerName: string;
-  position?: string;
-  stars: number | null;
-  goals: number;
-  assists: number;
-  own_goals: number;
-  voting_enabled: boolean;
-};
-
-function VoterListItem({
-  voter,
-  hasVoted,
-}: {
-  voter: VoterStatusItem;
-  hasVoted: boolean;
-}) {
-  return (
-    <ListItem key={voter.player_id} sx={{ px: 1, gap: 1.5 }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-        {hasVoted ? (
-          <CheckCircleIcon color="success" fontSize="small" />
-        ) : (
-          <PendingIcon color="action" fontSize="small" />
-        )}
-        <SecureAvatar
-          userId={voter.user_id}
-          filename={voter.avatar_filename}
-          fallbackText={getPlayerInitials(voter.name)}
-          sx={{
-            width: 28,
-            height: 28,
-            fontSize: "0.8rem",
-            fontWeight: "bold",
-            opacity: hasVoted ? 1 : 0.7,
-          }}
-        />
-      </Box>
-      <ListItemText
-        primary={voter.name}
-        slotProps={
-          !hasVoted
-            ? {
-                primary: { color: "text.secondary" },
-              }
-            : undefined
-        }
-      />
-    </ListItem>
-  );
-}
-
-function VoterStatusGroup({
-  title,
-  voters,
-  hasVoted,
-  emptyText,
-}: {
-  title: string;
-  voters: VoterStatusItem[];
-  hasVoted: boolean;
-  emptyText?: string;
-}) {
-  return (
-    <Box sx={{ mb: hasVoted ? 3 : 0 }}>
-      <Typography
-        variant="caption"
-        gutterBottom
-        sx={{
-          color: "text.secondary",
-          fontWeight: "bold",
-          display: "block",
-        }}
-      >
-        {title} ({voters.length})
-      </Typography>
-      <List dense>
-        {voters.map((v) => (
-          <VoterListItem key={v.player_id} voter={v} hasVoted={hasVoted} />
-        ))}
-        {voters.length === 0 && emptyText && (
-          <Typography variant="caption" sx={{ px: 1, py: 1 }}>
-            {emptyText}
-          </Typography>
-        )}
-      </List>
-    </Box>
-  );
-}
-
-const headerNavBtnSx = {
-  minWidth: { xs: "40px", sm: "auto" },
-  px: { xs: 0, sm: 2 },
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  textTransform: "none",
-} as const;
 
 export default function PeladaVotingPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const peladaId = id!;
 
   const [votingInfo, setVotingInfo] = useState<VotingInfo | null>(null);
@@ -173,6 +55,8 @@ export default function PeladaVotingPage() {
 
   useEffect(() => {
     if (!peladaId) return;
+    // A late answer to an older request must not undo stars already given.
+    let isCurrent = true;
 
     const loadData = async () => {
       try {
@@ -188,6 +72,7 @@ export default function PeladaVotingPage() {
           endpoints.getVotingInfo(peladaId),
           endpoints.getVotingStatus(peladaId),
         ]);
+        if (!isCurrent) return;
 
         setVotingInfo(info);
         setVotingStatus(status);
@@ -215,17 +100,21 @@ export default function PeladaVotingPage() {
         }));
         setPlayerVotes(votes);
       } catch (error: unknown) {
+        if (!isCurrent) return;
         const message =
           error instanceof Error
             ? error.message
             : t("peladas.voting.error.load_failed");
         setError(message);
       } finally {
-        setLoading(false);
+        if (isCurrent) setLoading(false);
       }
     };
 
     loadData();
+    return () => {
+      isCurrent = false;
+    };
   }, [peladaId, user, t]);
 
   const handleVoteChange = (playerId: string, stars: number | null) => {
@@ -266,7 +155,9 @@ export default function PeladaVotingPage() {
       setConfirmToggle(null);
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : "Failed to update voting status";
+        err instanceof Error
+          ? err.message
+          : t("peladas.voting.error.toggle_failed");
       setError(message);
     } finally {
       setSubmitting(false);
@@ -298,48 +189,48 @@ export default function PeladaVotingPage() {
       });
 
       setSuccess(t("peladas.voting.success.saved"));
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error: unknown) {
       const message =
         error instanceof Error
           ? error.message
           : t("peladas.voting.error.save_failed");
       setError(message);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setSubmitting(false);
     }
   };
 
-  const votersByStatus = useMemo(() => {
-    if (!votingStatus) return { voted: [], pending: [] };
-    return {
-      voted: votingStatus.voters.filter((v) => v.has_voted),
-      pending: votingStatus.voters.filter((v) => !v.has_voted),
-    };
-  }, [votingStatus]);
-
   if (loading) {
     return <Loading message={t("common.loading")} />;
   }
 
+  const tabs = (
+    <PeladaTabsBar peladaId={peladaId} status="closed" active="voting" />
+  );
+
   if (error && !votingInfo) {
     return (
-      <Container maxWidth="lg" sx={{ px: { xs: 1, sm: 2 } }} disableGutters>
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {error}
-        </Alert>
-        <Button
-          variant="outlined"
-          onClick={() => navigate(`/peladas/${peladaId}`)}
-          sx={{ mt: 2, ml: { xs: 1, sm: 0 } }}
-        >
-          {t("peladas.voting.button.back_to_pelada")}
-        </Button>
-      </Container>
+      <>
+        {tabs}
+        <Container maxWidth="lg" sx={{ pt: 3 }}>
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+          <Button
+            variant="outlined"
+            component={RouterLink}
+            to={`/peladas/${peladaId}`}
+          >
+            {t("peladas.voting.button.back_to_pelada")}
+          </Button>
+        </Container>
+      </>
     );
   }
 
+  const canVote = Boolean(votingInfo?.can_vote);
+  const toRate = playerVotes.filter((vote) => vote.voting_enabled);
+  const ratedCount = toRate.filter((vote) => vote.stars !== null).length;
   const votingProgress = votingStatus?.total_eligible
     ? Math.min(
         100,
@@ -349,438 +240,140 @@ export default function PeladaVotingPage() {
       )
     : 0;
 
+  const dismissFeedback = () => {
+    setSuccess(null);
+    setError(null);
+  };
+
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      <PeladaTabsBar peladaId={peladaId} status="closed" active="voting" />
+    <Box>
+      {tabs}
       <Container
         maxWidth="lg"
         data-testid="voting-page-container"
-        sx={{ py: { xs: 2, sm: 4 }, px: { xs: 0, sm: 2 } }}
-        disableGutters
+        sx={{ pb: 4 }}
       >
-        <Box sx={{ mt: 2, mb: 2, px: { xs: 1.5, sm: 0 } }}>
-          <BreadcrumbNav
-            items={[
-              {
-                label: t("common.organization"),
-                path: "/organizations",
-              },
-              {
-                label: t("peladas.detail.title"),
-                path: `/peladas/${peladaId}`,
-              },
-              { label: t("peladas.detail.button.vote") },
-            ]}
-          />
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            mt: 3,
-            mb: 2,
-          }}
-        >
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: "bold",
-            }}
-          >
-            {t("peladas.voting.title", { id: peladaId })}
-          </Typography>
-          <Box sx={{ display: "flex", gap: 1 }}>
-            <Button
-              variant="outlined"
-              component={RouterLink}
-              to={`/peladas/${peladaId}/matches`}
-              size="small"
-              sx={headerNavBtnSx}
-            >
-              <SportsSoccerIcon sx={{ mr: { xs: 0, sm: 1 } }} />
-              <Box
-                component="span"
-                sx={{ display: { xs: "none", sm: "inline" } }}
-              >
-                {t("peladas.detail.button.view_matches")}
-              </Box>
-            </Button>
-            {votingInfo?.voting_ended && (
+        <PageHeader
+          underNav
+          title={t("peladas.voting.title")}
+          subtitle={
+            canVote
+              ? t("peladas.voting.info.instructions")
+              : t("peladas.voting.info.admin_instructions")
+          }
+          actions={
+            votingInfo?.voting_ended && (
               <Button
                 variant="outlined"
                 component={RouterLink}
                 to={`/peladas/${peladaId}/results`}
-                size="small"
-                sx={headerNavBtnSx}
               >
-                <AssessmentIcon sx={{ mr: { xs: 0, sm: 1 } }} />
-                <Box
-                  component="span"
-                  sx={{ display: { xs: "none", sm: "inline" } }}
-                >
-                  {t("peladas.voting.button.view_results")}
-                </Box>
+                {t("peladas.voting.button.view_results")}
               </Button>
-            )}
-          </Box>
-        </Box>
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
-        )}
-        {success && (
-          <Alert severity="success" sx={{ mb: 2 }}>
-            {success}
-          </Alert>
-        )}
-        {votingInfo?.has_voted && (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            {t("peladas.voting.info.already_voted_view_change")}
-          </Alert>
-        )}
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 8 }}>
-            <Alert severity="info" sx={{ mb: 3 }}>
-              {votingInfo?.can_vote
-                ? t("peladas.voting.info.instructions")
-                : t("peladas.voting.info.admin_instructions")}
-            </Alert>
+            )
+          }
+        />
 
-            <Stack spacing={2} sx={{ mb: 3 }}>
-              {playerVotes.map((pv) => {
-                const positionKey = pv.position
-                  ? `common.positions.${pv.position.toLowerCase()}`
-                  : "common.positions.unknown";
-
-                return (
-                  <Card
-                    key={pv.playerId}
-                    variant="outlined"
-                    data-testid={`voting-card-${pv.playerId}`}
-                    sx={{
-                      borderRadius: 2,
-                      opacity: pv.voting_enabled ? 1 : 0.6,
-                      bgcolor: pv.voting_enabled
-                        ? "background.paper"
-                        : "action.hover",
-                      transition: "all 0.3s ease",
-                      border: pv.voting_enabled
-                        ? undefined
-                        : (theme) => `1px dashed ${theme.palette.divider}`,
-                    }}
-                  >
-                    <CardContent>
-                      <Grid
-                        container
-                        spacing={2}
-                        sx={{
-                          alignItems: "center",
-                        }}
-                      >
-                        <Grid size={{ xs: 12, sm: 6 }}>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 2,
-                            }}
-                          >
-                            <SecureAvatar
-                              userId={pv.userId}
-                              filename={pv.avatarFilename}
-                              fallbackText={getPlayerInitials(pv.playerName)}
-                              sx={{
-                                width: 48,
-                                height: 48,
-                                bgcolor: pv.voting_enabled
-                                  ? "primary.main"
-                                  : "text.disabled",
-                                fontSize: "1.2rem",
-                                fontWeight: "bold",
-                              }}
-                            />
-                            <Box sx={{ minWidth: 0 }}>
-                              <Box
-                                sx={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 1,
-                                  flexWrap: "wrap",
-                                  mb: 0.5,
-                                }}
-                              >
-                                <Typography
-                                  variant="h6"
-                                  sx={{
-                                    fontWeight: "bold",
-                                    lineHeight: 1.2,
-                                    color: pv.voting_enabled
-                                      ? "text.primary"
-                                      : "text.secondary",
-                                  }}
-                                >
-                                  {pv.playerName}
-                                </Typography>
-                                <Chip
-                                  label={t(positionKey)}
-                                  size="small"
-                                  variant="outlined"
-                                  color={
-                                    pv.voting_enabled ? "primary" : "default"
-                                  }
-                                  sx={{
-                                    fontSize: "0.65rem",
-                                    height: 20,
-                                    fontWeight: "bold",
-                                  }}
-                                />
-                                {!pv.voting_enabled && (
-                                  <Chip
-                                    label={t("common.actions.disable")}
-                                    size="small"
-                                    color="error"
-                                    variant="filled"
-                                    sx={{
-                                      fontSize: "0.65rem",
-                                      height: 20,
-                                      fontWeight: "bold",
-                                    }}
-                                  />
-                                )}
-                              </Box>
-                              <Stack direction="row" spacing={2}>
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    color: "text.secondary",
-                                  }}
-                                >
-                                  <strong>{t("common.goals")}:</strong>{" "}
-                                  {pv.goals}
-                                </Typography>
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    color: "text.secondary",
-                                  }}
-                                >
-                                  <strong>{t("common.assists_short")}:</strong>{" "}
-                                  {pv.assists}
-                                </Typography>
-                                {pv.own_goals > 0 && (
-                                  <Typography variant="body2" color="error">
-                                    <strong>
-                                      {t("common.own_goals_short")}:
-                                    </strong>{" "}
-                                    {pv.own_goals}
-                                  </Typography>
-                                )}
-                              </Stack>
-                            </Box>
-                          </Box>
-                        </Grid>
-                        <Grid size={{ xs: 12, sm: 6 }}>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: { xs: "flex-start", sm: "flex-end" },
-                            }}
-                          >
-                            <Rating
-                              name={`player-${pv.playerId}`}
-                              value={pv.stars}
-                              onChange={(_, newValue) =>
-                                handleVoteChange(pv.playerId, newValue)
-                              }
-                              size="large"
-                              max={5}
-                              disabled={
-                                !votingInfo?.can_vote || !pv.voting_enabled
-                              }
-                              data-testid={`rating-${pv.playerId}`}
-                            />
-                            <Box
-                              sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 1,
-                                mt: 0.5,
-                              }}
-                            >
-                              {pv.stars !== null && pv.voting_enabled && (
-                                <Typography
-                                  variant="caption"
-                                  color="primary"
-                                  sx={{
-                                    fontWeight: "bold",
-                                  }}
-                                >
-                                  {pv.stars} {t("peladas.voting.stars")}
-                                </Typography>
-                              )}
-                              {isAdmin && (
-                                <Button
-                                  size="small"
-                                  color={
-                                    pv.voting_enabled ? "error" : "success"
-                                  }
-                                  variant="outlined"
-                                  startIcon={
-                                    pv.voting_enabled ? (
-                                      <VisibilityOffIcon />
-                                    ) : (
-                                      <VisibilityIcon />
-                                    )
-                                  }
-                                  onClick={() => {
-                                    if (pv.voting_enabled) {
-                                      setConfirmToggle({
-                                        playerId: pv.playerId,
-                                        name: pv.playerName,
-                                      });
-                                    } else {
-                                      handleToggleVoting(pv.playerId, true);
-                                    }
-                                  }}
-                                  sx={{
-                                    py: 0,
-                                    height: 24,
-                                    fontSize: "0.65rem",
-                                  }}
-                                >
-                                  {pv.voting_enabled
-                                    ? t("common.actions.disable")
-                                    : t("common.actions.enable")}
-                                </Button>
-                              )}
-                            </Box>
-                          </Box>
-                        </Grid>
-                      </Grid>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </Stack>
-
-            {playerVotes.length === 0 && (
-              <Alert severity="warning">
-                {t("peladas.voting.warning.no_eligible_players")}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { md: "minmax(0, 1fr) 340px" },
+            gap: { xs: 3, md: 4 },
+            alignItems: "start",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            {votingInfo?.has_voted && (
+              <Alert severity="success" sx={{ mb: 2 }}>
+                {t("peladas.voting.info.already_voted_view_change")}
               </Alert>
             )}
-
-            <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
-              <Button
-                variant="outlined"
-                onClick={() => navigate(`/peladas/${peladaId}`)}
-                disabled={submitting}
-                fullWidth={!votingInfo?.can_vote}
-              >
-                {votingInfo?.can_vote ? t("common.cancel") : t("common.back")}
-              </Button>
-              {votingInfo?.can_vote && (
+            <Section flush>
+              {playerVotes.length === 0 ? (
+                <EmptyState
+                  title={t("peladas.voting.warning.no_eligible_players")}
+                />
+              ) : (
+                <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+                  {playerVotes.map((vote) => (
+                    <VoteCard
+                      key={vote.playerId}
+                      vote={vote}
+                      canVote={canVote}
+                      isAdmin={isAdmin}
+                      isBusy={submitting}
+                      onRate={handleVoteChange}
+                      onToggle={({ playerId, playerName, voting_enabled }) =>
+                        voting_enabled
+                          ? setConfirmToggle({ playerId, name: playerName })
+                          : handleToggleVoting(playerId, true)
+                      }
+                    />
+                  ))}
+                </Box>
+              )}
+            </Section>
+            {canVote && playerVotes.length > 0 && (
+              <ActionBar>
+                <Typography
+                  aria-live="polite"
+                  sx={{ mr: "auto", pr: 1, fontWeight: 600 }}
+                >
+                  {t("peladas.voting.progress", {
+                    rated: ratedCount,
+                    total: toRate.length,
+                  })}
+                </Typography>
                 <Button
                   variant="contained"
                   onClick={handleSubmit}
                   disabled={!allVotesComplete || submitting}
                   data-testid="save-votes-button"
-                  fullWidth
-                  sx={{ fontWeight: "bold" }}
                 >
                   {submitting
                     ? t("common.sending")
                     : t("peladas.voting.button.save")}
                 </Button>
-              )}
-            </Stack>
+              </ActionBar>
+            )}
+          </Box>
 
-            {!allVotesComplete &&
-              playerVotes.length > 0 &&
-              votingInfo?.can_vote && (
-                <Alert severity="warning" sx={{ mb: 3 }}>
-                  {t("peladas.voting.warning.incomplete")}
-                </Alert>
-              )}
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-              <Typography
-                variant="subtitle1"
-                gutterBottom
-                sx={{
-                  fontWeight: "bold",
-                }}
-              >
-                {t("peladas.voting.status.title")}
+          <Section title={t("peladas.voting.status.title")}>
+            <Typography sx={{ fontWeight: 700, mb: 1 }}>
+              {t("peladas.voting.status.votes_count", {
+                voted: votingStatus?.total_voted ?? 0,
+                total: votingStatus?.total_eligible ?? 0,
+              })}
+            </Typography>
+            <LinearProgress
+              variant="determinate"
+              value={votingProgress}
+              aria-label={t("peladas.voting.status.title")}
+              sx={{ height: 8, borderRadius: 4, mb: 2 }}
+            />
+            {isAdmin ? (
+              <VoterStatusGroups voters={votingStatus?.voters ?? []} />
+            ) : (
+              <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                {t("peladas.voting.status.confidential_hint")}
               </Typography>
-              <Divider sx={{ mb: 2 }} />
+            )}
+          </Section>
+        </Box>
 
-              {isAdmin ? (
-                <>
-                  <VoterStatusGroup
-                    title={t("peladas.voting.status.voted")}
-                    voters={votersByStatus.voted}
-                    hasVoted={true}
-                    emptyText={t("peladas.voting.status.none")}
-                  />
-
-                  <VoterStatusGroup
-                    title={t("peladas.voting.status.pending")}
-                    voters={votersByStatus.pending}
-                    hasVoted={false}
-                  />
-                </>
-              ) : (
-                <Box>
-                  <Typography
-                    variant="body2"
-                    sx={{ fontWeight: "bold", mb: 1 }}
-                  >
-                    {t("peladas.voting.status.votes_count", {
-                      voted: votingStatus?.total_voted ?? 0,
-                      total: votingStatus?.total_eligible ?? 0,
-                    })}
-                  </Typography>
-                  <LinearProgress
-                    variant="determinate"
-                    value={votingProgress}
-                    sx={{ height: 8, borderRadius: 4, mb: 2 }}
-                  />
-                  <Typography
-                    variant="caption"
-                    component="p"
-                    sx={{ color: "text.secondary" }}
-                  >
-                    {t("peladas.voting.status.confidential_hint")}
-                  </Typography>
-                </Box>
-              )}
-            </Paper>
-          </Grid>
-        </Grid>
         <Snackbar
-          open={Boolean(success || (error && votingInfo))}
+          open={Boolean(success || error)}
           autoHideDuration={6000}
-          onClose={() => {
-            setSuccess(null);
-            setError(null);
-          }}
-          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+          onClose={dismissFeedback}
+          anchorOrigin={{ vertical: "top", horizontal: "center" }}
         >
           <Alert
-            onClose={() => {
-              setSuccess(null);
-              setError(null);
-            }}
-            severity={error && votingInfo ? "error" : "success"}
+            onClose={dismissFeedback}
+            severity={error ? "error" : "success"}
             variant="filled"
             sx={{ width: "100%" }}
           >
-            {error && votingInfo ? error : success}
+            {error || success}
           </Alert>
         </Snackbar>
         <Dialog

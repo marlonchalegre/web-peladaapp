@@ -65,7 +65,7 @@ export default function LocationDisplay({
           textDecoration: "none",
           color: "inherit",
           cursor: "pointer",
-          borderRadius: "4px",
+          borderRadius: "14px",
           transition: "opacity 0.15s ease",
           "&:hover": {
             opacity: 0.85,
@@ -100,9 +100,8 @@ export default function LocationDisplay({
           className="location-display-text"
           component="span"
           sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 600,
-            fontSize: "12.5px",
+            fontWeight: 500,
+            fontSize: "0.875rem",
             color: "text.secondary",
             ...textSx,
           }}

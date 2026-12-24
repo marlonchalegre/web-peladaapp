@@ -1,23 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Stack,
-  Typography,
-  Alert,
-  Link as MLink,
-  MenuItem,
-  InputAdornment,
-  IconButton,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { TextField, Button, Typography, MenuItem } from "@mui/material";
 import { register, login } from "../../../shared/api/client";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { useNavigate } from "react-router-dom";
+import AuthShell from "../components/AuthShell";
+import AuthLink from "../components/AuthLink";
+import PasswordField from "../../../shared/components/PasswordField";
 import { useTranslation } from "react-i18next";
 import { getLocalizedErrorMessage } from "../../../shared/utils/error-handler";
 import { PhoneInput } from "../../../shared/components/PhoneInput";
@@ -35,7 +24,6 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [position, setPosition] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -67,141 +55,103 @@ export default function RegisterPage() {
   }
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flex: 1,
-        backgroundColor: "background.default",
-      }}
+    <AuthShell
+      title={t("auth.register.title")}
+      error={error}
+      onSubmit={onSubmit}
     >
-      <Paper
-        sx={{ p: { xs: 3, sm: 4 }, maxWidth: 420, width: "100%", mx: 2 }}
-        elevation={3}
+      <TextField
+        id="name"
+        label={t("common.fields.name")}
+        autoComplete="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+        fullWidth
+        autoFocus
+        slotProps={{
+          htmlInput: { "data-testid": "register-name" },
+        }}
+      />
+      <TextField
+        id="username"
+        label={t("common.fields.username")}
+        autoComplete="username"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        required
+        fullWidth
+        slotProps={{
+          htmlInput: { "data-testid": "register-username" },
+        }}
+      />
+      <TextField
+        id="email"
+        label={t("common.fields.email") + " (" + t("common.optional") + ")"}
+        type="text"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        fullWidth
+        slotProps={{
+          htmlInput: { "data-testid": "register-email" },
+        }}
+      />
+      <PhoneInput
+        id="phone"
+        label={t("common.fields.phone") + " (" + t("common.optional") + ")"}
+        value={phone}
+        onChange={(val) => setPhone(val)}
+        fullWidth
+        data-testid="register-phone"
+      />
+      <PasswordField
+        id="password"
+        label={t("common.fields.password")}
+        autoComplete="new-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        inputTestId="register-password"
+      />
+      <TextField
+        id="position"
+        select
+        label={t("common.fields.position")}
+        value={position}
+        onChange={(e) => setPosition(e.target.value)}
+        fullWidth
+        data-testid="register-position-select"
       >
-        <form onSubmit={onSubmit}>
-          <Stack spacing={2}>
-            <Typography variant="h5" component="h1" align="center" gutterBottom>
-              {t("auth.register.title")}
-            </Typography>
-            {error && <Alert severity="error">{error}</Alert>}
-            <TextField
-              id="name"
-              label={t("common.fields.name")}
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              fullWidth
-              autoFocus
-              slotProps={{
-                htmlInput: { "data-testid": "register-name" },
-              }}
-            />
-            <TextField
-              id="username"
-              label={t("common.fields.username")}
-              autoComplete="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              fullWidth
-              slotProps={{
-                htmlInput: { "data-testid": "register-username" },
-              }}
-            />
-            <TextField
-              id="email"
-              label={
-                t("common.fields.email") + " (" + t("common.optional") + ")"
-              }
-              type="text"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              fullWidth
-              slotProps={{
-                htmlInput: { "data-testid": "register-email" },
-              }}
-            />
-            <PhoneInput
-              id="phone"
-              label={
-                t("common.fields.phone") + " (" + t("common.optional") + ")"
-              }
-              value={phone}
-              onChange={(val) => setPhone(val)}
-              fullWidth
-              data-testid="register-phone"
-            />
-            <TextField
-              id="password"
-              label={t("common.fields.password")}
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              fullWidth
-              slotProps={{
-                htmlInput: { "data-testid": "register-password" },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <TextField
-              id="position"
-              select
-              label={t("common.fields.position")}
-              value={position}
-              onChange={(e) => setPosition(e.target.value)}
-              fullWidth
-              data-testid="register-position-select"
-            >
-              <MenuItem value="">
-                <em>{t("common.select_placeholder")}</em>
-              </MenuItem>
-              {POSITIONS.map((pos) => (
-                <MenuItem
-                  key={pos}
-                  value={pos}
-                  data-testid={`position-option-${pos}`}
-                >
-                  {t(`common.positions.${pos.toLowerCase()}`)}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={loading}
-              size="large"
-              data-testid="register-submit"
-            >
-              {loading
-                ? t("auth.register.button.loading")
-                : t("auth.register.button.submit")}
-            </Button>
-            <Typography variant="body2" align="center">
-              {t("auth.register.link.existing_user")}{" "}
-              <MLink href={`/login${redirectQuery}`} underline="hover">
-                {t("auth.register.link.login")}
-              </MLink>
-            </Typography>
-          </Stack>
-        </form>
-      </Paper>
-    </Box>
+        <MenuItem value="">
+          <em>{t("common.select_placeholder")}</em>
+        </MenuItem>
+        {POSITIONS.map((pos) => (
+          <MenuItem
+            key={pos}
+            value={pos}
+            data-testid={`position-option-${pos}`}
+          >
+            {t(`common.positions.${pos.toLowerCase()}`)}
+          </MenuItem>
+        ))}
+      </TextField>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={loading}
+        size="large"
+        data-testid="register-submit"
+      >
+        {loading
+          ? t("auth.register.button.loading")
+          : t("auth.register.button.submit")}
+      </Button>
+      <Typography>
+        {t("auth.register.link.existing_user")}{" "}
+        <AuthLink to={`/login${redirectQuery}`}>
+          {t("auth.register.link.login")}
+        </AuthLink>
+      </Typography>
+    </AuthShell>
   );
 }

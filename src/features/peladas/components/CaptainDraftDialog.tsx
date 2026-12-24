@@ -16,7 +16,7 @@ import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import UndoIcon from "@mui/icons-material/Undo";
 import { useTranslation } from "react-i18next";
 import type { Team } from "../../../shared/api/types";
-import type { PlayerWithUser } from "./TeamsSection";
+import type { PlayerWithUser } from "./teams/types";
 import {
   comparePlayersByArrival,
   formatPlayerPosition,
@@ -316,7 +316,7 @@ export default function CaptainDraftDialog({
             >
               <Box>
                 <Typography variant="caption" color="text.secondary">
-                  {t("peladas.teams.current_pick", "VEZ DE ESCOLHER")}
+                  {t("peladas.teams.current_pick", "Vez de escolher")}
                 </Typography>
                 <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
                   {currentTeam?.name} —{" "}
@@ -351,7 +351,7 @@ export default function CaptainDraftDialog({
                 color="text.secondary"
                 sx={{ fontWeight: 800 }}
               >
-                {t("peladas.teams.available_to_draft", "JOGADORES DISPONÍVEIS")}{" "}
+                {t("peladas.teams.available_to_draft", "Jogadores disponíveis")}{" "}
                 ({availablePool.length})
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mt: 1 }}>
@@ -388,8 +388,10 @@ export default function CaptainDraftDialog({
                           const p = playerMap.get(pid);
                           return (
                             <Typography key={pid} variant="body2">
-                              {i === 0 ? "★ " : `${i + 1}. `}
+                              {`${i + 1}. `}
                               {p?.user?.name || "-"}
+                              {i === 0 &&
+                                ` (${t("peladas.teams.captain", "Capitão").toLowerCase()})`}
                             </Typography>
                           );
                         })}

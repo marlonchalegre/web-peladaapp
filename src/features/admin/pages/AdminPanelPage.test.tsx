@@ -42,6 +42,7 @@ const mockT = (key: string, arg2?: unknown, arg3?: unknown) => {
   if (key === "admin.dialogs.delete_pelada.description") {
     return `Tem certeza de que deseja remover permanentemente a pelada agendada para ${options?.date} da organização ${options?.orgName}? Esta ação excluirá todos os times, estatísticas, partidas, votos, lembretes e presenças associados. Esta ação não pode ser desfeita.`;
   }
+  if (key === "common.locale_code") return "pt-BR";
   return key;
 };
 
@@ -528,7 +529,7 @@ describe("AdminPanelPage", () => {
       expect(mockListPeladasAdmin).toHaveBeenCalled();
     });
 
-    expect(screen.getByText("Cool Organization")).toBeInTheDocument();
+    expect(await screen.findByText("Cool Organization")).toBeInTheDocument();
     expect(screen.getByText("pelada-1")).toBeInTheDocument();
 
     const deleteBtn = screen.getByTestId("delete-pelada-btn-pelada-1");

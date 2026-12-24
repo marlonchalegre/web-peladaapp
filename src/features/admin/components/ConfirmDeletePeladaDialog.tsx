@@ -7,6 +7,7 @@ import {
   Button,
   CircularProgress,
 } from "@mui/material";
+import { formatAdminDate } from "../utils/formatAdminDate";
 import { useTranslation } from "react-i18next";
 import { type Pelada } from "../../../shared/api/endpoints";
 
@@ -38,15 +39,10 @@ export function ConfirmDeletePeladaDialog({
             "admin.dialogs.delete_pelada.description",
             "Tem certeza de que deseja remover permanentemente a pelada agendada para {{date}} da organização {{orgName}}? Esta ação excluirá todos os times, estatísticas, partidas, votos, lembretes e presenças associados. Esta ação não pode ser desfeita.",
             {
-              date: pelada?.scheduled_at
-                ? new Date(pelada.scheduled_at).toLocaleDateString("pt-BR", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "-",
+              date: formatAdminDate(
+                pelada?.scheduled_at,
+                t("common.locale_code"),
+              ),
               orgName: pelada?.organization_name || "-",
             },
           )}

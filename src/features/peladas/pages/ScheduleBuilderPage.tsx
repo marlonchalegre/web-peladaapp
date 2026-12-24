@@ -1,44 +1,21 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
-  Container,
-  Typography,
+  Alert,
   Box,
   Button,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  Alert,
-  Stack,
-  Divider,
-  Select,
-  MenuItem as MuiMenuItem,
   FormControl,
   InputLabel,
-  Card,
-  CardContent,
-  Tooltip,
-  Chip,
-  alpha,
+  MenuItem,
+  Select,
+  Stack,
+  Typography,
 } from "@mui/material";
-
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
-import SaveIcon from "@mui/icons-material/Save";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
-import PeladaWizardStepper from "../components/PeladaWizardStepper";
+import Section from "../../../shared/components/layout/Section";
+import PeladaWizardLayout from "../components/PeladaWizardLayout";
+import ScheduleMatchRow from "../components/ScheduleMatchRow";
 import { redirectByPeladaStatus } from "../utils/peladaNavigation";
 import { getMinTeamsForFormat } from "../utils/formatUtils";
 import { api } from "../../../shared/api/client";
@@ -73,7 +50,6 @@ export default function ScheduleBuilderPage() {
   const [formatConfig, setFormatConfig] = useState<PeladaFormatConfig>(
     DEFAULT_PELADA_FORMAT_CONFIG,
   );
-  const [organizationId, setOrganizationId] = useState<string | null>(null);
 
   const fetchInitialData = useCallback(async () => {
     try {
@@ -94,7 +70,6 @@ export default function ScheduleBuilderPage() {
         return;
       }
       setTeams(data.teams);
-      setOrganizationId(data.pelada.organization_id);
 
       const savedFormat = (data.pelada.format as PeladaFormat) || "round_robin";
       setFormat(savedFormat);
@@ -286,549 +261,208 @@ export default function ScheduleBuilderPage() {
 
   if (loading && teams.length === 0) return <Loading />;
 
+  const isWinnerStaysOn = format === "winner_stays_on";
+  const isChampionship =
+    format === "championship_final" || format === "championship_semis_final";
+  const visibleMatches = isWinnerStaysOn ? matches.slice(0, 1) : matches;
+  const matchesPerTeamLabel = isChampionship
+    ? t("peladas.formats.group_matches_per_team_label")
+    : t("peladas.detail.schedule.matches_per_team_label");
+
+  const waitingTeams = teams.filter(
+    (team) => team.id !== matches[0]?.home && team.id !== matches[0]?.away,
+  );
+
+  const knockout: { stage: string; pairing: string }[] = [];
+  if (format === "championship_semis_final") {
+    knockout.push(
+      {
+        stage: t("peladas.stages.semifinal_1"),
+        pairing: t("peladas.formats.championship.pairing", {
+          home: 1,
+          away: 4,
+        }),
+      },
+      {
+        stage: t("peladas.stages.semifinal_2"),
+        pairing: t("peladas.formats.championship.pairing", {
+          home: 2,
+          away: 3,
+        }),
+      },
+    );
+    if (formatConfig.include_third_place) {
+      knockout.push({
+        stage: t("peladas.stages.third_place"),
+        pairing: t("peladas.formats.championship.semis_losers"),
+      });
+    }
+  }
+  knockout.push({
+    stage: t("peladas.stages.final"),
+    pairing:
+      format === "championship_semis_final"
+        ? t("peladas.formats.championship.semis_winners")
+        : t("peladas.formats.championship.pairing", { home: 1, away: 2 }),
+  });
+
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Box sx={{ mb: 4 }}>
-          <BreadcrumbNav
-            items={[
-              {
-                label: t("common.organization"),
-                path: `/organizations/${organizationId}`,
-              },
-              {
-                label: t("peladas.detail.title"),
-                path: `/peladas/${peladaId}`,
-              },
-              { label: t("peladas.detail.button.build_schedule") },
-            ]}
-          />
-
-          <Typography
-            variant="h4"
-            gutterBottom
-            sx={{
-              fontWeight: "bold",
-            }}
+    <PeladaWizardLayout
+      peladaId={peladaId}
+      activeStep={2}
+      title={t("peladas.wizard.next_schedule")}
+      backTo={`/peladas/${peladaId}`}
+      error={error}
+      onDismissError={() => setError(null)}
+      actions={
+        <>
+          {!isWinnerStaysOn && (
+            <Button
+              variant="outlined"
+              onClick={handleSave}
+              disabled={loading || saving || !isScheduleValid}
+              data-testid="save-schedule-button"
+            >
+              {saving
+                ? t("common.actions.saving", "Salvando...")
+                : t("peladas.wizard.save_draft")}
+            </Button>
+          )}
+          <Button
+            variant="contained"
+            onClick={handleNextToSummary}
+            disabled={loading || saving || !isScheduleValid}
+            data-testid="wizard-next-to-summary"
           >
-            {t("peladas.detail.button.build_schedule")}
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            {t("peladas.detail.schedule.subtitle")}
-          </Typography>
-        </Box>
-
-        <PeladaWizardStepper peladaId={peladaId} activeStep={2} />
-
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
+            {t("peladas.wizard.next_summary_step")}
+          </Button>
+        </>
+      }
+    >
+      <Stack spacing={3}>
         {teams.length < 2 && (
-          <Alert severity="warning" sx={{ mb: 3 }}>
+          <Alert severity="warning">
             {t("peladas.detail.schedule.warning.not_enough_teams")}
           </Alert>
         )}
-        <Card
-          sx={{
-            mb: 4,
-            borderRadius: 3,
-            boxShadow: (theme) => theme.customShadows?.card,
-          }}
-        >
-          <CardContent sx={{ p: 3 }}>
-            {format !== "winner_stays_on" ? (
-              <Stack spacing={2.5}>
-                <FormControl fullWidth size="small">
-                  <InputLabel id="schedule-matches-per-team-label">
-                    {format === "round_robin"
-                      ? t(
-                          "peladas.detail.schedule.matches_per_team_label",
-                          "Jogos por time",
-                        )
-                      : t(
-                          "peladas.formats.group_matches_per_team_label",
-                          "Jogos por time (1ª Fase / Classificatória)",
-                        )}
-                  </InputLabel>
-                  <Select
-                    labelId="schedule-matches-per-team-label"
-                    value={matchesPerTeam}
-                    label={
-                      format === "round_robin"
-                        ? t(
-                            "peladas.detail.schedule.matches_per_team_label",
-                            "Jogos por time",
-                          )
-                        : t(
-                            "peladas.formats.group_matches_per_team_label",
-                            "Jogos por time (1ª Fase / Classificatória)",
-                          )
-                    }
-                    data-testid="matches-per-team-select"
-                    disabled={loading || teams.length < 2}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setMatchesPerTeam(val);
-                      handleFetchOptions(val);
-                    }}
-                  >
-                    {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
-                      <MuiMenuItem key={n} value={n}>
-                        {t("peladas.detail.schedule.matches_count", {
-                          count: n,
-                          defaultValue: `${n} jogos`,
-                        })}{" "}
-                        (
-                        {teams.length >= 2
-                          ? Math.floor((teams.length * n) / 2)
-                          : n}{" "}
-                        {t(
-                          "peladas.detail.schedule.total_matches",
-                          "partidas na fase",
-                        )}
-                        )
-                      </MuiMenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Stack>
-            ) : (
-              <Alert severity="info">
-                {t(
-                  "peladas.formats.wso.schedule_info",
-                  "No modelo Quem Ganha Fica, apenas a 1ª partida é criada ao iniciar — os próximos confrontos são gerados automaticamente conforme os resultados.",
-                )}
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
-        <Box
-          sx={{
-            mb: 2,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: "bold",
-            }}
-          >
-            {format === "winner_stays_on"
-              ? t(
-                  "peladas.formats.wso.opening_match_title",
-                  "Partida de Abertura (Quem Ganha Fica)",
-                )
-              : format === "championship_final" ||
-                  format === "championship_semis_final"
-                ? t(
-                    "peladas.formats.championship.group_stage_title",
-                    "1ª Fase — Partidas Classificatórias",
-                  )
-                : t("peladas.detail.schedule.planned_matches")}
-          </Typography>
-        </Box>
-        <TableContainer
-          component={Paper}
-          sx={{
-            borderRadius: 3,
-            overflow: "hidden",
-            border: "1px solid",
-            borderColor: "divider",
-          }}
-        >
-          <Table>
-            <TableHead sx={{ bgcolor: "action.hover" }}>
-              <TableRow>
-                <TableCell
-                  width={60}
-                  align="center"
-                  sx={{ fontWeight: "bold", color: "text.secondary" }}
-                >
-                  #
-                </TableCell>
-                <TableCell
-                  align="center"
-                  sx={{ fontWeight: "bold", color: "text.secondary" }}
-                >
-                  {t("peladas.detail.schedule.home")}
-                </TableCell>
-                <TableCell width={40} />
-                <TableCell
-                  align="center"
-                  sx={{ fontWeight: "bold", color: "text.secondary" }}
-                >
-                  {t("peladas.detail.schedule.away")}
-                </TableCell>
-                <TableCell
-                  align="center"
-                  width={180}
-                  sx={{ fontWeight: "bold", color: "text.secondary" }}
-                >
-                  {t("common.actions.title")}
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {(format === "winner_stays_on"
-                ? matches.slice(0, 1)
-                : matches
-              ).map((match, index) => {
-                const isInvalid = match.home === match.away;
-                return (
-                  <TableRow
-                    key={index}
-                    hover
-                    sx={
-                      isInvalid
-                        ? {
-                            bgcolor: (theme) =>
-                              alpha(theme.palette.error.main, 0.08),
-                          }
-                        : {}
-                    }
-                  >
-                    <TableCell align="center">
-                      <Typography
-                        variant="body2"
-                        color={isInvalid ? "error.main" : "text.secondary"}
-                        sx={{
-                          fontWeight: "bold",
-                        }}
-                      >
-                        {index + 1}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <FormControl fullWidth size="small" error={isInvalid}>
-                        <Select
-                          value={match.home}
-                          onChange={(e) =>
-                            handleUpdateMatch(index, "home", e.target.value)
-                          }
-                          sx={{ borderRadius: 2, bgcolor: "background.paper" }}
-                          data-testid={`home-select-${index}`}
-                        >
-                          {teams.map((t) => (
-                            <MuiMenuItem key={t.id} value={t.id}>
-                              {t.name}
-                            </MuiMenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </TableCell>
-                    <TableCell align="center">
-                      <Box
-                        sx={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: "50%",
-                          bgcolor: isInvalid ? "error.main" : "action.selected",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          color={
-                            isInvalid ? "error.contrastText" : "text.secondary"
-                          }
-                          sx={{
-                            fontWeight: "bold",
-                          }}
-                        >
-                          VS
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <FormControl fullWidth size="small" error={isInvalid}>
-                        <Select
-                          value={match.away}
-                          onChange={(e) =>
-                            handleUpdateMatch(index, "away", e.target.value)
-                          }
-                          sx={{ borderRadius: 2, bgcolor: "background.paper" }}
-                          data-testid={`away-select-${index}`}
-                        >
-                          {teams.map((t) => (
-                            <MuiMenuItem key={t.id} value={t.id}>
-                              {t.name}
-                            </MuiMenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </TableCell>
-                    <TableCell align="center">
-                      <Stack
-                        direction="row"
-                        spacing={0.5}
-                        sx={{
-                          justifyContent: "center",
-                        }}
-                      >
-                        <Tooltip
-                          title={t("peladas.detail.schedule.button.swap")}
-                        >
-                          <IconButton
-                            size="small"
-                            onClick={() => handleSwap(index)}
-                            sx={{ color: "primary.main" }}
-                            data-testid={`swap-button-${index}`}
-                          >
-                            <SwapHorizIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        {format !== "winner_stays_on" && (
-                          <>
-                            <Divider
-                              orientation="vertical"
-                              flexItem
-                              sx={{ mx: 0.5 }}
-                            />
-                            <IconButton
-                              size="small"
-                              onClick={() => handleMoveUp(index)}
-                              disabled={index === 0}
-                            >
-                              <ArrowUpwardIcon fontSize="small" />
-                            </IconButton>
-                            <IconButton
-                              size="small"
-                              onClick={() => handleMoveDown(index)}
-                              disabled={index === matches.length - 1}
-                            >
-                              <ArrowDownwardIcon fontSize="small" />
-                            </IconButton>
-                            <Divider
-                              orientation="vertical"
-                              flexItem
-                              sx={{ mx: 0.5 }}
-                            />
-                            <IconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleRemoveMatch(index)}
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </>
-                        )}
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
 
-        {/* Knockout / Queue Preview Cards */}
-        {(format === "championship_final" ||
-          format === "championship_semis_final") && (
-          <Paper
-            variant="outlined"
-            data-testid="championship-bracket-preview"
-            sx={{
-              mt: 3,
-              p: 2.5,
-              borderRadius: 3,
-              bgcolor: "action.hover",
-            }}
-          >
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ alignItems: "center", mb: 1.5 }}
-            >
-              <EmojiEventsIcon color="warning" fontSize="small" />
-              <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                {t(
-                  "peladas.formats.championship.knockout_preview_title",
-                  "Fase Final (Gerada automaticamente após a 1ª Fase)",
-                )}
-              </Typography>
-            </Stack>
-            <Stack spacing={1}>
-              {format === "championship_semis_final" && (
-                <>
-                  <Stack
-                    direction="row"
-                    spacing={1.5}
-                    sx={{ alignItems: "center" }}
-                  >
-                    <Chip
-                      size="small"
-                      label={t("peladas.stages.semifinal_1", "Semifinal 1")}
-                      color="primary"
-                      variant="outlined"
-                    />
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      1º Colocado vs 4º Colocado
-                    </Typography>
-                  </Stack>
-                  <Stack
-                    direction="row"
-                    spacing={1.5}
-                    sx={{ alignItems: "center" }}
-                  >
-                    <Chip
-                      size="small"
-                      label={t("peladas.stages.semifinal_2", "Semifinal 2")}
-                      color="primary"
-                      variant="outlined"
-                    />
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      2º Colocado vs 3º Colocado
-                    </Typography>
-                  </Stack>
-                  {formatConfig.include_third_place && (
-                    <Stack
-                      direction="row"
-                      spacing={1.5}
-                      sx={{ alignItems: "center" }}
-                    >
-                      <Chip
-                        size="small"
-                        label={t(
-                          "peladas.stages.third_place",
-                          "Disputa de 3º Lugar",
-                        )}
-                        variant="outlined"
-                      />
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        Perdedor SF1 vs Perdedor SF2
-                      </Typography>
-                    </Stack>
-                  )}
-                </>
-              )}
-              <Stack
-                direction="row"
-                spacing={1.5}
-                sx={{ alignItems: "center" }}
-              >
-                <Chip
-                  size="small"
-                  label={t("peladas.stages.final", "GRANDE FINAL 🏆")}
-                  color="warning"
-                />
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  {format === "championship_semis_final"
-                    ? "Vencedor SF1 vs Vencedor SF2"
-                    : "1º Colocado vs 2º Colocado"}
-                </Typography>
-              </Stack>
-            </Stack>
-          </Paper>
-        )}
-
-        {format === "winner_stays_on" && teams.length > 2 && (
-          <Paper
-            variant="outlined"
-            data-testid="winner-stays-on-queue-preview"
-            sx={{
-              mt: 3,
-              p: 2.5,
-              borderRadius: 3,
-              bgcolor: "action.hover",
-            }}
-          >
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1 }}>
-              {t(
-                "peladas.formats.wso.initial_queue_title",
-                "Fila de Espera Inicial (Próximos Desafiantes)",
-              )}
-            </Typography>
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ flexWrap: "wrap", gap: 1 }}
-            >
-              {teams
-                .filter(
-                  (team) =>
-                    !matches[0] ||
-                    (team.id !== matches[0].home &&
-                      team.id !== matches[0].away),
-                )
-                .map((team, idx) => (
-                  <Chip
-                    key={team.id}
-                    label={`${idx + 1}º na fila: ${team.name}`}
-                    variant="outlined"
-                    color="primary"
-                  />
-                ))}
-            </Stack>
-          </Paper>
-        )}
-
-        <Stack
-          direction={{ xs: "column-reverse", sm: "row" }}
-          spacing={2}
-          sx={{ mt: 4, justifyContent: "space-between", alignItems: "center" }}
-        >
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon />}
-            onClick={() => navigate(`/peladas/${peladaId}`)}
-            disabled={saving}
-            data-testid="wizard-back-to-teams"
-            sx={{ borderRadius: 3, px: 3, fontWeight: "bold" }}
-          >
-            {t("common.back", "Voltar")}
-          </Button>
-
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-            {format !== "winner_stays_on" && (
-              <Button
-                variant="outlined"
-                color="primary"
-                startIcon={<SaveIcon />}
-                onClick={handleSave}
-                disabled={loading || saving || !isScheduleValid}
-                data-testid="save-schedule-button"
-                sx={{ borderRadius: 3, px: 3, fontWeight: "bold" }}
-              >
-                {saving
-                  ? t("common.actions.saving", "Salvando...")
-                  : t("peladas.wizard.save_draft", "Salvar Rascunho")}
-              </Button>
-            )}
-
-            <Button
-              variant="contained"
-              size="large"
-              color="primary"
-              endIcon={<ArrowForwardIcon />}
-              onClick={handleNextToSummary}
-              disabled={loading || saving || !isScheduleValid}
-              data-testid="wizard-next-to-summary"
-              sx={{
-                borderRadius: 3,
-                px: 5,
-                py: 1.5,
-                fontWeight: "bold",
-                fontSize: "1.05rem",
-                boxShadow: (theme) => theme.customShadows?.card,
+        {isWinnerStaysOn ? (
+          <Alert severity="info">
+            {t("peladas.formats.wso.schedule_info")}
+          </Alert>
+        ) : (
+          <FormControl fullWidth sx={{ maxWidth: { sm: 360 } }}>
+            <InputLabel id="schedule-matches-per-team-label">
+              {matchesPerTeamLabel}
+            </InputLabel>
+            <Select
+              labelId="schedule-matches-per-team-label"
+              value={matchesPerTeam}
+              label={matchesPerTeamLabel}
+              data-testid="matches-per-team-select"
+              disabled={loading || teams.length < 2}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                setMatchesPerTeam(value);
+                handleFetchOptions(value);
               }}
             >
-              {t("peladas.wizard.next_summary_step", "Próximo: Resumo")}
-            </Button>
-          </Stack>
-        </Stack>
-      </Container>
-    </Box>
+              {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((count) => (
+                <MenuItem key={count} value={count}>
+                  {t("peladas.detail.schedule.per_team_option", {
+                    count,
+                    total:
+                      teams.length >= 2
+                        ? Math.floor((teams.length * count) / 2)
+                        : count,
+                  })}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
+
+        {visibleMatches.length > 0 && (
+          <Section
+            flush
+            title={
+              isWinnerStaysOn
+                ? t("peladas.formats.wso.opening_match_title")
+                : isChampionship
+                  ? t("peladas.formats.championship.group_stage_title")
+                  : t("peladas.detail.schedule.planned_matches")
+            }
+          >
+            <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0 }}>
+              {visibleMatches.map((match, index) => (
+                <ScheduleMatchRow
+                  key={index}
+                  match={match}
+                  index={index}
+                  isLast={index === visibleMatches.length - 1}
+                  isFixed={isWinnerStaysOn}
+                  teams={teams}
+                  onChangeTeam={handleUpdateMatch}
+                  onSwap={handleSwap}
+                  onMoveUp={handleMoveUp}
+                  onMoveDown={handleMoveDown}
+                  onRemove={handleRemoveMatch}
+                />
+              ))}
+            </Box>
+          </Section>
+        )}
+
+        {isChampionship && (
+          <Section
+            title={t("peladas.formats.championship.knockout_preview_title")}
+            description={t(
+              "peladas.formats.championship.knockout_preview_desc",
+            )}
+            data-testid="championship-bracket-preview"
+          >
+            <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
+              {knockout.map(({ stage, pairing }) => (
+                <Box
+                  key={stage}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
+                  <Typography component="dt" sx={{ fontWeight: 700 }}>
+                    {stage}
+                  </Typography>
+                  <Typography
+                    component="dd"
+                    sx={{ m: 0, color: "text.secondary", textAlign: "right" }}
+                  >
+                    {pairing}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          </Section>
+        )}
+
+        {isWinnerStaysOn && teams.length > 2 && (
+          <Section
+            title={t("peladas.formats.wso.initial_queue_title")}
+            data-testid="winner-stays-on-queue-preview"
+          >
+            <Stack
+              component="ol"
+              spacing={1}
+              sx={{ m: 0, pl: 2.5, "& li": { fontWeight: 600 } }}
+            >
+              {waitingTeams.map((team) => (
+                <li key={team.id}>{team.name}</li>
+              ))}
+            </Stack>
+          </Section>
+        )}
+      </Stack>
+    </PeladaWizardLayout>
   );
 }

@@ -199,29 +199,6 @@ export function comparePlayersByArrival(
   return (a.user?.name || "").localeCompare(b.user?.name || "");
 }
 
-export const ARRIVAL_DRAW_ALGORITHMS = [
-  {
-    id: "arrival_fifo",
-    nameKey: "peladas.detail.draw.algorithm.arrival_fifo.name",
-    defaultName: "Ordem de Chegada",
-    tagKey: "peladas.detail.draw.algorithm.arrival_fifo.tag",
-    defaultTag: "Chegada",
-    descKey: "peladas.detail.draw.algorithm.arrival_fifo.description",
-    defaultDesc:
-      "Forma os times na ordem em que os jogadores chegaram (ou confirmaram). Os extras ficam de próximo.",
-  },
-  {
-    id: "arrival_first_balanced",
-    nameKey: "peladas.detail.draw.algorithm.arrival_first_balanced.name",
-    defaultName: "Chegada + Equilíbrio",
-    tagKey: "peladas.detail.draw.algorithm.arrival_first_balanced.tag",
-    defaultTag: "1º Jogo",
-    descKey: "peladas.detail.draw.algorithm.arrival_first_balanced.description",
-    defaultDesc:
-      "Os primeiros que chegam jogam o 1º jogo equilibrados entre Time 1 e Time 2; o restante segue a fila.",
-  },
-] as const;
-
 /**
  * Checks whether an event is the assist associated with a given goal.
  * Matches by parent_event_id or identical session and match timestamps.
@@ -333,16 +310,6 @@ export function getPlayerInitials(name?: string | null): string {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
-export const AVATAR_BG_COLORS = [
-  "#dcd3bd",
-  "#c9d9cd",
-  "#d8d2c4",
-  "#cfd8cd",
-  "#cdd6e0",
-  "#d3cfc4",
-  "#e2cfc7",
-];
-
 /**
  * Returns first two initials for a given name.
  */
@@ -397,6 +364,30 @@ export function formatPosition(pos?: string | null, fallback = "meia"): string {
   return pos.toLowerCase();
 }
 
+const POSITION_KEYS = [
+  "goalkeeper",
+  "defender",
+  "midfielder",
+  "striker",
+] as const;
+
+/**
+ * Position name in the reader's language, or null when the player has none.
+ */
+export function getPositionLabel(
+  pos: string | null | undefined,
+  t: (key: string) => string,
+): string | null {
+  if (!pos?.trim()) return null;
+  const rank = POSITION_ORDER[pos.trim().toLowerCase()];
+  return rank === undefined
+    ? pos
+    : t(`common.positions.${POSITION_KEYS[rank]}`);
+}
+
+export const isGoalkeeperPosition = (pos?: string | null): boolean =>
+  POSITION_ORDER[pos?.trim().toLowerCase() ?? ""] === 0;
+
 /**
  * Returns the localized position label directly from a player object.
  */
@@ -430,28 +421,22 @@ export function isMensalista(memberType?: string | null): boolean {
 }
 
 /**
- * Formats a player's member type to an uppercase display label.
+ * Formats a player's member type to a display label.
  */
 export function formatMemberType(
   memberType?: string | null,
-  t?: (key: string, defaultVal?: string) => string,
+  t?: (key: string, defaultVal: string) => string,
 ): string {
   if (isMensalista(memberType)) {
-    return t
-      ? t("common.member_types.mensalista", "MENSALISTA").toUpperCase()
-      : "MENSALISTA";
+    return t ? t("common.member_types.mensalista", "Mensalista") : "Mensalista";
   }
   switch (memberType) {
     case "convidado":
-      return t
-        ? t("common.member_types.convidado", "CONVIDADO").toUpperCase()
-        : "CONVIDADO";
+      return t ? t("common.member_types.convidado", "Convidado") : "Convidado";
     case "diarista":
     case "diarista_temporario":
     default:
-      return t
-        ? t("common.member_types.diarista", "DIARISTA").toUpperCase()
-        : "DIARISTA";
+      return t ? t("common.member_types.diarista", "Diarista") : "Diarista";
   }
 }
 
@@ -678,13 +663,13 @@ export function buildTimelinePlayerOptions({
     const isGoalkeeper =
       goalkeeperIds.has(id) || rawPos.toLowerCase() === "goalkeeper";
     const positionLabel = isGoalkeeper
-      ? t("common.positions.goalkeeper").toUpperCase()
+      ? t("common.positions.goalkeeper")
       : rawPos
         ? t(
             POSITION_I18N_KEYS[rawPos.toLowerCase()] ||
               `common.positions.${rawPos.toLowerCase()}`,
             rawPos,
-          ).toUpperCase()
+          )
         : "";
 
     return {

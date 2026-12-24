@@ -21,7 +21,6 @@ import { api } from "../../../shared/api/client";
 import { createApi, type Player } from "../../../shared/api/endpoints";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
 import {
-  AVATAR_BG_COLORS,
   getInitials,
   formatPosition,
   sortPlayersByPosition,
@@ -115,50 +114,16 @@ export default function AddPlayersFromOrgDialog({
   }, [orgPlayers, excludePlayerIds, search]);
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      fullWidth
-      maxWidth="sm"
-      slotProps={{
-        paper: {
-          sx: {
-            bgcolor: "background.paper",
-            borderRadius: "18px",
-            border: (theme) =>
-              theme.palette.mode === "dark"
-                ? `1px solid ${theme.palette.divider}`
-                : theme.palette.brutalist?.border ||
-                  `2px solid ${theme.palette.divider}`,
-            p: 0.5,
-          },
-        },
-      }}
-    >
+    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
       <DialogTitle
         sx={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "15px",
-          color: "text.primary",
-          pt: 1.5,
-          pb: 1,
-          px: 2,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography
-            component="span"
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "15px",
-              color: "text.primary",
-            }}
-          >
+          <Typography component="span" sx={{ font: "inherit" }}>
             {t(
               "peladas.panel.available.add_dialog.title",
               "Adicionar Jogadores da Organização",
@@ -170,10 +135,9 @@ export default function AddPlayersFromOrgDialog({
               size="small"
               sx={{
                 height: 20,
-                fontSize: "11px",
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 800,
-                bgcolor: "primary.lighter",
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                bgcolor: "action.selected",
                 color: "primary.main",
               }}
             />
@@ -182,22 +146,17 @@ export default function AddPlayersFromOrgDialog({
         <IconButton
           onClick={handleClose}
           aria-label={t("common.actions.close", "Fechar")}
-          sx={{ color: "text.secondary" }}
-          size="small"
+          edge="end"
         >
-          <CloseIcon fontSize="small" />
+          <CloseIcon />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ px: 2, py: 1 }}>
+      <DialogContent>
         <Typography
           sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 500,
-            fontSize: "12px",
             color: "text.secondary",
             mb: 2,
-            lineHeight: 1.4,
           }}
         >
           {t(
@@ -208,7 +167,6 @@ export default function AddPlayersFromOrgDialog({
 
         <TextField
           fullWidth
-          size="small"
           placeholder={t(
             "peladas.panel.available.add_dialog.search_placeholder",
             "Buscar por nome...",
@@ -217,11 +175,6 @@ export default function AddPlayersFromOrgDialog({
           onChange={(e) => setSearch(e.target.value)}
           sx={{
             mb: 2,
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "12px",
-              fontFamily: "Archivo, sans-serif",
-              fontSize: "13px",
-            },
           }}
           slotProps={{
             input: {
@@ -247,7 +200,7 @@ export default function AddPlayersFromOrgDialog({
               bgcolor: "background.paper",
               border: 1,
               borderColor: "divider",
-              borderRadius: "14px",
+              borderRadius: "20px",
               overflow: "hidden",
               maxHeight: 320,
               overflowY: "auto",
@@ -258,9 +211,8 @@ export default function AddPlayersFromOrgDialog({
                 align="center"
                 sx={{
                   p: 4,
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 600,
-                  fontSize: "12px",
+                  fontWeight: 500,
+                  fontSize: "0.8125rem",
                   color: "text.secondary",
                 }}
               >
@@ -280,7 +232,9 @@ export default function AddPlayersFromOrgDialog({
                       display: "flex",
                       alignItems: "center",
                       gap: 1.4,
-                      p: "10px 14px",
+                      minHeight: 56,
+                      px: 1.5,
+                      py: 1,
                       cursor: "pointer",
                       bgcolor: isSelected ? "action.selected" : "transparent",
                       borderBottom:
@@ -315,12 +269,10 @@ export default function AddPlayersFromOrgDialog({
                       sx={{
                         width: 32,
                         height: 32,
-                        bgcolor:
-                          AVATAR_BG_COLORS[idx % AVATAR_BG_COLORS.length],
+                        bgcolor: "action.selected",
                         color: "text.primary",
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: 800,
-                        fontSize: "10px",
+                        fontWeight: 700,
+                        fontSize: "0.75rem",
                         flexShrink: 0,
                       }}
                     />
@@ -328,9 +280,8 @@ export default function AddPlayersFromOrgDialog({
                       <Typography
                         noWrap
                         sx={{
-                          fontFamily: "Archivo, sans-serif",
-                          fontWeight: 700,
-                          fontSize: "12.5px",
+                          fontWeight: 600,
+                          fontSize: "0.875rem",
                           lineHeight: 1.2,
                           color: "text.primary",
                         }}
@@ -349,9 +300,8 @@ export default function AddPlayersFromOrgDialog({
                           <Typography
                             noWrap
                             sx={{
-                              fontFamily: "Archivo, sans-serif",
                               fontWeight: 500,
-                              fontSize: "10.5px",
+                              fontSize: "0.75rem",
                               color: "text.secondary",
                             }}
                           >
@@ -361,11 +311,8 @@ export default function AddPlayersFromOrgDialog({
                         <Typography
                           component="span"
                           sx={{
-                            fontFamily: "Archivo, sans-serif",
-                            fontWeight: 600,
-                            fontSize: "9.5px",
-                            textTransform: "uppercase",
-                            letterSpacing: ".04em",
+                            fontWeight: 500,
+                            fontSize: "0.75rem",
                             color: "text.secondary",
                           }}
                         >
@@ -383,28 +330,8 @@ export default function AddPlayersFromOrgDialog({
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 2, pt: 1.5, pb: 1.5, gap: 1 }}>
-        <Button
-          onClick={handleClose}
-          sx={{
-            borderRadius: "10px",
-            border: "1.5px solid",
-            borderColor: "divider",
-            bgcolor: "background.paper",
-            py: 0.9,
-            px: 2,
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "11px",
-            letterSpacing: ".04em",
-            color: "text.secondary",
-            textTransform: "none",
-            "&:hover": {
-              bgcolor: "action.hover",
-              borderColor: "text.primary",
-            },
-          }}
-        >
+      <DialogActions>
+        <Button onClick={handleClose} variant="outlined">
           {t("common.actions.cancel", "Cancelar")}
         </Button>
         <Button
@@ -413,32 +340,7 @@ export default function AddPlayersFromOrgDialog({
           startIcon={
             submitting ? <CircularProgress size={16} color="inherit" /> : null
           }
-          sx={{
-            borderRadius: "10px",
-            bgcolor: (theme) =>
-              theme.palette.mode === "dark" ? "primary.main" : "text.primary",
-            py: 0.9,
-            px: 2.2,
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "11px",
-            letterSpacing: ".04em",
-            color: (theme) =>
-              theme.palette.mode === "dark"
-                ? "primary.contrastText"
-                : "background.paper",
-            textTransform: "none",
-            "&:hover": {
-              bgcolor: (theme) =>
-                theme.palette.mode === "dark"
-                  ? "primary.light"
-                  : "text.primary",
-            },
-            "&.Mui-disabled": {
-              bgcolor: "action.disabledBackground",
-              color: "text.disabled",
-            },
-          }}
+          variant="contained"
         >
           {t(
             "peladas.panel.available.add_dialog.submit",

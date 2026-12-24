@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useParams, useNavigate } from "react-router-dom";
+import AddIcon from "@mui/icons-material/Add";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
   Container,
   Alert,
@@ -10,8 +12,10 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
-  useTheme,
-  useMediaQuery,
+  IconButton,
+  Menu,
+  MenuItem,
+  Typography,
 } from "@mui/material";
 import { api } from "../../../shared/api/client";
 import {
@@ -25,20 +29,31 @@ import {
   type PeladaHistoryEntry,
 } from "../../../shared/api/endpoints";
 import { useAuth } from "../../../app/providers/AuthContext";
-import OrganizationDetailDesktopView from "../components/OrganizationDetailDesktopView";
-import OrganizationDetailMobileView from "../components/OrganizationDetailMobileView";
+import CreatePeladaDialog from "../components/agenda/CreatePeladaDialog";
+import GroupAgenda from "../components/agenda/GroupAgenda";
+import NextPeladaCard from "../components/agenda/NextPeladaCard";
+import SeasonLeaders from "../components/agenda/SeasonLeaders";
+import type { CreatePeladaPayload } from "../components/CreatePeladaForm";
+import GroupTabsBar from "../components/GroupTabsBar";
+import {
+  averageAttendance,
+  pickNextPelada,
+  suggestNextDate,
+} from "../utils/agenda";
 import { ConfirmDeletePeladaDialog } from "../../admin/components/ConfirmDeletePeladaDialog";
 import PrettyConfirmDialog from "../../../shared/components/PrettyConfirmDialog";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
+import EmptyState from "../../../shared/components/layout/EmptyState";
+import PageHeader from "../../../shared/components/layout/PageHeader";
+import Section from "../../../shared/components/layout/Section";
+import StatStrip from "../../../shared/components/layout/StatStrip";
 import { getLocalizedErrorMessage } from "../../../shared/utils/error-handler";
 
 const endpoints = createApi(api);
 
 export default function OrganizationDetailPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -49,10 +64,12 @@ export default function OrganizationDetailPage() {
     Record<string, PeladaHistoryEntry>
   >({});
   const [totalPeladas, setTotalPeladas] = useState(0);
-  const [playersCount, setPlayersCount] = useState(24);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -61,11 +78,11 @@ export default function OrganizationDetailPage() {
   const [featureFlags, setFeatureFlags] =
     useState<OrganizationFeatureFlags | null>(null);
   const [currentPlayer, setCurrentPlayer] = useState<Player | null>(null);
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [players, setPlayers] = useState<Player[] | null>(null);
   const [memberStats, setMemberStats] = useState<OrganizationPlayerStats[]>([]);
   const [waitlistStatus, setWaitlistStatus] =
     useState<MonthlyWaitlistStatus | null>(null);
-  const [orgWaitlistCount, setOrgWaitlistCount] = useState(0);
+  const [orgWaitlistCount, setOrgWaitlistCount] = useState<number | null>(null);
   const [waitlistLoading, setWaitlistLoading] = useState(false);
   const [leaveWaitlistConfirmOpen, setLeaveWaitlistConfirmOpen] =
     useState(false);
@@ -98,7 +115,7 @@ export default function OrganizationDetailPage() {
         }
       })
       .catch((error: unknown) => {
-        setError(
+        setLoadError(
           getLocalizedErrorMessage(
             error,
             t,
@@ -122,7 +139,6 @@ export default function OrganizationDetailPage() {
       .listPlayersByOrg(orgId)
       .then((orgPlayers) => {
         setPlayers(orgPlayers);
-        setPlayersCount(orgPlayers.length);
         const me = orgPlayers.find(
           (p) => String(p.user_id) === String(user.id),
         );
@@ -210,7 +226,7 @@ export default function OrganizationDetailPage() {
 
   useEffect(() => {
     if (!orgId || !isAdmin) {
-      setOrgWaitlistCount(0);
+      setOrgWaitlistCount(null);
       return;
     }
     let active = true;
@@ -220,7 +236,7 @@ export default function OrganizationDetailPage() {
         if (active) setOrgWaitlistCount(list.length);
       })
       .catch(() => {
-        if (active) setOrgWaitlistCount(0);
+        if (active) setOrgWaitlistCount(null);
       });
     return () => {
       active = false;
@@ -290,101 +306,326 @@ export default function OrganizationDetailPage() {
     }
   };
 
-  if (error)
+  const handleCreatePelada = async (payload: CreatePeladaPayload) => {
+    try {
+      const newPelada = await endpoints.createPelada(payload);
+      navigate(`/peladas/${newPelada.id}/attendance`);
+    } catch (error: unknown) {
+      setCreateOpen(false);
+      setError(
+        getLocalizedErrorMessage(
+          error,
+          t,
+          "organizations.detail.error.create_pelada_failed",
+        ),
+      );
+    }
+  };
+
+  const groupsLink = (
+    <Button component={RouterLink} to="/groups" variant="contained">
+      {t("organizations.agenda.back_to_groups", "Ver meus grupos")}
+    </Button>
+  );
+  if (loadError)
     return (
-      <Container sx={{ mt: 4, px: { xs: 1, sm: 2 } }} disableGutters>
-        <Alert severity="error">{error}</Alert>
+      <Container sx={{ pt: 4 }}>
+        <EmptyState title={loadError} action={groupsLink} />
       </Container>
     );
   if (!org) return <Loading message={t("common.loading")} />;
 
-  return (
-    <Box
-      sx={{ width: "100%", bgcolor: "background.default", minHeight: "100vh" }}
+  const nextPelada = pickNextPelada(peladas);
+  const average = averageAttendance(Object.values(historyByPelada));
+  const canCreate = isAdmin && !org.is_blocked;
+  const createButton = canCreate && (
+    <Button
+      variant="contained"
+      startIcon={<AddIcon />}
+      onClick={() => setCreateOpen(true)}
+      data-testid="open-create-pelada"
+      data-analytics-id="open-create-pelada-btn"
     >
-      {org.is_blocked && (
-        <Alert
-          severity="warning"
-          data-testid="org-blocked-banner"
-          sx={{ mx: 2, mt: 2 }}
+      {t("organizations.detail.create_pelada", "Criar pelada")}
+    </Button>
+  );
+  const isMonthly =
+    currentPlayer?.member_type === "mensalista" ||
+    currentPlayer?.member_type === "mensalista_temporario";
+  const role = isAdmin
+    ? t("organizations.agenda.role_admin", "Você administra este grupo")
+    : currentPlayer?.member_type
+      ? t("organizations.agenda.role_member", "Você joga como {{type}}", {
+          type: t(
+            `common.member_types.${currentPlayer.member_type}`,
+            currentPlayer.member_type,
+          ).toLowerCase(),
+        })
+      : undefined;
+
+  const stats = [
+    {
+      key: "peladas",
+      label: t("organizations.agenda.stat_peladas", "Peladas"),
+      value: totalPeladas,
+    },
+    ...(players
+      ? [
+          {
+            key: "players",
+            label: t("organizations.agenda.stat_players", "No elenco"),
+            value: players.length,
+          },
+        ]
+      : []),
+    ...(average !== null
+      ? [
+          {
+            key: "average",
+            label: t("organizations.agenda.stat_average", "Presença média"),
+            value: average,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <>
+      <GroupTabsBar
+        orgId={orgId}
+        orgName={org.name}
+        active="agenda"
+        isAdmin={isAdmin}
+        featureFlags={featureFlags}
+      />
+      <Container sx={{ pb: { xs: 4, md: 8 } }}>
+        <PageHeader
+          underNav
+          title={org.name}
+          subtitle={role}
+          actions={
+            <>
+              {createButton}
+              {currentPlayer && !isAdmin && (
+                <>
+                  <IconButton
+                    onClick={(event) => setMenuAnchor(event.currentTarget)}
+                    aria-label={t(
+                      "organizations.detail.mobile.org_options",
+                      "Opções do grupo",
+                    )}
+                    aria-haspopup="menu"
+                    aria-expanded={Boolean(menuAnchor)}
+                    data-testid="org-menu-button"
+                    sx={{ mr: -1 }}
+                  >
+                    <MoreVertIcon />
+                  </IconButton>
+                  <Menu
+                    anchorEl={menuAnchor}
+                    open={Boolean(menuAnchor)}
+                    onClose={() => setMenuAnchor(null)}
+                  >
+                    <MenuItem
+                      data-testid="leave-org-button"
+                      data-analytics-id="leave-org-btn"
+                      onClick={() => {
+                        setMenuAnchor(null);
+                        setLeaveDialogOpen(true);
+                      }}
+                      sx={{ color: "error.main" }}
+                    >
+                      {t("organizations.detail.button.leave", "Sair do grupo")}
+                    </MenuItem>
+                  </Menu>
+                </>
+              )}
+            </>
+          }
+        />
+
+        {org.is_blocked && (
+          <Alert
+            severity="warning"
+            data-testid="org-blocked-banner"
+            sx={{ mb: 2.5 }}
+          >
+            {t(
+              "organizations.detail.blocked_warning",
+              "O administrador do sistema bloqueou este grupo. Não dá para criar novas peladas.",
+            )}
+          </Alert>
+        )}
+        {error && (
+          <Alert
+            severity="error"
+            onClose={() => setError(null)}
+            sx={{ mb: 2.5 }}
+          >
+            {error}
+          </Alert>
+        )}
+
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              md: "minmax(0, 1fr) 340px",
+            },
+            gap: { xs: 3, md: 4 },
+            alignItems: "start",
+          }}
         >
-          {t(
-            "organizations.detail.blocked_warning",
-            "Esta organização está bloqueada pelo administrador do sistema e não pode realizar novas peladas.",
-          )}
-        </Alert>
+          <Box sx={{ display: "grid", gap: 3, minWidth: 0 }}>
+            {nextPelada ? (
+              <NextPeladaCard pelada={nextPelada} />
+            ) : (
+              <Section>
+                <EmptyState
+                  title={t(
+                    "organizations.agenda.none_title",
+                    "Nenhuma pelada marcada",
+                  )}
+                  description={
+                    canCreate
+                      ? t(
+                          "organizations.agenda.none_admin",
+                          "Crie a próxima e a lista de presença abre na hora.",
+                        )
+                      : t(
+                          "organizations.agenda.none_member",
+                          "Quando a próxima for criada, ela aparece aqui.",
+                        )
+                  }
+                />
+              </Section>
+            )}
+            <GroupAgenda
+              peladas={peladas}
+              nextId={nextPelada?.id}
+              total={totalPeladas}
+              historyByPelada={historyByPelada}
+              onDelete={
+                isAdmin
+                  ? (pelada) => {
+                      setPeladaToDelete(pelada);
+                      setDeleteDialogOpen(true);
+                    }
+                  : undefined
+              }
+              onLoadMore={handleLoadMore}
+            />
+          </Box>
+
+          <Box sx={{ display: "grid", gap: 3, minWidth: 0 }}>
+            <Section
+              flush
+              title={t(
+                "organizations.agenda.numbers_title",
+                "O grupo em números",
+              )}
+            >
+              <StatStrip items={stats} />
+              {orgWaitlistCount !== null && (
+                <Box
+                  component={RouterLink}
+                  to={`/organizations/${orgId}/management?tab=waitlist`}
+                  data-testid="org-waitlist-link"
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 2,
+                    minHeight: 48,
+                    px: 1.5,
+                    borderTop: "1px solid",
+                    borderColor: "divider",
+                    color: "text.primary",
+                    textDecoration: "none",
+                    "&:hover": { bgcolor: "action.hover" },
+                    "&:focus-visible": { outlineOffset: "-2px" },
+                  }}
+                >
+                  <span>
+                    {t(
+                      "organizations.agenda.waitlist_link",
+                      "Fila para mensalista",
+                    )}
+                  </span>
+                  <strong>{orgWaitlistCount}</strong>
+                </Box>
+              )}
+            </Section>
+
+            {!isAdmin && (
+              <SeasonLeaders
+                orgId={orgId}
+                stats={memberStats}
+                userId={user?.id}
+              />
+            )}
+
+            {currentPlayer && !isMonthly && waitlistStatus && (
+              <Section
+                title={t(
+                  "organizations.agenda.monthly_title",
+                  "Virar mensalista",
+                )}
+              >
+                {waitlistStatus.in_queue ? (
+                  <>
+                    <Typography data-testid="waitlist-in-queue-badge">
+                      {t("organizations.detail.waitlist.in_queue_badge")}
+                    </Typography>
+                    <Button
+                      variant="outlined"
+                      disabled={waitlistLoading}
+                      onClick={() => setLeaveWaitlistConfirmOpen(true)}
+                      data-testid="leave-waitlist-button"
+                      sx={{ mt: 1.5 }}
+                    >
+                      {t("organizations.detail.waitlist.leave_button")}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "text.secondary" }}
+                    >
+                      {t(
+                        "organizations.agenda.monthly_desc",
+                        "Mensalistas têm prioridade na lista. Entre na fila e a administração chama quando abrir vaga.",
+                      )}
+                    </Typography>
+                    <Button
+                      variant="outlined"
+                      disabled={waitlistLoading}
+                      onClick={handleJoinWaitlist}
+                      data-testid="join-waitlist-button"
+                      sx={{ mt: 1.5 }}
+                    >
+                      {t("organizations.detail.waitlist.candidate_button")}
+                    </Button>
+                  </>
+                )}
+              </Section>
+            )}
+          </Box>
+        </Box>
+      </Container>
+
+      {canCreate && (
+        <CreatePeladaDialog
+          open={createOpen}
+          org={org}
+          defaultDate={suggestNextDate(peladas)}
+          onClose={() => setCreateOpen(false)}
+          onCreate={handleCreatePelada}
+        />
       )}
 
-      {isDesktop ? (
-        <OrganizationDetailDesktopView
-          org={org}
-          peladas={peladas}
-          totalPeladas={totalPeladas}
-          isAdmin={isAdmin}
-          playersCount={playersCount}
-          waitlistCount={orgWaitlistCount}
-          historyByPelada={historyByPelada}
-          currentPlayer={currentPlayer}
-          waitlistStatus={waitlistStatus}
-          waitlistLoading={waitlistLoading}
-          featureFlags={featureFlags}
-          onJoinWaitlist={handleJoinWaitlist}
-          onLeaveWaitlist={() => setLeaveWaitlistConfirmOpen(true)}
-          onLeaveOrg={() => setLeaveDialogOpen(true)}
-          onCreatePeladaSuccess={fetchPeladas}
-          onCreatePeladaQuick={async (data) => {
-            const scheduledAt = new Date(
-              `${data.date}T${data.time}:00`,
-            ).toISOString();
-            const newPelada = await endpoints.createPelada({
-              organization_id: orgId,
-              scheduled_at: scheduledAt,
-              max_players: data.maxPlayers,
-              location: data.location || undefined,
-              notify_casual_players: true,
-            });
-            await fetchPeladas();
-            navigate(`/peladas/${newPelada.id}/attendance`);
-          }}
-        />
-      ) : (
-        <OrganizationDetailMobileView
-          org={org}
-          peladas={peladas}
-          totalPeladas={totalPeladas}
-          historyByPelada={historyByPelada}
-          players={players}
-          isAdmin={isAdmin}
-          featureFlags={featureFlags}
-          waitlistStatus={waitlistStatus}
-          waitlistLoading={waitlistLoading}
-          currentPlayer={currentPlayer}
-          currentUser={user}
-          memberStats={memberStats}
-          onJoinWaitlist={handleJoinWaitlist}
-          onLeaveWaitlist={() => setLeaveWaitlistConfirmOpen(true)}
-          onCreatePelada={async (payload) => {
-            try {
-              const newPelada = await endpoints.createPelada(payload);
-              navigate(`/peladas/${newPelada.id}/attendance`);
-            } catch (error: unknown) {
-              const message =
-                error instanceof Error
-                  ? error.message
-                  : t("organizations.detail.error.create_pelada_failed");
-              setError(message);
-            }
-          }}
-          onDeletePelada={(pelada) => {
-            setPeladaToDelete(pelada);
-            setDeleteDialogOpen(true);
-          }}
-          onLeaveOrg={() => setLeaveDialogOpen(true)}
-          onLoadMore={handleLoadMore}
-        />
-      )}
-
-      {/* Confirmation Dialog */}
       <Dialog
         open={leaveDialogOpen}
         onClose={() => !isLeaving && setLeaveDialogOpen(false)}
@@ -438,11 +679,14 @@ export default function OrganizationDetailPage() {
               setDeleteDialogOpen(false);
               fetchPeladas();
             } catch (error: unknown) {
-              const message =
-                error instanceof Error
-                  ? error.message
-                  : t("organizations.detail.error.delete_pelada_failed");
-              setError(message);
+              setDeleteDialogOpen(false);
+              setError(
+                getLocalizedErrorMessage(
+                  error,
+                  t,
+                  "organizations.detail.error.delete_pelada_failed",
+                ),
+              );
             } finally {
               setIsDeleting(false);
             }
@@ -459,6 +703,6 @@ export default function OrganizationDetailPage() {
         onConfirm={handleLeaveWaitlist}
         onClose={() => setLeaveWaitlistConfirmOpen(false)}
       />
-    </Box>
+    </>
   );
 }

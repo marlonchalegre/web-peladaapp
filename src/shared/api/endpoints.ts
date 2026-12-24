@@ -33,6 +33,7 @@ import type {
   VotingResults,
   VotingStatus,
   WeeklyPresence,
+  YearReview,
 } from "./types";
 
 export * from "./types";
@@ -512,6 +513,8 @@ export function createApi(client: ApiClient) {
         `/api/user/${userId}/profile-dashboard`,
         { year: year ?? 0 },
       ),
+    getYearReview: (userId: string, year: number) =>
+      client.get<YearReview>(`/api/user/${userId}/year-review/${year}`),
     searchUsers: (query: string, page: number = 1, perPage: number = 20) =>
       client.getPaginated<User[]>("/api/users/search", {
         q: query,

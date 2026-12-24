@@ -31,6 +31,7 @@ const { mockApiClient, mockApi } = vi.hoisted(() => ({
   },
   mockApi: {
     getPeladaFullDetails: vi.fn(),
+    getOrganizationFinance: vi.fn(),
     beginPelada: vi.fn(),
     closePelada: vi.fn(),
     deletePelada: vi.fn(),
@@ -167,16 +168,18 @@ describe("usePeladaDetail", () => {
     );
   });
 
-  it("should handle handleMarkPaid successfully", async () => {
+  it("records the daily fee the group charges, not R$ 0", async () => {
     const { result } = renderHook(() => usePeladaDetail(peladaId), {
       wrapper: MemoryRouter,
     });
     await waitFor(() => expect(result.current.pelada).not.toBe(null), {
       timeout: 2000,
     });
+    mockApi.getOrganizationFinance.mockResolvedValue({ diarista_price: 20 });
     await act(async () => {
-      await result.current.handleMarkPaid("pl1", 20);
+      await result.current.handleMarkPaid("pl1");
     });
+    expect(mockApi.getOrganizationFinance).toHaveBeenCalledWith("org1");
     expect(mockApi.addTransaction).toHaveBeenCalledWith(
       "org1",
       expect.objectContaining({ player_id: "pl1", amount: 20 }),
@@ -842,7 +845,7 @@ describe("usePeladaDetail", () => {
     mockApi.addTransaction.mockRejectedValueOnce("Payment Error");
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     await act(async () => {
-      await result.current.handleMarkPaid("pl1", 10);
+      await result.current.handleMarkPaid("pl1");
     });
     expect(result.current.error).toBe(
       "organizations.management.finance.transactions.error.add_failed",
@@ -865,7 +868,7 @@ describe("usePeladaDetail", () => {
     await waitFor(() => expect(result.current.pelada).toBeNull());
 
     await act(async () => {
-      await result.current.handleMarkPaid("pl1", 20);
+      await result.current.handleMarkPaid("pl1");
     });
     expect(mockApi.addTransaction).not.toHaveBeenCalled();
 

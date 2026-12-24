@@ -1,5 +1,12 @@
+import { StrictMode } from "react";
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import PeladaFormatPage from "./PeladaFormatPage";
 import { api } from "../../../shared/api/client";
@@ -35,6 +42,44 @@ vi.mock("react-i18next", () => ({
 describe("PeladaFormatPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("keeps the chosen format when a superseded load answers late", async () => {
+    const answers: ((value: unknown) => void)[] = [];
+    (api.get as Mock).mockImplementation(
+      () => new Promise((resolve) => answers.push(resolve)),
+    );
+    const details = {
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        is_admin: true,
+        format: "round_robin",
+        format_config: {},
+      },
+      teams: [],
+    };
+
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={["/peladas/1/format"]}>
+          <Routes>
+            <Route path="/peladas/:id/format" element={<PeladaFormatPage />} />
+          </Routes>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    await waitFor(() => expect(answers).toHaveLength(2));
+
+    await act(async () => answers[1](details));
+    fireEvent.click(screen.getByTestId("format-option-winner_stays_on"));
+    await act(async () => answers[0](details));
+
+    expect(screen.getByTestId("format-option-winner_stays_on")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
   it("pre-fills organization default format and saves format on next", async () => {

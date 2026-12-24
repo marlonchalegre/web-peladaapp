@@ -39,4 +39,9 @@ i18n
     load: "currentOnly",
   });
 
+// Screen readers and hyphenation follow the language on screen.
+i18n.on("languageChanged", (language) => {
+  document.documentElement.lang = language;
+});
+
 export default i18n;

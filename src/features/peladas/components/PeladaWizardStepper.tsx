@@ -1,5 +1,6 @@
-import { Paper, Stepper, Step, StepButton } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { Box } from "@mui/material";
+import CheckIcon from "@mui/icons-material/Check";
+import { Link as RouterLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 export interface PeladaWizardStepperProps {
@@ -7,63 +8,89 @@ export interface PeladaWizardStepperProps {
   activeStep: 0 | 1 | 2 | 3;
 }
 
+/** The four steps to start a pelada, slim enough to sit above any of them. */
 export default function PeladaWizardStepper({
   peladaId,
   activeStep,
 }: PeladaWizardStepperProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const base = `/peladas/${peladaId}`;
 
   const steps = [
     {
-      label: t("peladas.wizard.step_format", "1. Formato"),
-      path: `/peladas/${peladaId}/format`,
+      label: t("peladas.wizard.step_format", "Formato"),
+      path: `${base}/format`,
       testId: "wizard-step-format",
     },
     {
-      label: t("peladas.wizard.step_teams", "2. Times"),
-      path: `/peladas/${peladaId}`,
+      label: t("peladas.wizard.step_teams", "Times"),
+      path: base,
       testId: "wizard-step-teams",
     },
     {
-      label: t("peladas.wizard.step_schedule", "3. Partidas"),
-      path: `/peladas/${peladaId}/build-schedule`,
+      label: t("peladas.wizard.step_schedule", "Partidas"),
+      path: `${base}/build-schedule`,
       testId: "wizard-step-schedule",
     },
     {
-      label: t("peladas.wizard.step_summary", "4. Resumo e Iniciar"),
-      path: `/peladas/${peladaId}/summary`,
+      label: t("peladas.wizard.step_summary", "Início"),
+      path: `${base}/summary`,
       testId: "wizard-step-summary",
     },
   ];
 
   return (
-    <Paper
-      variant="outlined"
+    <Box
+      component="ol"
       data-testid="pelada-wizard-stepper"
+      aria-label={t(
+        "peladas.wizard.aria_label",
+        "Passos para iniciar a pelada",
+      )}
       sx={{
-        p: { xs: 1.5, sm: 2 },
-        mb: 3,
-        borderRadius: 4,
-        bgcolor: "background.paper",
+        listStyle: "none",
+        m: 0,
+        p: 0,
+        mb: { xs: 2, md: 3 },
+        display: "grid",
+        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+        gap: { xs: 0.75, md: 1.5 },
       }}
     >
-      <Stepper nonLinear activeStep={activeStep} alternativeLabel>
-        {steps.map((step, index) => (
-          <Step key={step.path} completed={index < activeStep}>
-            <StepButton
+      {steps.map((step, index) => {
+        const isActive = index === activeStep;
+        const isDone = index < activeStep;
+        return (
+          <li key={step.path}>
+            <Box
+              component={RouterLink}
+              to={step.path}
               data-testid={step.testId}
-              onClick={() => {
-                if (index !== activeStep) {
-                  navigate(step.path);
-                }
+              aria-current={isActive ? "step" : undefined}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 0.5,
+                minHeight: 44,
+                borderTop: "4px solid",
+                borderColor: isActive || isDone ? "primary.main" : "divider",
+                fontSize: { xs: "0.8125rem", md: "0.9375rem" },
+                fontWeight: isActive ? 700 : 500,
+                color: isActive ? "text.primary" : "text.secondary",
+                textDecoration: "none",
+                "&:hover": { color: "text.primary" },
               }}
             >
+              {isDone ? (
+                <CheckIcon sx={{ fontSize: 16, color: "primary.main" }} />
+              ) : (
+                <span>{index + 1}.</span>
+              )}
               {step.label}
-            </StepButton>
-          </Step>
-        ))}
-      </Stepper>
-    </Paper>
+            </Box>
+          </li>
+        );
+      })}
+    </Box>
   );
 }

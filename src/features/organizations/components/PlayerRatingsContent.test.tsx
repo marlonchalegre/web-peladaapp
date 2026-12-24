@@ -62,18 +62,21 @@ describe("PlayerRatingsContent", () => {
     expect(screen.getByText("Charlie")).toBeDefined();
   });
 
-  it("updates player rating", async () => {
+  it("saves the rating once, when the person leaves the field", async () => {
     render(<PlayerRatingsContent {...defaultProps} />);
 
     const aliceRatingInput = screen
       .getByTestId("rating-input-1")
       .querySelector("input")!;
+    fireEvent.change(aliceRatingInput, { target: { value: "8" } });
     fireEvent.change(aliceRatingInput, { target: { value: "8.5" } });
+    expect(defaultProps.onUpdateSuccess).not.toHaveBeenCalled();
 
+    fireEvent.blur(aliceRatingInput);
     await waitFor(() => {
-      expect(screen.getByText("8.5")).toBeDefined();
+      expect(defaultProps.onUpdateSuccess).toHaveBeenCalledTimes(1);
     });
-    expect(defaultProps.onUpdateSuccess).toHaveBeenCalled();
+    expect(aliceRatingInput).toHaveValue(8.5);
   });
 
   it("filters players by name", () => {

@@ -60,17 +60,17 @@ describe("MembersSection", () => {
   it("renders the members list with positions and usernames", () => {
     render(<MembersSection {...defaultProps} />);
     expect(screen.getByText("Alice")).toBeDefined();
-    expect(screen.getByText("@alice")).toBeDefined();
+    expect(screen.getByText(/@alice/)).toBeDefined();
     expect(screen.queryByText("+5581991695823")).toBeNull();
-    expect(screen.getByText("common.positions.striker")).toBeDefined();
+    expect(screen.getByText(/common\.positions\.striker/)).toBeDefined();
 
     expect(screen.getByText("Bob")).toBeDefined();
-    expect(screen.getByText("@bob")).toBeDefined();
-    expect(screen.getByText("common.positions.goalkeeper")).toBeDefined();
+    expect(screen.getByText(/@bob/)).toBeDefined();
+    expect(screen.getByText(/common\.positions\.goalkeeper/)).toBeDefined();
 
     expect(screen.getByText("Charlie")).toBeDefined();
-    expect(screen.getByText("@charlie")).toBeDefined();
-    expect(screen.getByText("common.positions.defender")).toBeDefined();
+    expect(screen.getByText(/@charlie/)).toBeDefined();
+    expect(screen.getByText(/common\.positions\.defender/)).toBeDefined();
 
     // Verify email is NOT rendered
     expect(screen.queryByText("alice@example.com")).toBeNull();
@@ -133,9 +133,9 @@ describe("MembersSection", () => {
 
   it("calls onRemovePlayer when delete button is clicked", () => {
     render(<MembersSection {...defaultProps} />);
-    const deleteButtons = screen
-      .getAllByRole("button")
-      .filter((b) => b.querySelector('svg[data-testid="DeleteIcon"]'));
+    const deleteButtons = screen.getAllByLabelText(
+      "organizations.management.members.remove",
+    );
 
     fireEvent.click(deleteButtons[0]);
     expect(defaultProps.onRemovePlayer).toHaveBeenCalledWith(mockPlayers[0].id);
@@ -216,5 +216,13 @@ describe("MembersSection", () => {
         "organizations.management.member_type.diarista_temporario",
       ),
     ).toBeDefined();
+  });
+
+  it("shows the member type as text to members", () => {
+    render(<MembersSection {...defaultProps} isAdmin={false} />);
+    expect(screen.queryByTestId("member-type-select-101")).toBeNull();
+    expect(
+      screen.getAllByText(/member_type\.convidado/).length,
+    ).toBeGreaterThan(0);
   });
 });

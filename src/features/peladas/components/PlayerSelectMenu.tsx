@@ -39,7 +39,7 @@ export default function PlayerSelectMenu({
     } else if (player.user_position) {
       key = player.user_position.toLowerCase();
     }
-    return t(`common.positions.${key}`).toUpperCase();
+    return t(`common.positions.${key}`);
   };
 
   const filteredPlayers = useMemo(() => {
@@ -101,7 +101,7 @@ export default function PlayerSelectMenu({
                         sx={{
                           width: 40,
                           height: 40,
-                          fontSize: "0.9rem",
+                          fontSize: "0.875rem",
                           fontWeight: "bold",
                         }}
                         fallbackText={name.substring(0, 2).toUpperCase()}
@@ -115,7 +115,7 @@ export default function PlayerSelectMenu({
 
                         secondary: {
                           sx: {
-                            fontSize: "0.7rem",
+                            fontSize: "0.75rem",
                             fontWeight: "bold",
                             color: "primary.main",
                           },

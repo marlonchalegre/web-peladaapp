@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import CaptainDraftDialog from "./CaptainDraftDialog";
 import type { Team } from "../../../shared/api/types";
-import type { PlayerWithUser } from "./TeamsSection";
+import type { PlayerWithUser } from "./teams/types";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({

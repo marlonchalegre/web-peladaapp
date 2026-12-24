@@ -43,8 +43,8 @@ describe("OrganizationDetailPage", () => {
     vi.clearAllMocks();
   });
 
-  const openOrgMenu = () => {
-    fireEvent.click(screen.getByTestId("org-menu-button"));
+  const openOrgMenu = async () => {
+    fireEvent.click(await screen.findByTestId("org-menu-button"));
   };
 
   it("renders organization details and paginated peladas", async () => {
@@ -91,8 +91,9 @@ describe("OrganizationDetailPage", () => {
       expect(items.length).toBeGreaterThan(0);
     });
 
-    // The mobile agenda paginates with a compact "1–N de TOTAL" label.
-    expect(screen.getByText(/1–2 de 25/)).toBeInTheDocument();
+    expect(
+      screen.getByText("organizations.agenda.showing"),
+    ).toBeInTheDocument();
   });
 
   it("loads more peladas when tapping ver mais", async () => {
@@ -185,11 +186,7 @@ describe("OrganizationDetailPage", () => {
       </LocalizationProvider>,
     );
 
-    await waitFor(() => {
-      expect(
-        screen.getByText("organizations.detail.section.new_pelada"),
-      ).toBeInTheDocument();
-    });
+    fireEvent.click(await screen.findByTestId("open-create-pelada"));
 
     // Fill and submit form
     // The form is in CreatePeladaForm component
@@ -222,6 +219,10 @@ describe("OrganizationDetailPage", () => {
 
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/organizations/2") return Promise.resolve(mockOrg);
+      if (path === "/api/organizations/2/players")
+        return Promise.resolve([
+          { id: "p1", user_id: "1", member_type: "mensalista" },
+        ]);
       if (path === "/api/organizations/2/admins") return Promise.resolve([]); // Not an admin
       return Promise.reject(new Error(`Not found: ${path}`));
     });
@@ -250,7 +251,7 @@ describe("OrganizationDetailPage", () => {
     });
 
     // Button should be present for non-admins
-    openOrgMenu();
+    await openOrgMenu();
     const leaveButton = screen.getByTestId("leave-org-button");
     expect(leaveButton).toBeInTheDocument();
 
@@ -331,6 +332,10 @@ describe("OrganizationDetailPage", () => {
 
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/organizations/2") return Promise.resolve(mockOrg);
+      if (path === "/api/organizations/2/players")
+        return Promise.resolve([
+          { id: "p1", user_id: "1", member_type: "mensalista" },
+        ]);
       if (path === "/api/organizations/2/admins") return Promise.resolve([]);
       return Promise.reject(new Error(`Not found: ${path}`));
     });
@@ -358,7 +363,7 @@ describe("OrganizationDetailPage", () => {
       expect(screen.getAllByText("Non-Admin Org").length).toBeGreaterThan(0);
     });
 
-    openOrgMenu();
+    await openOrgMenu();
     const leaveButton = screen.getByTestId("leave-org-button");
     fireEvent.click(leaveButton);
 
@@ -391,6 +396,10 @@ describe("OrganizationDetailPage", () => {
 
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/organizations/2") return Promise.resolve(mockOrg);
+      if (path === "/api/organizations/2/players")
+        return Promise.resolve([
+          { id: "p1", user_id: "1", member_type: "mensalista" },
+        ]);
       if (path === "/api/organizations/2/admins") return Promise.resolve([]);
       return Promise.reject(new Error(`Not found: ${path}`));
     });
@@ -418,7 +427,7 @@ describe("OrganizationDetailPage", () => {
       expect(screen.getAllByText("Non-Admin Org").length).toBeGreaterThan(0);
     });
 
-    openOrgMenu();
+    await openOrgMenu();
     const leaveButton = screen.getByTestId("leave-org-button");
     fireEvent.click(leaveButton);
 
@@ -447,6 +456,10 @@ describe("OrganizationDetailPage", () => {
 
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/organizations/2") return Promise.resolve(mockOrg);
+      if (path === "/api/organizations/2/players")
+        return Promise.resolve([
+          { id: "p1", user_id: "1", member_type: "mensalista" },
+        ]);
       if (path === "/api/organizations/2/admins") return Promise.resolve([]);
       return Promise.reject(new Error(`Not found: ${path}`));
     });
@@ -474,7 +487,7 @@ describe("OrganizationDetailPage", () => {
       expect(screen.getAllByText("Non-Admin Org").length).toBeGreaterThan(0);
     });
 
-    openOrgMenu();
+    await openOrgMenu();
     const leaveButton = screen.getByTestId("leave-org-button");
     fireEvent.click(leaveButton);
 
@@ -535,11 +548,7 @@ describe("OrganizationDetailPage", () => {
       </LocalizationProvider>,
     );
 
-    await waitFor(() => {
-      expect(
-        screen.getByText("organizations.detail.section.new_pelada"),
-      ).toBeInTheDocument();
-    });
+    fireEvent.click(await screen.findByTestId("open-create-pelada"));
 
     const createButton = screen.getByText("organizations.form.pelada.submit");
     fireEvent.click(createButton);
@@ -591,10 +600,8 @@ describe("OrganizationDetailPage", () => {
       expect(screen.getAllByText("Test Org").length).toBeGreaterThan(0);
     });
 
-    const deleteBtn = screen.getByLabelText(
-      "organizations.peladas.aria.delete",
-    );
-    fireEvent.click(deleteBtn);
+    fireEvent.click(await screen.findByTestId("pelada-menu-10"));
+    fireEvent.click(screen.getByTestId("delete-pelada-10"));
 
     const confirmBtn = await screen.findByTestId("confirm-delete-pelada-btn");
     fireEvent.click(confirmBtn);
@@ -649,10 +656,8 @@ describe("OrganizationDetailPage", () => {
       expect(screen.getAllByText("Test Org").length).toBeGreaterThan(0);
     });
 
-    const deleteBtn = screen.getByLabelText(
-      "organizations.peladas.aria.delete",
-    );
-    fireEvent.click(deleteBtn);
+    fireEvent.click(await screen.findByTestId("pelada-menu-10"));
+    fireEvent.click(screen.getByTestId("delete-pelada-10"));
 
     const confirmBtn = await screen.findByTestId("confirm-delete-pelada-btn");
     fireEvent.click(confirmBtn);
@@ -735,6 +740,10 @@ describe("OrganizationDetailPage", () => {
 
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/organizations/2") return Promise.resolve(mockOrg);
+      if (path === "/api/organizations/2/players")
+        return Promise.resolve([
+          { id: "p1", user_id: "1", member_type: "mensalista" },
+        ]);
       if (path === "/api/organizations/2/admins") return Promise.resolve([]);
       return Promise.reject(new Error("Not found"));
     });
@@ -765,7 +774,7 @@ describe("OrganizationDetailPage", () => {
     });
 
     // Open leave dialog
-    openOrgMenu();
+    await openOrgMenu();
     fireEvent.click(screen.getByTestId("leave-org-button"));
     await waitFor(() => {
       expect(
@@ -829,7 +838,8 @@ describe("OrganizationDetailPage", () => {
 
     await waitFor(() => {
       const statsBtn = screen.getByTestId("org-statistics-button");
-      expect(statsBtn).toBeDisabled();
+      expect(statsBtn).toHaveAttribute("aria-disabled", "true");
+      expect(statsBtn).not.toHaveAttribute("href");
     });
   });
 
@@ -871,7 +881,7 @@ describe("OrganizationDetailPage", () => {
 
     await waitFor(() => {
       const statsBtn = screen.getByTestId("org-statistics-button");
-      expect(statsBtn).toBeEnabled();
+      expect(statsBtn).toHaveAttribute("href", "/organizations/1/statistics");
     });
   });
 
@@ -1029,73 +1039,6 @@ describe("OrganizationDetailPage", () => {
       expect(
         screen.queryByTestId("waitlist-in-queue-badge"),
       ).not.toBeInTheDocument();
-    });
-  });
-
-  it("renders desktop 4b layout when viewport is md or larger", async () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-
-    const mockOrg = { id: "1", name: "Test Org", owner_id: "1" };
-    const mockPeladas = {
-      data: [{ id: "1", organization_id: "1", status: "open" }],
-      total: 1,
-      page: 1,
-      perPage: 10,
-      totalPages: 1,
-    };
-
-    (api.get as Mock).mockImplementation((path: string) => {
-      if (path === "/api/organizations/1") return Promise.resolve(mockOrg);
-      if (path === "/api/organizations/1/admins") return Promise.resolve([]);
-      if (path === "/api/organizations/1/feature-flags")
-        return Promise.resolve({});
-      if (path === "/api/organizations/1/players") return Promise.resolve([]);
-      return Promise.reject(new Error(`Not found: ${path}`));
-    });
-    (api.getPaginated as Mock).mockImplementation((path: string) => {
-      if (path === "/api/organizations/1/peladas")
-        return Promise.resolve(mockPeladas);
-      return Promise.reject(new Error("Not found"));
-    });
-
-    render(
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <MemoryRouter initialEntries={["/organizations/1"]}>
-          <Routes>
-            <Route
-              path="/organizations/:id"
-              element={<OrganizationDetailPage />}
-            />
-          </Routes>
-        </MemoryRouter>
-      </LocalizationProvider>,
-    );
-
-    await waitFor(() => {
-      expect(
-        screen.getByText("organizations.detail.group_agenda"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("organizations.detail.new_pelada"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("organizations.detail.peladas_count"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("organizations.detail.avg_attendance"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("organizations.detail.in_waitlist"),
-      ).toBeInTheDocument();
     });
   });
 });

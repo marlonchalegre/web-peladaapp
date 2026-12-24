@@ -329,7 +329,7 @@ describe("UserProfilePage", () => {
     const file = new File(["a".repeat(3 * 1024 * 1024)], "avatar.png", {
       type: "image/png",
     });
-    const label = screen.getByLabelText("upload picture");
+    const label = screen.getByLabelText("user.profile.button.upload_avatar");
     const input = label.querySelector("input")!;
     Object.defineProperty(input, "files", {
       value: [file],
@@ -362,7 +362,7 @@ describe("UserProfilePage", () => {
     const file = new File(["avatar-content"], "avatar.png", {
       type: "image/png",
     });
-    const label = screen.getByLabelText("upload picture");
+    const label = screen.getByLabelText("user.profile.button.upload_avatar");
     const input = label.querySelector("input")!;
     Object.defineProperty(input, "files", {
       value: [file],
@@ -398,7 +398,7 @@ describe("UserProfilePage", () => {
     const file = new File(["avatar-content"], "avatar.png", {
       type: "image/png",
     });
-    const label = screen.getByLabelText("upload picture");
+    const label = screen.getByLabelText("user.profile.button.upload_avatar");
     const input = label.querySelector("input")!;
     Object.defineProperty(input, "files", {
       value: [file],
@@ -434,7 +434,9 @@ describe("UserProfilePage", () => {
       expect(screen.getByDisplayValue("Test User")).toBeInTheDocument(),
     );
 
-    const deleteButton = screen.getByLabelText("delete picture");
+    const deleteButton = screen.getByLabelText(
+      "user.profile.button.delete_avatar",
+    );
     await act(async () => {
       fireEvent.click(deleteButton);
     });
@@ -469,7 +471,9 @@ describe("UserProfilePage", () => {
       expect(screen.getByDisplayValue("Test User")).toBeInTheDocument(),
     );
 
-    const deleteButton = screen.getByLabelText("delete picture");
+    const deleteButton = screen.getByLabelText(
+      "user.profile.button.delete_avatar",
+    );
     await act(async () => {
       fireEvent.click(deleteButton);
     });
@@ -622,7 +626,7 @@ describe("UserProfilePage", () => {
     consoleSpy.mockRestore();
   });
 
-  it("updates username correctly on change and handles cancel button click navigation", async () => {
+  it("updates username correctly on change and leaves the form on cancel", async () => {
     (getUser as Mock).mockResolvedValue(defaultUser);
     render(
       <MemoryRouter>
@@ -639,7 +643,8 @@ describe("UserProfilePage", () => {
 
     const cancelButton = screen.getByText("common.cancel");
     fireEvent.click(cancelButton);
-    expect(mockNavigate).toHaveBeenCalledWith("/home");
+    expect(screen.getByText("user.profile.title")).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it("closes the delete account dialog when onClose is triggered on the Dialog component", async () => {
@@ -714,7 +719,7 @@ describe("UserProfilePage", () => {
     });
   });
 
-  it("toggles between MINHA FICHA view mode and edit form mode when edit button is clicked", async () => {
+  it("toggles between the profile and the edit form and edit form mode when edit button is clicked", async () => {
     (getUser as Mock).mockResolvedValue(defaultUser);
 
     render(
@@ -724,7 +729,7 @@ describe("UserProfilePage", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("MINHA FICHA")).toBeInTheDocument();
+      expect(screen.getByText("user.profile.title")).toBeInTheDocument();
       expect(screen.getByTestId("edit-profile-button")).toHaveTextContent(
         "common.edit",
       );
@@ -733,15 +738,15 @@ describe("UserProfilePage", () => {
     // Click edit button to enter edit mode
     fireEvent.click(screen.getByTestId("edit-profile-button"));
 
-    expect(screen.getByText("EDITAR PERFIL")).toBeInTheDocument();
+    expect(screen.getByText("user.profile.edit_title")).toBeInTheDocument();
     expect(screen.getByTestId("edit-profile-button")).toHaveTextContent(
-      "common.cancel",
+      "user.profile.back_to_view",
     );
 
     // Click cancel button to return to view mode
     fireEvent.click(screen.getByTestId("edit-profile-button"));
 
-    expect(screen.getByText("MINHA FICHA")).toBeInTheDocument();
+    expect(screen.getByText("user.profile.title")).toBeInTheDocument();
     expect(screen.getByTestId("edit-profile-button")).toHaveTextContent(
       "common.edit",
     );
@@ -790,7 +795,7 @@ describe("UserProfilePage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("MINHA FICHA")).toBeInTheDocument();
+      expect(screen.getByText("user.profile.title")).toBeInTheDocument();
     });
   });
 
@@ -813,7 +818,7 @@ describe("UserProfilePage", () => {
 
     // The page still renders in view mode despite the dashboard error.
     await waitFor(() => {
-      expect(screen.getByText("MINHA FICHA")).toBeInTheDocument();
+      expect(screen.getByText("user.profile.title")).toBeInTheDocument();
     });
     expect(
       screen.queryByText("user.profile.error.load_failed"),
@@ -833,36 +838,12 @@ describe("UserProfilePage", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("MINHA FICHA")).toBeInTheDocument();
+      expect(screen.getByText("user.profile.title")).toBeInTheDocument();
     });
 
     const secureAvatars = screen.getAllByTestId("secure-avatar");
     expect(secureAvatars.length).toBeGreaterThan(0);
     expect(secureAvatars[0]).toBeInTheDocument();
-  });
-
-  it("renders theme toggle button in mobile view and triggers toggleTheme on click", async () => {
-    const mockToggleTheme = vi.fn();
-    (getUser as Mock).mockResolvedValue(defaultUser);
-
-    render(
-      <MemoryRouter>
-        <ThemeContext.Provider
-          value={{ mode: "light", toggleTheme: mockToggleTheme }}
-        >
-          <UserProfilePage />
-        </ThemeContext.Provider>
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText("MINHA FICHA")).toBeInTheDocument();
-    });
-
-    const toggleBtn = screen.getByTestId("profile-theme-toggle");
-    expect(toggleBtn).toBeInTheDocument();
-    fireEvent.click(toggleBtn);
-    expect(mockToggleTheme).toHaveBeenCalledTimes(1);
   });
 
   it("renders dark mode switch in edit mode and toggles theme", async () => {

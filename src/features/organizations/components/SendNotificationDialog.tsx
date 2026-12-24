@@ -227,38 +227,14 @@ export default function SendNotificationDialog({
   const wahaEnabled = organization?.waha_enabled;
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-      slotProps={{
-        paper: {
-          sx: {
-            borderRadius: "16px",
-            boxShadow:
-              theme.palette.mode === "dark"
-                ? "0 8px 32px 0 rgba(0, 0, 0, 0.4)"
-                : "0 8px 32px 0 rgba(31, 38, 135, 0.08)",
-            border: `1px solid ${theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)"}`,
-          },
-        },
-      }}
-    >
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1.5,
-          fontWeight: 700,
-          background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.05)} 0%, ${alpha(theme.palette.secondary.main, 0.05)} 100%)`,
-          borderBottom: `1px solid ${theme.palette.divider}`,
-          py: 2.5,
-        }}
+        component="div"
+        sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
       >
         <WhatsAppIcon color="success" sx={{ fontSize: 28 }} />
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          <Typography component="h2" variant="h6">
             {t(
               "organizations.management.notifications.title",
               "Comunicações WhatsApp",
@@ -270,9 +246,9 @@ export default function SendNotificationDialog({
         </Box>
       </DialogTitle>
 
-      <DialogContent sx={{ py: 3, px: 3 }}>
+      <DialogContent>
         {!wahaEnabled && (
-          <Alert severity="warning" sx={{ mb: 3, borderRadius: "10px" }}>
+          <Alert severity="warning" sx={{ mb: 3 }}>
             {t(
               "organizations.management.notifications.waha_disabled_warning",
               "Atenção: A integração com o WhatsApp (WAHA) não está habilitada nas configurações desta organização. As mensagens não serão entregues até que as comunicações WAHA estejam configuradas e ativas.",
@@ -350,11 +326,6 @@ export default function SendNotificationDialog({
                   </span>
                 </Box>
               }
-              slotProps={{
-                input: {
-                  sx: { borderRadius: "10px" },
-                },
-              }}
             />
           </Box>
         ) : (
@@ -366,11 +337,7 @@ export default function SendNotificationDialog({
               )}
             </Typography>
 
-            {peladasError && (
-              <Alert severity="error" sx={{ borderRadius: "8px" }}>
-                {peladasError}
-              </Alert>
-            )}
+            {peladasError && <Alert severity="error">{peladasError}</Alert>}
 
             <FormControl fullWidth variant="outlined">
               <InputLabel id="notification-type-label">
@@ -389,7 +356,7 @@ export default function SendNotificationDialog({
                   "Tipo de Notificação",
                 )}
                 disabled={sending}
-                sx={{ borderRadius: "10px" }}
+
                 data-testid="notification-type-select"
               >
                 <MenuItem value="new-pelada">
@@ -454,7 +421,7 @@ export default function SendNotificationDialog({
                   "Selecione a Pelada",
                 )}
                 disabled={sending || loadingPeladas || peladas.length === 0}
-                sx={{ borderRadius: "10px" }}
+
                 data-testid="pelada-select"
                 renderValue={(selected) => {
                   const p = peladas.find((item) => item.id === selected);
@@ -507,13 +474,8 @@ export default function SendNotificationDialog({
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, pb: 3, pt: 1, gap: 1 }}>
-        <Button
-          onClick={onClose}
-          disabled={sending}
-          variant="outlined"
-          sx={{ borderRadius: "10px", textTransform: "none", px: 3 }}
-        >
+      <DialogActions>
+        <Button onClick={onClose} disabled={sending} variant="outlined">
           {t("common.cancel", "Cancelar")}
         </Button>
         <Button
@@ -529,7 +491,7 @@ export default function SendNotificationDialog({
             )
           }
           sx={{
-            borderRadius: "10px",
+            borderRadius: "14px",
             textTransform: "none",
             px: 3,
             boxShadow: `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.3)}`,

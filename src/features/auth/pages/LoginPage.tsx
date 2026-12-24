@@ -1,22 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Stack,
-  Typography,
-  Alert,
-  Link as MLink,
-  InputAdornment,
-  IconButton,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { TextField, Button, Typography } from "@mui/material";
 import { login } from "../../../shared/api/client";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { useNavigate } from "react-router-dom";
+import AuthShell from "../components/AuthShell";
+import AuthLink from "../components/AuthLink";
+import PasswordField from "../../../shared/components/PasswordField";
 import { useTranslation } from "react-i18next";
 import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
@@ -27,7 +17,6 @@ export default function LoginPage() {
   const { redirectPath, redirectQuery } = useAuthRedirect();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -49,100 +38,58 @@ export default function LoginPage() {
   }
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flex: 1,
-        backgroundColor: "background.default",
-      }}
-    >
-      <Paper
-        sx={{ p: { xs: 3, sm: 4 }, maxWidth: 420, width: "100%", mx: 2 }}
-        elevation={3}
+    <AuthShell title={t("auth.login.title")} error={error} onSubmit={onSubmit}>
+      <TextField
+        id="email"
+        label={t("auth.login.identifier")}
+        type="text"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        fullWidth
+        slotProps={{
+          htmlInput: { "data-testid": "login-email" },
+        }}
+      />
+      <PasswordField
+        id="password"
+        label={t("common.fields.password")}
+        autoComplete="current-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        inputTestId="login-password"
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={loading}
+        size="large"
+        data-testid="login-submit"
+        data-analytics-id="login-submit-btn"
       >
-        <form onSubmit={onSubmit}>
-          <Stack spacing={2}>
-            <Typography variant="h5" component="h1" align="center" gutterBottom>
-              {t("auth.login.title")}
-            </Typography>
-            {error && <Alert severity="error">{error}</Alert>}
-            <TextField
-              id="email"
-              label={
-                t("common.fields.username") + " / " + t("common.fields.email")
-              }
-              type="text"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              fullWidth
-              slotProps={{
-                htmlInput: { "data-testid": "login-email" },
-              }}
-            />
-            <TextField
-              id="password"
-              label={t("common.fields.password")}
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              fullWidth
-              slotProps={{
-                htmlInput: { "data-testid": "login-password" },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={loading}
-              size="large"
-              data-testid="login-submit"
-              data-analytics-id="login-submit-btn"
-            >
-              {loading
-                ? t("auth.login.button.loading")
-                : t("auth.login.button.submit")}
-            </Button>
-            <Typography variant="body2" align="center">
-              {t("auth.login.link.new_user")}{" "}
-              <MLink
-                href={`/register${redirectQuery}`}
-                underline="hover"
-                data-analytics-id="register-link"
-              >
-                {t("auth.login.link.register")}
-              </MLink>
-            </Typography>
-            <Typography variant="body2" align="center">
-              <MLink
-                href={`/forgot-password${redirectQuery}`}
-                underline="hover"
-                data-testid="forgot-password-link"
-                data-analytics-id="forgot-password-link"
-              >
-                {t("auth.login.link.forgot_password")}
-              </MLink>
-            </Typography>
-          </Stack>
-        </form>
-      </Paper>
-    </Box>
+        {loading
+          ? t("auth.login.button.loading")
+          : t("auth.login.button.submit")}
+      </Button>
+      <Typography>
+        {t("auth.login.link.new_user")}{" "}
+        <AuthLink
+          to={`/register${redirectQuery}`}
+          data-analytics-id="register-link"
+        >
+          {t("auth.login.link.register")}
+        </AuthLink>
+      </Typography>
+      <Typography>
+        <AuthLink
+          to={`/forgot-password${redirectQuery}`}
+          data-testid="forgot-password-link"
+          data-analytics-id="forgot-password-link"
+        >
+          {t("auth.login.link.forgot_password")}
+        </AuthLink>
+      </Typography>
+    </AuthShell>
   );
 }

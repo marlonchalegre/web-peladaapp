@@ -10,6 +10,7 @@ import {
   Slider,
   CircularProgress,
   useTheme,
+  alpha,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { type Player } from "../../../shared/api/endpoints";
@@ -240,8 +241,8 @@ export default function PlayerRadarDialog({
                   dominantBaseline="middle"
                   fill={theme.palette.text.secondary}
                   style={{
-                    fontSize: "12px",
-                    fontWeight: 600,
+                    fontSize: "0.8125rem",
+                    fontWeight: 500,
                     fontFamily: theme.typography.fontFamily,
                   }}
                 >
@@ -252,16 +253,8 @@ export default function PlayerRadarDialog({
               {/* Player stats fill polygon */}
               <polygon
                 points={dataPolygonPoints}
-                fill={
-                  theme.palette.mode === "light"
-                    ? "rgba(37, 99, 235, 0.25)"
-                    : "rgba(99, 102, 241, 0.25)"
-                }
-                stroke={
-                  theme.palette.mode === "light"
-                    ? theme.palette.primary.main
-                    : theme.palette.secondary.main
-                }
+                fill={alpha(theme.palette.primary.main, 0.2)}
+                stroke={theme.palette.primary.main}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
                 style={{ transition: "points 0.3s ease" }}
@@ -274,11 +267,7 @@ export default function PlayerRadarDialog({
                   cx={point.x}
                   cy={point.y}
                   r="4.5"
-                  fill={
-                    theme.palette.mode === "light"
-                      ? theme.palette.primary.main
-                      : theme.palette.secondary.main
-                  }
+                  fill={theme.palette.primary.main}
                   stroke={theme.palette.background.paper}
                   strokeWidth="1.5"
                 />
@@ -341,7 +330,7 @@ export default function PlayerRadarDialog({
                     slotProps={{
                       markLabel: {
                         sx: {
-                          fontSize: "0.75rem",
+                          fontSize: "0.8125rem",
                           color: "text.secondary",
                         },
                       },

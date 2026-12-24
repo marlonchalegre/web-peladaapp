@@ -6,7 +6,6 @@ import {
   TextField,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
-import SaveIcon from "@mui/icons-material/Save";
 import { useTranslation } from "react-i18next";
 
 interface FinanceConfigFormProps {
@@ -39,7 +38,7 @@ export default function FinanceConfigForm({
   const { t } = useTranslation();
 
   return (
-    <Box sx={{ maxWidth: 400 }} data-testid="finance-panel-config">
+    <Box sx={{ maxWidth: 480 }} data-testid="finance-panel-config">
       <Grid container spacing={3}>
         <Grid size={12}>
           <TextField
@@ -142,7 +141,6 @@ export default function FinanceConfigForm({
         <Grid size={12}>
           <Button
             variant="contained"
-            startIcon={<SaveIcon />}
             onClick={onUpdateFinance}
             data-testid="save-finance-config-button"
           >

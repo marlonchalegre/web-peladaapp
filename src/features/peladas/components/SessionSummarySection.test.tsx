@@ -7,7 +7,9 @@ import type { PlayerStatRow } from "./PlayerStatsPanel";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, fallback?: string) => fallback || key,
+    t: (key: string, fallback?: unknown) =>
+      typeof fallback === "string" ? fallback : key,
+    i18n: { language: "pt-BR" },
   }),
 }));
 
@@ -77,7 +79,7 @@ describe("SessionSummarySection", () => {
     vi.clearAllMocks();
   });
 
-  it("renders unified podium and places Classificação tab before Desempenho", () => {
+  it("renders unified podium and puts the team table before the player table", () => {
     render(
       <ThemeContextProvider>
         <SessionSummarySection
@@ -92,19 +94,19 @@ describe("SessionSummarySection", () => {
     expect(screen.getByTestId("session-podium-highlights")).toBeInTheDocument();
     expect(screen.getByText("Bruno")).toBeInTheDocument();
 
-    const tabs = screen.getAllByRole("tab");
+    const tabs = screen.getAllByTestId(/^summary-tab-/);
     expect(tabs).toHaveLength(2);
     expect(tabs[0]).toHaveAttribute("data-testid", "summary-tab-standings");
-    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).toHaveAttribute("aria-pressed", "true");
     expect(tabs[1]).toHaveAttribute("data-testid", "summary-tab-stats");
-    expect(tabs[1]).toHaveAttribute("aria-selected", "false");
+    expect(tabs[1]).toHaveAttribute("aria-pressed", "false");
 
     // Standings table is visible by default
     expect(screen.getByTestId("standings-table")).toBeInTheDocument();
     expect(screen.queryByTestId("player-stats-table")).not.toBeInTheDocument();
   });
 
-  it("switches to Desempenho tab and renders long player names with G+A", () => {
+  it("switches to the player table and renders long player names with G+A", () => {
     render(
       <ThemeContextProvider>
         <SessionSummarySection

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import ArrivalOrderDialog from "./ArrivalOrderDialog";
-import type { PlayerWithUser } from "./TeamsSection";
+import type { PlayerWithUser } from "./teams/types";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({

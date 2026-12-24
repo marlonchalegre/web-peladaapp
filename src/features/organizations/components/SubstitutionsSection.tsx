@@ -1,13 +1,8 @@
 import { useState, useMemo } from "react";
 import {
-  Paper,
   Box,
   Typography,
   Button,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
   IconButton,
   Dialog,
   DialogTitle,
@@ -24,6 +19,8 @@ import dayjs from "dayjs";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import StopIcon from "@mui/icons-material/Stop";
 import { useTranslation } from "react-i18next";
+import EmptyState from "../../../shared/components/layout/EmptyState";
+import Section from "../../../shared/components/layout/Section";
 import {
   type Player,
   type MonthlyPlayerSubstitution,
@@ -35,6 +32,7 @@ interface SubstitutionsSectionProps {
   onCreateSubstitution: (permId: string, tempId: string, date: string) => void;
   onEndSubstitution: (subId: string, date?: string) => void;
   actionLoading: boolean;
+  isAdmin?: boolean;
 }
 
 export default function SubstitutionsSection({
@@ -43,6 +41,7 @@ export default function SubstitutionsSection({
   onCreateSubstitution,
   onEndSubstitution,
   actionLoading,
+  isAdmin = true,
 }: SubstitutionsSectionProps) {
   const { t } = useTranslation();
   const todayStr = useMemo(() => dayjs().format("YYYY-MM-DD"), []);
@@ -94,98 +93,89 @@ export default function SubstitutionsSection({
     }
   };
 
-  return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 2,
-        }}
-      >
-        <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-          {t(
-            "organizations.management.sections.substitutions",
-            "Monthly Substitutions",
-          )}
-        </Typography>
-        <Button
-          variant="contained"
-          onClick={() => setIsAddDialogOpen(true)}
-          disabled={actionLoading}
-          startIcon={<SwapHorizIcon />}
-        >
-          {t("common.add")}
-        </Button>
-      </Box>
-      <Divider sx={{ mb: 2 }} />
+  const formatDay = (day: string) => dayjs(day).format("DD/MM/YYYY");
 
-      <List>
-        {substitutions.length === 0 ? (
-          <Typography
-            sx={{ color: "text.secondary", py: 2, textAlign: "center" }}
+  return (
+    <Section
+      isPage
+      flush
+      title={t("organizations.management.sections.substitutions")}
+      description={t("organizations.management.substitutions.subtitle")}
+      action={
+        isAdmin && (
+          <Button
+            variant="contained"
+            onClick={() => setIsAddDialogOpen(true)}
+            disabled={actionLoading}
+            startIcon={<SwapHorizIcon />}
+            data-testid="add-substitution-button"
           >
-            {t(
-              "organizations.management.substitutions.empty",
-              "No substitutions recorded.",
-            )}
-          </Typography>
-        ) : (
-          substitutions.map((sub) => (
-            <ListItem key={sub.id} divider sx={{ px: 0 }}>
-              <ListItemText
-                primary={
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Typography sx={{ fontWeight: "medium" }}>
-                      {sub.permanent_player_name}
-                    </Typography>
-                    <SwapHorizIcon fontSize="small" color="action" />
-                    <Typography sx={{ fontWeight: "medium" }}>
-                      {sub.temporary_player_name}
-                    </Typography>
-                    {sub.active ? (
-                      <Chip
-                        label={t("common.active", "Active")}
-                        color="success"
-                        size="small"
-                        variant="outlined"
-                      />
-                    ) : (
-                      <Chip
-                        label={t("common.ended", "Ended")}
-                        size="small"
-                        variant="outlined"
-                      />
-                    )}
-                  </Box>
-                }
-                secondary={
-                  <Typography variant="body2" color="text.secondary">
-                    {t("common.since", "Since")}: {sub.start_date}
-                    {sub.end_date &&
-                      ` - ${t("common.until", "Until")}: ${sub.end_date}`}
-                  </Typography>
-                }
+            {t("organizations.management.substitutions.add_button")}
+          </Button>
+        )
+      }
+    >
+      {substitutions.length === 0 ? (
+        <EmptyState title={t("organizations.management.substitutions.empty")} />
+      ) : (
+        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {substitutions.map((sub) => (
+            <Box
+              component="li"
+              key={sub.id}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                px: 2,
+                py: 1.5,
+                minHeight: 72,
+                borderBottom: "1px solid",
+                borderColor: "divider",
+                "&:last-of-type": { borderBottom: 0 },
+              }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{ fontWeight: 600, overflowWrap: "break-word" }}
+                >
+                  {t("organizations.management.substitutions.covers", {
+                    temporary: sub.temporary_player_name,
+                    permanent: sub.permanent_player_name,
+                  })}
+                </Typography>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  {sub.end_date
+                    ? t("organizations.management.substitutions.range", {
+                        start: formatDay(sub.start_date),
+                        end: formatDay(sub.end_date),
+                      })
+                    : t("organizations.management.substitutions.since", {
+                        start: formatDay(sub.start_date),
+                      })}
+                </Typography>
+              </Box>
+              <Chip
+                label={sub.active ? t("common.active") : t("common.ended")}
+                color={sub.active ? "success" : "default"}
+                size="small"
               />
-              {sub.active && (
+              {isAdmin && sub.active && (
                 <IconButton
                   color="error"
                   onClick={() => handleOpenEndDialog(sub)}
                   disabled={actionLoading}
                   data-testid={`end-sub-btn-${sub.id}`}
-                  title={t(
-                    "organizations.management.substitutions.end",
-                    "End Substitution",
-                  )}
+                  aria-label={t("organizations.management.substitutions.end")}
+                  title={t("organizations.management.substitutions.end")}
                 >
                   <StopIcon />
                 </IconButton>
               )}
-            </ListItem>
-          ))
-        )}
-      </List>
+            </Box>
+          ))}
+        </Box>
+      )}
 
       <Dialog
         open={isAddDialogOpen}
@@ -297,7 +287,7 @@ export default function SubstitutionsSection({
                 label={`${t(
                   "organizations.management.substitutions.dialog.end_prev_month",
                   "End of previous month",
-                )} (${lastDayOfPrevMonth})`}
+                )} (${formatDay(lastDayOfPrevMonth)})`}
                 onClick={() => setEndDate(lastDayOfPrevMonth)}
                 color={endDate === lastDayOfPrevMonth ? "primary" : "default"}
                 variant={endDate === lastDayOfPrevMonth ? "filled" : "outlined"}
@@ -308,7 +298,7 @@ export default function SubstitutionsSection({
                 label={`${t(
                   "organizations.management.substitutions.dialog.end_today",
                   "Today",
-                )} (${todayStr})`}
+                )} (${formatDay(todayStr)})`}
                 onClick={() => setEndDate(todayStr)}
                 color={endDate === todayStr ? "primary" : "default"}
                 variant={endDate === todayStr ? "filled" : "outlined"}
@@ -348,6 +338,6 @@ export default function SubstitutionsSection({
           </Button>
         </DialogActions>
       </Dialog>
-    </Paper>
+    </Section>
   );
 }

@@ -1,66 +1,7 @@
-import { Box, Card, CardContent, Typography } from "@mui/material";
-import Grid from "@mui/material/Grid";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import TrendingDownIcon from "@mui/icons-material/TrendingDown";
+import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-
-interface SummaryCardProps {
-  title: string;
-  value: number;
-  color: string;
-  icon: React.ReactNode;
-  testId: string;
-  currency?: string;
-  language?: string;
-}
-
-const SummaryCard = ({
-  title,
-  value,
-  color,
-  icon,
-  testId,
-  currency = "BRL",
-  language = "pt-BR",
-}: SummaryCardProps) => (
-  <Card variant="outlined" sx={{ height: "100%" }} data-testid={testId}>
-    <CardContent>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <Typography
-          gutterBottom
-          variant="overline"
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          {title}
-        </Typography>
-        {icon}
-      </Box>
-      <Typography
-        variant="h5"
-        color={color}
-        data-testid={`${testId}-value`}
-        data-amount={value}
-        sx={{
-          fontWeight: "bold",
-        }}
-      >
-        {new Intl.NumberFormat(language, {
-          style: "currency",
-          currency: currency,
-        }).format(value)}
-      </Typography>
-    </CardContent>
-  </Card>
-);
+import PitchPanel from "../../../../shared/components/layout/PitchPanel";
+import { formatCurrency } from "./utils";
 
 interface SummaryCardsProps {
   totalBalance: number;
@@ -69,50 +10,59 @@ interface SummaryCardsProps {
   currency?: string;
 }
 
+/** The balance is the answer people come for; the rest explains it. */
 export default function SummaryCards({
   totalBalance,
   totalIncome,
   totalExpense,
-  currency,
+  currency = "BRL",
 }: SummaryCardsProps) {
   const { t, i18n } = useTranslation();
   const language = i18n?.language || "pt-BR";
+  const items = [
+    { key: "income", value: totalIncome },
+    { key: "expense", value: totalExpense },
+  ];
 
   return (
-    <Grid container spacing={2} sx={{ mb: 4 }}>
-      <Grid size={{ xs: 12, sm: 4 }}>
-        <SummaryCard
-          title={t("organizations.management.finance.summary.balance")}
-          value={totalBalance}
-          color={totalBalance < 0 ? "error.main" : "success.main"}
-          icon={<AccountBalanceWalletIcon color="primary" />}
-          testId="summary-balance"
-          currency={currency}
-          language={language}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 4 }}>
-        <SummaryCard
-          title={t("organizations.management.finance.summary.income")}
-          value={totalIncome}
-          color="success.main"
-          icon={<TrendingUpIcon color="success" />}
-          testId="summary-income"
-          currency={currency}
-          language={language}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 4 }}>
-        <SummaryCard
-          title={t("organizations.management.finance.summary.expense")}
-          value={totalExpense}
-          color="error.main"
-          icon={<TrendingDownIcon color="error" />}
-          testId="summary-expense"
-          currency={currency}
-          language={language}
-        />
-      </Grid>
-    </Grid>
+    <PitchPanel>
+      <Box data-testid="summary-balance">
+        <Typography sx={{ color: "hero.textMuted" }}>
+          {t("organizations.management.finance.summary.balance")}
+        </Typography>
+        <Typography
+          data-testid="summary-balance-value"
+          data-amount={totalBalance}
+          sx={{
+            fontSize: { xs: "2.5rem", md: "3.25rem" },
+            lineHeight: 1.05,
+            fontWeight: 800,
+            fontStretch: "75%",
+          }}
+        >
+          {formatCurrency(totalBalance, language, currency)}
+        </Typography>
+      </Box>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 4, mt: 2 }}>
+        {items.map((item) => (
+          <Box key={item.key} data-testid={`summary-${item.key}`}>
+            <Typography variant="body2" sx={{ color: "hero.textMuted" }}>
+              {t(`organizations.management.finance.summary.${item.key}`)}
+            </Typography>
+            <Typography
+              data-testid={`summary-${item.key}-value`}
+              data-amount={item.value}
+              sx={{
+                fontSize: "1.375rem",
+                fontWeight: 700,
+                fontStretch: "75%",
+              }}
+            >
+              {formatCurrency(item.value, language, currency)}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </PitchPanel>
   );
 }

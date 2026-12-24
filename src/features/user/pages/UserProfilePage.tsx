@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, type FormEvent } from "react";
-import { Alert, Snackbar, Box, useTheme, useMediaQuery } from "@mui/material";
+import { useState, useEffect, type FormEvent } from "react";
+import { Alert, Button, Container, Snackbar } from "@mui/material";
 import {
   updateUserProfile,
   getUser,
@@ -16,27 +16,19 @@ import {
 import { useAuth } from "../../../app/providers/AuthContext";
 import { useAppTheme } from "../../../app/providers/ThemeContext";
 import { useNavigate } from "react-router-dom";
-import { navigateBack } from "../../../shared/utils/navigation";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
 import { getLocalizedErrorMessage } from "../../../shared/utils/error-handler";
-import UserProfileDesktopView from "../components/UserProfileDesktopView";
-import UserProfileMobileView from "../components/UserProfileMobileView";
+import PageHeader from "../../../shared/components/layout/PageHeader";
+import UserProfileView from "../components/UserProfileView";
 import UserProfileEditForm from "../components/UserProfileEditForm";
 import { getInitials } from "../../../shared/utils/initials";
-import {
-  toRecentMatchRows,
-  buildProfileSkillRows,
-  calculateSkillAverage,
-} from "../utils/profileFormat";
 
 const endpoints = createApi(api);
 
 export default function UserProfilePage() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { mode, toggleTheme } = useAppTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const navigate = useNavigate();
   const { user: authUser, signIn, signOut, token } = useAuth();
   const [isEditing, setIsEditing] = useState(
@@ -243,41 +235,26 @@ export default function UserProfilePage() {
     }
   };
 
-  const { profileSkills, skillAverage } = useMemo(() => {
-    const rows = buildProfileSkillRows(dashboard?.skills, t);
-    return {
-      profileSkills: rows,
-      skillAverage: calculateSkillAverage(rows),
-    };
-  }, [dashboard?.skills, t]);
-
-  const recentMatches = useMemo(
-    () =>
-      toRecentMatchRows(
-        (dashboard?.recent_peladas ?? []).filter((pelada) =>
-          Boolean(pelada.user),
-        ),
-        t,
-      ),
-    [dashboard?.recent_peladas, t],
-  );
-
   if (loadingProfile) {
     return <Loading message={t("common.loading")} />;
   }
 
-  const userInitials = getInitials(name || authUser?.name, "U");
-
   return (
-    <Box
-      sx={{
-        width: "100%",
-        maxWidth: isDesktop && !isEditing ? "100%" : 680,
-        mx: isDesktop && !isEditing ? 0 : "auto",
-        py: isDesktop && !isEditing ? 0 : { xs: 2, sm: 4 },
-        px: isDesktop && !isEditing ? 0 : { xs: 1, sm: 2 },
-      }}
-    >
+    <Container maxWidth={isEditing ? "sm" : "lg"} sx={{ pb: 6 }}>
+      <PageHeader
+        title={
+          isEditing ? t("user.profile.edit_title") : t("user.profile.title")
+        }
+        actions={
+          <Button
+            variant="outlined"
+            data-testid="edit-profile-button"
+            onClick={() => setIsEditing((editing) => !editing)}
+          >
+            {isEditing ? t("user.profile.back_to_view") : t("common.edit")}
+          </Button>
+        }
+      />
       <Snackbar
         open={Boolean(success || error)}
         autoHideDuration={4000}
@@ -296,48 +273,21 @@ export default function UserProfilePage() {
             setError(null);
           }}
           data-testid={error ? "profile-error-alert" : "profile-success-alert"}
-          sx={{ borderRadius: "14px", maxWidth: 560 }}
+          sx={{ borderRadius: "12px", maxWidth: 560 }}
         >
           {error || success}
         </Alert>
       </Snackbar>
 
-      {isDesktop && !isEditing ? (
-        <UserProfileDesktopView
+      {!isEditing && (
+        <UserProfileView
           user={authUser}
           name={name}
           username={username}
           position={position}
-          userInitials={userInitials}
-          avatarFilename={avatarFilename || authUser?.avatar_filename}
-          dashboard={dashboard}
-          profileSkills={profileSkills}
-          skillAverage={skillAverage}
-          recentMatches={recentMatches}
-          onEditClick={() => setIsEditing(true)}
-          onPeladaClick={(peladaId) => navigate(`/peladas/${peladaId}/results`)}
-        />
-      ) : (
-        <UserProfileMobileView
-          authUser={authUser}
-          name={name}
-          username={username}
-          position={position}
-          userInitials={userInitials}
+          initials={getInitials(name || authUser?.name, "U")}
           avatarFilename={avatarFilename}
           dashboard={dashboard}
-          profileSkills={profileSkills}
-          skillAverage={skillAverage}
-          recentMatches={recentMatches}
-          isEditing={isEditing}
-          onToggleEdit={() => setIsEditing(!isEditing)}
-          onBack={() => {
-            if (isEditing) {
-              setIsEditing(false);
-            } else {
-              navigateBack(navigate, "/home");
-            }
-          }}
         />
       )}
 
@@ -367,11 +317,11 @@ export default function UserProfilePage() {
         onAvatarUpload={handleAvatarUpload}
         onAvatarDelete={handleAvatarDelete}
         onSubmit={onSubmit}
-        onCancel={() => navigate("/home")}
+        onCancel={() => setIsEditing(false)}
         deleteDialogOpen={deleteDialogOpen}
         setDeleteDialogOpen={setDeleteDialogOpen}
         onConfirmDeleteAccount={handleDeleteAccount}
       />
-    </Box>
+    </Container>
   );
 }

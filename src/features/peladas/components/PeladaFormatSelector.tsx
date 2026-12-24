@@ -125,19 +125,18 @@ export default function PeladaFormatSelector({
     <Box data-testid="pelada-format-selector">
       <Typography
         sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "11px",
-          letterSpacing: ".1em",
-          color: "text.secondary",
-          textTransform: "uppercase",
+          fontWeight: 700,
           mb: 1.5,
         }}
       >
-        {t("peladas.formats.selector_title", "MODELO DA PELADA")}
+        {t("peladas.formats.selector_title", "Modelo da pelada")}
       </Typography>
 
-      <Stack spacing={1.25}>
+      <Stack
+        spacing={1.25}
+        role="radiogroup"
+        aria-label={t("peladas.formats.selector_title", "Modelo da pelada")}
+      >
         {PELADA_FORMAT_OPTIONS.map((opt) => {
           const isSelected = format === opt.id;
           const isUnsupported = teamCount > 0 && teamCount < opt.minTeams;
@@ -146,6 +145,10 @@ export default function PeladaFormatSelector({
           return (
             <Box
               key={opt.id}
+              component="button"
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
               data-testid={`format-option-${opt.id}`}
               aria-disabled={isCardDisabled}
               onClick={() => {
@@ -154,14 +157,22 @@ export default function PeladaFormatSelector({
                 }
               }}
               sx={{
-                border: isSelected ? "2px solid" : "1.5px solid",
+                display: "block",
+                width: "100%",
+                font: "inherit",
+                color: "inherit",
+                textAlign: "left",
+                border: "1px solid",
                 borderColor: isSelected ? "primary.main" : "divider",
-                bgcolor: isSelected ? "action.selected" : "background.paper",
-                borderRadius: "14px",
-                p: 1.5,
+                boxShadow: isSelected
+                  ? (theme) => `inset 0 0 0 1px ${theme.palette.primary.main}`
+                  : "none",
+                bgcolor: "background.paper",
+                borderRadius: "20px",
+                p: 2,
                 cursor: isCardDisabled ? "not-allowed" : "pointer",
                 opacity: isUnsupported ? 0.55 : 1,
-                transition: "all 0.15s ease",
+                transition: "border-color 0.15s ease",
                 "&:hover": isCardDisabled
                   ? {}
                   : {
@@ -196,9 +207,7 @@ export default function PeladaFormatSelector({
                   >
                     <Typography
                       sx={{
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: isSelected ? 800 : 700,
-                        fontSize: "13px",
+                        fontWeight: isSelected ? 700 : 600,
                         color: "text.primary",
                       }}
                     >
@@ -228,19 +237,15 @@ export default function PeladaFormatSelector({
                       }
                       variant={isSelected ? "filled" : "outlined"}
                       sx={{
-                        height: 20,
-                        fontSize: "10px",
-                        fontWeight: 700,
+                        fontWeight: 600,
                       }}
                     />
                   </Stack>
                   <Typography
                     sx={{
-                      fontFamily: "Archivo, sans-serif",
-                      fontSize: "11.5px",
+                      fontSize: "0.875rem",
                       color: "text.secondary",
                       mt: 0.5,
-                      lineHeight: 1.4,
                     }}
                   >
                     {t(opt.descKey, opt.defaultDesc)}
@@ -258,8 +263,8 @@ export default function PeladaFormatSelector({
           sx={{
             mt: 2.5,
             p: 2,
-            borderRadius: "14px",
-            bgcolor: "action.hover",
+            borderRadius: "20px",
+            bgcolor: "background.paper",
             border: "1px solid",
             borderColor: "divider",
           }}
@@ -372,7 +377,7 @@ export default function PeladaFormatSelector({
                     />
                   }
                   label={
-                    <Typography sx={{ fontSize: "12.5px", fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: "0.875rem", fontWeight: 500 }}>
                       {t(
                         "peladas.formats.include_third_place",
                         "Incluir disputa de 3º lugar antes da Final",

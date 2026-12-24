@@ -1,20 +1,15 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Stack,
-  Typography,
-  Alert,
-  InputAdornment,
-  IconButton,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { Button, Typography, Alert } from "@mui/material";
 import { resetPassword } from "../../../shared/api/client";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import {
+  Link as RouterLink,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import AuthShell from "../components/AuthShell";
+import AuthLink from "../components/AuthLink";
+import PasswordField from "../../../shared/components/PasswordField";
 import { useTranslation } from "react-i18next";
 import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
@@ -26,8 +21,6 @@ export default function ResetPasswordPage() {
   const token = searchParams.get("token");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,133 +57,67 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          flex: 1,
-          backgroundColor: "background.default",
-        }}
+      <AuthShell
+        title={t("auth.reset_password.title")}
+        error={t("auth.reset_password.error.invalid_token")}
       >
-        <Paper sx={{ p: 4, maxWidth: 420, width: "100%", mx: 2 }} elevation={3}>
-          <Alert severity="error">
-            {t("auth.reset_password.error.invalid_token")}
-          </Alert>
-          <Button href="/login" fullWidth sx={{ mt: 2 }}>
+        <Button
+          component={RouterLink}
+          to="/forgot-password"
+          variant="contained"
+          size="large"
+        >
+          {t("auth.reset_password.request_new")}
+        </Button>
+        <Typography>
+          <AuthLink to="/login">
             {t("auth.forgot_password.link.back_to_login")}
-          </Button>
-        </Paper>
-      </Box>
+          </AuthLink>
+        </Typography>
+      </AuthShell>
     );
   }
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flex: 1,
-        backgroundColor: "background.default",
-      }}
+    <AuthShell
+      title={t("auth.reset_password.title")}
+      description={t("auth.reset_password.description")}
+      error={error}
+      onSubmit={onSubmit}
     >
-      <Paper
-        sx={{ p: { xs: 3, sm: 4 }, maxWidth: 420, width: "100%", mx: 2 }}
-        elevation={3}
+      {success && (
+        <Alert severity="success">{t("auth.reset_password.success")}</Alert>
+      )}
+      <PasswordField
+        id="password"
+        label={t("common.fields.password")}
+        autoComplete="new-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        disabled={success}
+        inputTestId="reset-password-input"
+      />
+      <PasswordField
+        id="confirm-password"
+        label={t("user.profile.field.confirm_password")}
+        autoComplete="new-password"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+        disabled={success}
+        inputTestId="reset-password-confirm"
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={loading || success}
+        size="large"
+        data-testid="reset-password-submit"
+        data-analytics-id="reset-password-submit-btn"
       >
-        <form onSubmit={onSubmit}>
-          <Stack spacing={2}>
-            <Typography variant="h5" component="h1" align="center" gutterBottom>
-              {t("auth.reset_password.title")}
-            </Typography>
-            <Typography
-              variant="body2"
-              align="center"
-              sx={{
-                color: "text.secondary",
-              }}
-            >
-              {t("auth.reset_password.description")}
-            </Typography>
-            {error && <Alert severity="error">{error}</Alert>}
-            {success && (
-              <Alert severity="success">
-                {t("auth.reset_password.success")}
-              </Alert>
-            )}
-
-            <TextField
-              id="password"
-              label={t("common.fields.password")}
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              fullWidth
-              disabled={success}
-              slotProps={{
-                htmlInput: { "data-testid": "reset-password-input" },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword(!showPassword)}
-                        edge="end"
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <TextField
-              id="confirm-password"
-              label={t("user.profile.field.confirm_password")}
-              type={showConfirmPassword ? "text" : "password"}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              fullWidth
-              disabled={success}
-              slotProps={{
-                htmlInput: { "data-testid": "reset-password-confirm" },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() =>
-                          setShowConfirmPassword(!showConfirmPassword)
-                        }
-                        edge="end"
-                      >
-                        {showConfirmPassword ? (
-                          <VisibilityOff />
-                        ) : (
-                          <Visibility />
-                        )}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={loading || success}
-              size="large"
-              data-testid="reset-password-submit"
-              data-analytics-id="reset-password-submit-btn"
-            >
-              {loading
-                ? t("auth.reset_password.button.loading")
-                : t("auth.reset_password.button.submit")}
-            </Button>
-          </Stack>
-        </form>
-      </Paper>
-    </Box>
+        {loading
+          ? t("auth.reset_password.button.loading")
+          : t("auth.reset_password.button.submit")}
+      </Button>
+    </AuthShell>
   );
 }

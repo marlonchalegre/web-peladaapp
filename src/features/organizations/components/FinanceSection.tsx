@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Paper,
   Box,
   Typography,
   Tabs,
@@ -81,23 +80,27 @@ export default function FinanceSection({
     null,
   );
 
-  const fetchConfig = useCallback(async () => {
-    setConfigLoading(true);
-    try {
-      const financeRes = await api.getOrganizationFinance(orgId);
-      if (financeRes) {
-        setFinance(financeRes);
-        setMensalistaPriceStr(String(financeRes.mensalista_price));
-        setDiaristaPriceStr(String(financeRes.diarista_price));
-        setMonthlyFineAmountStr(String(financeRes.monthly_fine_amount || 0));
-        setMonthlyCutOffDay(financeRes.monthly_cut_off_day || 5);
+  // A superseded answer must not overwrite prices already being typed.
+  const fetchConfig = useCallback(
+    async (isStale: () => boolean = () => false) => {
+      setConfigLoading(true);
+      try {
+        const financeRes = await api.getOrganizationFinance(orgId);
+        if (financeRes && !isStale()) {
+          setFinance(financeRes);
+          setMensalistaPriceStr(String(financeRes.mensalista_price));
+          setDiaristaPriceStr(String(financeRes.diarista_price));
+          setMonthlyFineAmountStr(String(financeRes.monthly_fine_amount || 0));
+          setMonthlyCutOffDay(financeRes.monthly_cut_off_day || 5);
+        }
+      } catch (err) {
+        console.error("Failed to fetch finance config", err);
+      } finally {
+        if (!isStale()) setConfigLoading(false);
       }
-    } catch (err) {
-      console.error("Failed to fetch finance config", err);
-    } finally {
-      setConfigLoading(false);
-    }
-  }, [api, orgId]);
+    },
+    [api, orgId],
+  );
 
   const fetchDynamicData = useCallback(async () => {
     setDynamicLoading(true);
@@ -126,7 +129,11 @@ export default function FinanceSection({
   }, [api, orgId, page, rowsPerPage, selectedYear, selectedMonth, t]);
 
   useEffect(() => {
-    fetchConfig();
+    let stale = false;
+    fetchConfig(() => stale);
+    return () => {
+      stale = true;
+    };
   }, [fetchConfig]);
 
   useEffect(() => {
@@ -328,13 +335,10 @@ export default function FinanceSection({
     return <CircularProgress data-testid="finance-loading" />;
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+    <Box>
       <Typography
-        variant="h5"
-        gutterBottom
-        sx={{
-          fontWeight: "bold",
-        }}
+        variant="h1"
+        sx={{ fontSize: { xs: "1.375rem", md: "1.75rem" }, mb: 2 }}
       >
         {t("organizations.management.finance.title")}
       </Typography>
@@ -367,10 +371,12 @@ export default function FinanceSection({
         currency={finance?.currency}
       />
 
-      <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
+      <Box sx={{ borderBottom: 1, borderColor: "divider", mt: 3, mb: 2 }}>
         <Tabs
           value={activeTab}
           onChange={(_, v) => setActiveTab(v)}
+          variant="scrollable"
+          scrollButtons={false}
           data-testid="finance-tabs"
         >
           <Tab
@@ -495,6 +501,6 @@ export default function FinanceSection({
         confirmLabel={t("common.confirm")}
         severity="warning"
       />
-    </Paper>
+    </Box>
   );
 }

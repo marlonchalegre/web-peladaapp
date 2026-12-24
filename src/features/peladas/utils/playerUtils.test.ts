@@ -14,7 +14,6 @@ import {
   getPlayerPosition,
   formatPlayerPosition,
   distinctById,
-  AVATAR_BG_COLORS,
   getPlayerAvatarProps,
   getFixedGoalkeeperForTeam,
   buildTimelinePlayerOptions,
@@ -563,14 +562,6 @@ describe("playerUtils", () => {
         { id: "2", name: "B" },
         { id: "3", name: "C" },
       ]);
-    });
-  });
-
-  describe("AVATAR_BG_COLORS", () => {
-    it("exports an array of hex color strings", () => {
-      expect(Array.isArray(AVATAR_BG_COLORS)).toBe(true);
-      expect(AVATAR_BG_COLORS.length).toBeGreaterThan(0);
-      expect(AVATAR_BG_COLORS[0]).toMatch(/^#[0-9a-fA-F]{6}$/);
     });
   });
 

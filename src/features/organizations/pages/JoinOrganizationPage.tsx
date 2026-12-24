@@ -1,15 +1,8 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import {
-  Container,
-  Paper,
-  Typography,
-  Button,
-  Box,
-  Alert,
-  CircularProgress,
-  Stack,
-} from "@mui/material";
+import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
+import { Button } from "@mui/material";
+import AuthShell from "../../auth/components/AuthShell";
+import { Loading } from "../../../shared/components/Loading";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { api } from "../../../shared/api/client";
@@ -79,77 +72,63 @@ export default function JoinOrganizationPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (loading) return <Loading />;
 
-  if (error || !invitation) {
+  const leave = isAuthenticated
+    ? { to: "/home", label: t("common.back_to_home") }
+    : { to: "/", label: t("organizations.invitation.see_app") };
+
+  if (!invitation) {
     return (
-      <Container maxWidth="sm" sx={{ py: 8 }}>
-        <Alert severity="error">
-          {error || t("organizations.invitation.error.invalid_token")}
-        </Alert>
-        <Button onClick={() => navigate("/home")} sx={{ mt: 2 }}>
-          {t("common.back_to_home")}
+      <AuthShell
+        title={t("organizations.invitation.invalid_title")}
+        description={t("organizations.invitation.invalid_help")}
+        error={error || t("organizations.invitation.error.invalid_token")}
+      >
+        <Button
+          component={RouterLink}
+          to={leave.to}
+          variant="contained"
+          size="large"
+        >
+          {leave.label}
         </Button>
-      </Container>
+      </AuthShell>
     );
   }
 
   return (
-    <Container maxWidth="sm" sx={{ py: 8 }}>
-      <Paper sx={{ p: 4, textAlign: "center" }}>
-        <Typography variant="h4" gutterBottom>
-          {t("organizations.invitation.join_title")}
-        </Typography>
-        <Typography
-          variant="h5"
-          color="primary"
-          gutterBottom
-          sx={{ fontWeight: "bold", my: 3 }}
-        >
-          {invitation.organization_name}
-        </Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            color: "text.secondary",
-            marginBottom: "16px",
-          }}
-        >
-          {t("organizations.invitation.join_description", {
-            name: invitation.organization_name,
-          })}
-        </Typography>
-
-        <Stack spacing={2} sx={{ mt: 4 }}>
-          <Button
-            variant="contained"
-            size="large"
-            onClick={handleJoin}
-            disabled={joining}
-            fullWidth
-            data-testid="join-org-button"
-          >
-            {joining
-              ? t("common.loading")
-              : t("organizations.invitation.button.join")}
-          </Button>
-          <Button
-            variant="outlined"
-            onClick={() => navigate("/home")}
-            disabled={joining}
-            fullWidth
-            data-testid="cancel-join-button"
-          >
-            {t("common.cancel")}
-          </Button>
-        </Stack>
-      </Paper>
-    </Container>
+    <AuthShell
+      title={t("organizations.invitation.join_named", {
+        name: invitation.organization_name,
+      })}
+      description={t("organizations.invitation.join_description", {
+        name: invitation.organization_name,
+      })}
+      error={error}
+    >
+      <Button
+        variant="contained"
+        size="large"
+        onClick={handleJoin}
+        disabled={joining}
+        data-testid="join-org-button"
+      >
+        {joining
+          ? t("common.loading")
+          : t("organizations.invitation.button.join")}
+      </Button>
+      <Button
+        component={RouterLink}
+        to={leave.to}
+        variant="outlined"
+        color="inherit"
+        size="large"
+        disabled={joining}
+        data-testid="cancel-join-button"
+      >
+        {t("common.cancel")}
+      </Button>
+    </AuthShell>
   );
 }

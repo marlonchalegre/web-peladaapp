@@ -1,37 +1,30 @@
 {
   "app": {
-    "title": "Minha Pelada",
     "version": "Versão: {{version}}",
-    "development": "versão de desenvolvimento",
     "new_version_available": "Uma nova versão está disponível!",
-    "install_prompt": "Instale o Minha Pelada para uma melhor experiência!",
     "ios_install_prompt": "Para instalar no iPhone/iPad: Toque em 'Compartilhar' e depois em 'Adicionar à Tela de Início'"
   },
   "navigation": {
     "home": "Início",
     "groups": "Grupos",
-    "organizations": "Organizações",
-    "users": "Usuários",
     "profile": "Perfil",
-    "myCard": "Minha ficha",
-    "myGroups": "Ver todos os meus grupos",
-    "adminPanel": "Painel de Admin",
+    "adminPanel": "Painel de administração",
     "navLabel": "Navegação inferior",
-    "home_short": "INÍCIO",
-    "groups_short": "GRUPOS",
-    "profile_short": "PERFIL",
-    "selectGroup": "Selecionar grupo",
-    "switchLanguage": "Alternar idioma",
+    "home_short": "Início",
+    "groups_short": "Grupos",
+    "profile_short": "Perfil",
     "userMenu": "Menu do usuário",
-    "app_name": "MINHA PELADA",
-    "app_name_short": "MP"
+    "app_name": "Minha Pelada",
+    "main_label": "Navegação principal",
+    "back_to": "Voltar para {{name}}",
+    "install_app": "Instalar aplicativo"
   },
   "location": {
     "open_in_google_maps": "Abrir \"{{location}}\" no Google Maps"
   },
   "auth": {
     "login": {
-      "title": "Entrar",
+      "title": "Entrar na conta",
       "error": {
         "failed": "Falha no login"
       },
@@ -42,37 +35,38 @@
       "link": {
         "new_user": "Novo aqui?",
         "register": "Criar conta",
-        "first_access": "Convidado? Complete o registro",
         "forgot_password": "Esqueceu sua senha?"
-      }
+      },
+      "identifier": "Usuário ou e-mail"
     },
     "forgot_password": {
-      "title": "Recuperar Senha",
-      "description": "Insira seu email ou username para receber um link de recuperação.",
+      "title": "Recuperar senha",
+      "description": "Informe seu e-mail ou usuário. Enviamos um link para criar uma senha nova.",
       "success": "Se uma conta com este email existir, enviamos um link para redefinir a senha.",
       "error": {
         "failed": "Falha ao solicitar recuperação"
       },
       "button": {
-        "submit": "Enviar Link",
+        "submit": "Enviar link",
         "loading": "Enviando..."
       },
       "link": {
-        "back_to_login": "Voltar para Login"
+        "back_to_login": "Voltar para entrar"
       }
     },
     "reset_password": {
-      "title": "Redefinir Senha",
-      "description": "Insira sua nova senha abaixo.",
-      "success": "Senha redefinida com sucesso!",
+      "title": "Redefinir senha",
+      "description": "Escolha uma senha nova para a sua conta.",
+      "success": "Senha redefinida com sucesso.",
       "error": {
         "failed": "Falha ao redefinir senha",
-        "invalid_token": "Token inválido ou expirado"
+        "invalid_token": "Este link expirou ou já foi usado."
       },
       "button": {
-        "submit": "Redefinir Senha",
+        "submit": "Redefinir senha",
         "loading": "Redefinindo..."
-      }
+      },
+      "request_new": "Pedir novo link"
     },
     "register": {
       "title": "Criar conta",
@@ -80,8 +74,8 @@
         "failed": "Falha no registro"
       },
       "button": {
-        "submit": "Registrar",
-        "loading": "Registrando..."
+        "submit": "Criar conta",
+        "loading": "Criando conta..."
       },
       "link": {
         "existing_user": "Já tem conta?",
@@ -89,40 +83,37 @@
       }
     },
     "first_access": {
-      "title": "Completar Registro",
-      "description": "Bem-vindo! Você foi convidado para participar de uma organização. Por favor, preencha seus dados para finalizar seu registro.",
+      "title": "Completar cadastro",
+      "description": "Você foi convidado para um grupo. Preencha seus dados para entrar.",
       "error": {
         "failed": "Falha ao completar o registro"
       },
       "button": {
-        "submit": "Finalizar Registro",
+        "submit": "Concluir cadastro",
         "loading": "Finalizando..."
       }
     },
-    "logout": "Sair"
-  },
-  "components": {
-    "language_switcher": {
-      "label": "Idioma",
-      "portuguese": "Português (BR)",
-      "english": "English"
+    "logout": "Sair",
+    "shell": {
+      "line": "Lista, times, placar e caixa da pelada num lugar só"
     }
   },
   "common": {
+    "skip_to_content": "Ir para o conteúdo",
     "locale_code": "pt-BR",
     "theme": {
-      "light": "Modo Claro",
-      "dark": "Modo Escuro"
+      "light": "Modo claro",
+      "dark": "Modo escuro"
     },
     "characteristics": {
-      "title": "Características do Jogador",
+      "title": "Características do jogador",
       "passing": "Passe",
       "ball_control": "Domínio",
       "velocity": "Velocidade",
       "shooting": "Chute",
       "dribbling": "Drible",
       "defending": "Marcação",
-      "save_success": "Características atualizadas com sucesso!"
+      "save_success": "Características atualizadas com sucesso."
     },
     "of": "de",
     "welcome": "Bem-vindo ao Minha Pelada",
@@ -142,9 +133,9 @@
     "close": "Fechar",
     "optional": "Opcional",
     "accept": "Aceitar",
-    "back_to_home": "Voltar para Início",
+    "back_to_home": "Voltar para o início",
     "pause": "Pausar",
-    "reset": "Resetar",
+    "reset": "Redefinir",
     "sending": "Enviando...",
     "selected": "{{count}} selecionado(s)",
     "load_more": "Carregar mais",
@@ -157,19 +148,19 @@
     "draws_short": "E",
     "losses_short": "D",
     "you": "Você",
-    "organization": "ORGANIZAÇÃO",
-    "assists_short": "AST",
+    "organization": "Grupo",
+    "assists_short": "Ast",
     "own_goals_short": "Contra",
-    "goals_short": "GOL",
+    "goals_short": "Gol",
     "goals_conceded_short": "GS",
-    "copy_link": "Copiar Link",
+    "copy_link": "Copiar link",
     "revoke": "Revogar",
     "actions": {
       "title": "Ações",
       "export": "Exportar",
-      "export_text": "Exportar Texto",
-      "export_evaluation": "Versão para Avaliação",
-      "export_announcement": "Versão de Divulgação",
+      "export_text": "Exportar texto",
+      "export_evaluation": "Versão para avaliação",
+      "export_announcement": "Versão de divulgação",
       "copy_success": "Copiado para a área de transferência!",
       "cancel": "Cancelar",
       "confirm": "Confirmar",
@@ -180,10 +171,12 @@
       "use": "Usar",
       "using": "Usando...",
       "disable": "Desativar",
-      "enable": "Habilitar"
+      "enable": "Habilitar",
+      "close": "Fechar",
+      "starting": "Iniciando..."
     },
     "date": {
-      "tbd": "TBD"
+      "tbd": "A definir"
     },
     "select_placeholder": "Selecione...",
     "year": "Ano",
@@ -195,8 +188,8 @@
     "assists": "Assistências",
     "assist": "Assistência",
     "without_assistance": "Sem assistência",
-    "own_goals": "Gols Contra",
-    "own_goal": "Gol Contra",
+    "own_goals": "Gols contra",
+    "own_goal": "Gol contra",
     "drible": "Drible",
     "chute": "Chute",
     "falta": "Falta",
@@ -206,15 +199,15 @@
     "back": "Voltar",
     "draw": "Empate",
     "champion": "Campeão",
-    "final_score": "Placar Final",
-    "unknown_player": "Jogador Desconhecido",
-    "back_to_org": "Voltar para Organização",
+    "final_score": "Placar final",
+    "unknown_player": "Jogador desconhecido",
+    "back_to_org": "Voltar para o grupo",
     "start": "Iniciar",
     "pagination": {
       "rows_per_page": "Itens por página"
     },
     "fields": {
-      "username": "Username",
+      "username": "Nome de usuário",
       "email": "E-mail",
       "phone": "Celular",
       "password": "Senha",
@@ -222,9 +215,12 @@
       "position": "Posição",
       "date": "Data",
       "time": "Hora",
-      "player_name": "Nome do Jogador",
+      "player_name": "Nome do jogador",
       "id": "ID",
-      "score": "Score"
+      "score": "Score",
+      "start_date": "Data de início",
+      "member_type": "Tipo",
+      "joined_at": "Na fila desde"
     },
     "roles": {
       "admin": "Administrador",
@@ -238,15 +234,16 @@
       "striker": "Atacante",
       "midfielder": "Meio-campista",
       "defender": "Defensor",
-      "player": "JOGADOR",
-      "unknown": "DESCONHECIDO"
+      "player": "Jogador",
+      "unknown": "Desconhecido",
+      "not_defined": "Não definida"
     },
     "member_types": {
       "mensalista": "Mensalista",
       "diarista": "Diarista",
       "convidado": "Convidado",
-      "mensalista_temporario": "Mensalista (Temp.)",
-      "diarista_temporario": "Diarista (Subst.)"
+      "mensalista_temporario": "Mensalista (temp.)",
+      "diarista_temporario": "Diarista (subst.)"
     },
     "errors": {
       "email_already_exists": "Este email já está sendo usado por outro usuário.",
@@ -258,14 +255,14 @@
     "send": "Enviar",
     "locale": "pt-BR",
     "premium": {
-      "benefits_title": "Vantagens Inclusas:",
+      "benefits_title": "Vantagens inclusas:",
       "activation_notice": "Contate o Administrador Global do PeladaApp para liberar este recurso.",
-      "finance_title": "Controle Financeiro Avançado",
+      "finance_title": "Controle financeiro avançado",
       "finance_description": "Gerencie mensalidades, pagamentos de diárias e transações do grupo com um painel financeiro completo.",
       "finance_benefit1": "Controle de mensalidades por jogador",
       "finance_benefit2": "Registro de transações de receitas e despesas",
       "finance_benefit3": "Resumo financeiro com saldo, receitas e despesas",
-      "statistics_title": "Estatísticas e Desempenho",
+      "statistics_title": "Estatísticas e desempenho",
       "statistics_description": "Acompanhe gols, assistências, presenças e artilharia de cada jogador ao longo das temporadas.",
       "statistics_benefit1": "Ranking de artilheiros e garçons por temporada",
       "statistics_benefit2": "Histórico individual de gols e assistências",
@@ -275,216 +272,167 @@
       "voting_benefit1": "Votação obrigatória com escala de 1 a 5 estrelas",
       "voting_benefit2": "Ranking normalizado (Z-Score) para notas justas",
       "voting_benefit3": "Resultados com pódio de destaques da pelada",
-      "substitutions_title": "Gestão de Substituições",
+      "substitutions_title": "Gestão de substituições",
       "substitutions_description": "Gerencie a substituição de mensalistas ausentes por jogadores temporários, mantendo o controle de quem está jogando no lugar de quem.",
       "substitutions_benefit1": "Substituição temporária de mensalistas",
       "substitutions_benefit2": "Substituições permanentes de membros",
       "substitutions_benefit3": "Histórico de substituições realizadas",
-      "characteristics_title": "Avaliações e Características de Jogadores",
+      "characteristics_title": "Avaliações e características de jogadores",
       "characteristics_description": "Defina os atributos técnicos e físicos de seus atletas para gerar gráficos de radar personalizados.",
       "characteristics_benefit1": "Gráficos de radar de habilidades de 6 eixos",
-      "characteristics_benefit2": "Atributos personalizados (Chute, Velocidade, Passe, etc.)",
+      "characteristics_benefit2": "Atributos personalizados (chute, velocidade, passe, etc.)",
       "characteristics_benefit3": "Melhor balanceamento de times baseado em dados reais",
-      "waha_title": "Comunicações Automatizadas via WhatsApp",
-      "waha_description": "Integre sua organização com o WhatsApp para automatizar notificações de peladas, presenças e listas de espera.",
+      "waha_title": "Comunicações automatizadas via WhatsApp",
+      "waha_description": "Integre seu grupo com o WhatsApp para automatizar notificações de peladas, presenças e listas de espera.",
       "waha_benefit1": "Notificações automáticas de novos eventos",
       "waha_benefit2": "Alertas de confirmação de presença",
       "waha_benefit3": "Integração direta com o serviço WAHA API"
+    },
+    "pelada": "Pelada",
+    "active": "Ativa",
+    "ended": "Encerrada",
+    "since": "Desde",
+    "until": "Até",
+    "undo": "Desfazer",
+    "teams": {
+      "home": "Time 1",
+      "away": "Time 2"
+    },
+    "save": "Salvar",
+    "search": "Buscar",
+    "no_results": "Nenhum resultado encontrado.",
+    "place": "lugar",
+    "no_data": "Sem dados",
+    "players_count_one": "{{count}} jogador",
+    "players_count_other": "{{count}} jogadores",
+    "remove": "Remover",
+    "share": "Compartilhar",
+    "unknown": "Desconhecido",
+    "password": {
+      "show": "Mostrar senha",
+      "hide": "Esconder senha"
     }
   },
   "home": {
-    "all_groups": "Todos os grupos",
     "blocked_message": "Sua conta está bloqueada. Você não pode participar de peladas ou ver estatísticas, mas pode acessar seu perfil.",
-    "org_creation_disabled": "Criação de organização não permitida para sua conta.",
     "error": {
-      "load_failed": "Erro ao carregar organizações",
-      "invalid_format_org_list": "Formato de lista de organizações inválido"
+      "load_failed": "Erro ao carregar grupos",
+      "invalid_format_org_list": "Formato de lista de grupos inválido"
     },
     "welcome": {
-      "guest": "Por favor, faça login.",
-      "user": "Bem-vindo, {{name}}!",
-      "prefix": "Bem-vindo, ",
-      "subtitle": "Aqui está o resumo das suas atividades."
-    },
-    "filters": {
-      "all": "TODOS"
+      "prefix": "Fala, "
     },
     "season": {
-      "title": "TEMPORADA {{year}}",
-      "subtitle": "{{matches}} jogos em {{groups}} grupos · cada esporte conta o seu"
+      "title": "Sua temporada {{year}}"
     },
     "carousel": {
-      "section_title": "SUA SEMANA",
-      "single_match": "jogo",
-      "plural_matches": "jogos",
-      "pending": "pendente",
+      "section_title": "Sua semana",
       "of_slots": "de",
       "on_list": "na lista",
-      "on_roster_header": "NA LISTA",
-      "presence_confirmed": "CONFIRMADO",
-      "presence_declined": "Você recusou",
-      "matches": "partidas",
+      "previous": "Jogo anterior",
+      "next": "Próximo jogo",
+      "presence_confirmed": "Confirmado",
+      "presence_declined": "Não vou",
+      "status": {
+        "attendance": "Falta sua resposta",
+        "confirmed": "Você está na lista",
+        "waitlist": "Você está na fila",
+        "declined": "Você não vai",
+        "open": "Times em montagem",
+        "running": "Bola rolando",
+        "voting": "Votação aberta"
+      },
       "actions": {
-        "confirm_presence": "BORA PRO JOGO",
-        "cancel_presence": "Não vou dessa vez",
-        "view_list": "Ver lista →",
-        "view_attendance": "Ver Presença",
-        "confirm": "Confirmar Presença",
-        "vote": "Votar no MVP",
-        "running": "Acompanhar Partida",
-        "view": "Ver Detalhes"
+        "confirm_presence": "Vou jogar",
+        "cancel_presence": "Não vou",
+        "view_list": "Ver lista de presença",
+        "vote": "Votar nos destaques",
+        "running": "Acompanhar partida",
+        "view": "Ver times"
       }
-    },
-    "needs_you": {
-      "title": "PRECISA DE VOCÊ",
-      "confirm_attendance": "Confirmar presença na pelada",
-      "upcoming_matches": "Próximos jogos em breve",
-      "attendance_deadline": "fique atento aos prazos da lista",
-      "mvp_vote": "Votação no MVP",
-      "mvp_desc": "participe ao fim de cada pelada"
     },
     "stats": {
-      "peladas_played": "Peladas Jogadas ({{year}})",
-      "groups_active": "Grupos Ativos",
-      "goals_assists": "Gols & Assistências ({{year}})",
-      "season_group_title": "Temporada do Grupo",
-      "sport_mensalista": "FUTEBOL · MENSALISTA",
-      "matches_short": "JOGOS",
-      "goals_short": "GOLS",
-      "assists_short": "ASSIST.",
-      "account_summary": "Resumo da Conta",
+      "matches_short": "Jogos",
+      "goals_short": "Gols",
+      "assists_short": "Assist.",
       "attendance": "Presença",
-      "streak": "sequência de {{count}} jogos",
-      "my_profile": "Minha ficha →"
+      "streak": "{{count}} jogos seguidos sem faltar",
+      "my_profile": "Ver ficha"
     },
     "sections": {
-      "my_organizations": "MEUS GRUPOS",
+      "my_organizations": "Meus grupos",
       "pending_invitations": {
-        "title": "Convites Pendentes",
-        "invited_to_join": "Você foi convidado para participar desta organização."
+        "title": "Convites",
+        "invited_to_join": "Convidou você para o grupo"
       },
       "peladas": {
-        "title": "Minhas Peladas",
-        "empty": "Nenhuma pelada encontrada."
+        "title": "Minhas peladas",
+        "empty": "Nenhuma pelada ainda",
+        "empty_desc": "Quando seu grupo marcar um jogo, ele aparece aqui."
       },
-      "admin_orgs": {
-        "title": "Minhas Organizações (Administrador)",
-        "empty": "Você não é administrador de nenhuma organização."
-      },
-      "member_orgs": {
-        "title": "Organizações que faço parte (Jogador)",
-        "empty": "Você não faz parte de nenhuma organização como jogador.",
-        "empty_desc": "No momento, você não faz parte de nenhuma organização como jogador."
-      }
-    },
-    "table": {
-      "headers": {
-        "date": "DATA",
-        "status": "STATUS",
-        "org_name": "Nome da Organização",
-        "role": "Função"
+      "groups": {
+        "empty": "Você ainda não tem grupo",
+        "empty_desc": "Crie o seu ou peça o link de convite para quem organiza a pelada."
       }
     },
     "actions": {
-      "create_organization": "Criar Organização"
-    }
+      "create_organization": "Criar grupo",
+      "manage_group": "Gerenciar {{name}}"
+    },
+    "answer": {
+      "confirmed": "Você vai",
+      "waitlist": "Você está na fila",
+      "declined": "Você não vai"
+    },
+    "main": "Início"
   },
   "organizations": {
     "tabs": {
-      "agenda": "AGENDA",
-      "roster": "ELENCO",
-      "statistics": "ESTATÍSTICAS",
-      "finance": "FINANCEIRO",
-      "settings": "AJUSTES"
+      "agenda": "Agenda",
+      "roster": "Elenco",
+      "statistics": "Estatísticas",
+      "finance": "Financeiro",
+      "settings": "Ajustes",
+      "aria_label": "Seções do grupo"
     },
     "list": {
-      "title": "Organizações",
-      "loading": "Carregando organizações...",
-      "empty": "Nenhuma organização encontrada.",
-      "error": {
-        "load_failed": "Falha ao carregar organizações"
-      }
+      "empty": "Nenhum grupo encontrado."
     },
     "detail": {
       "button": {
-        "statistics": "ESTATÍSTICAS",
-        "ratings": "NOTAS",
-        "management": "GERENCIAMENTO",
-        "leave": "Sair da Organização"
-      },
-      "section": {
-        "new_pelada": "Nova Pelada"
+        "leave": "Sair do grupo"
       },
       "waitlist": {
-        "candidate_button": "Candidatar-se a Mensalista",
+        "candidate_button": "Candidatar-se a mensalista",
         "in_queue_badge": "Você está na fila de espera para mensalista",
-        "leave_button": "Sair da Fila",
-        "leave_confirm_title": "Sair da Fila de Espera",
-        "leave_confirm_message": "Tem certeza que deseja sair da fila de espera para se tornar mensalista?",
-        "success_join": "Você entrou na fila de espera para mensalista!",
-        "success_leave": "Você saiu da fila de espera."
+        "leave_button": "Sair da fila",
+        "leave_confirm_title": "Sair da fila de espera",
+        "leave_confirm_message": "Tem certeza que deseja sair da fila de espera para se tornar mensalista?"
       },
       "leave_dialog": {
-        "title": "Sair da Organização"
+        "title": "Sair do grupo",
+        "content": "Sair do grupo? Você perde o acesso às peladas e estatísticas dele."
       },
       "error": {
-        "load_failed": "Erro ao carregar organização",
+        "load_failed": "Erro ao carregar grupo",
         "load_peladas_failed": "Erro ao carregar peladas",
         "create_pelada_failed": "Erro ao criar pelada",
-        "delete_pelada_failed": "Erro ao excluir pelada"
+        "delete_pelada_failed": "Erro ao excluir pelada",
+        "leave_failed": "Não deu para sair do grupo. Tente de novo."
       },
-      "avg_attendance": "MÉDIA DE PRESENÇA",
-      "new_pelada": "NOVA PELADA",
-      "schedule_next": "AGENDAR A PRÓXIMA",
-      "date_label": "DATA",
-      "time_label": "HORA",
-      "max_label": "MÁXIMO",
-      "location_label": "LOCAL",
-      "creating": "CRIANDO...",
-      "create_pelada": "CRIAR PELADA",
-      "notify_casual": "Avisar diaristas e convidados que a lista abriu",
-      "group_agenda": "AGENDA DO GRUPO",
-      "filter_all": "TODAS",
-      "filter_open": "ABERTAS",
-      "filter_pending": "PENDÊNCIA",
-      "table": {
-        "date": "DATA",
-        "situation": "SITUAÇÃO",
-        "list": "LISTA",
-        "financial": "FINANCEIRO",
-        "action": "AÇÃO"
-      },
-      "no_peladas_in_view": "Nenhuma pelada encontrada nesta visualização.",
-      "garcom": "garçom",
-      "champion_prefix": "Campeão:",
-      "up_to_players": "até {{max}} jogadores",
-      "view_sumula": "VER SÚMULA",
+      "new_pelada": "Nova pelada",
+      "create_pelada": "Criar pelada",
       "mobile": {
-        "mensalista_temp": "MENSALISTA TEMPORÁRIO",
-        "diarista_temp": "DIARISTA TEMPORÁRIO",
-        "in_attendance": "em presença",
-        "next_pelada": "PRÓXIMA PELADA",
-        "season_podium": "PÓDIO DA TEMPORADA",
-        "garcom_label": "GARÇOM",
-        "you_label": "VOCÊ",
-        "group_history": "HISTÓRICO DO GRUPO",
-        "title_badge": "TÍTULO",
-        "mvp_you": "MVP: você",
-        "your_goals": "você: {{goals}} gol",
-        "your_goals_plural": "você: {{goals}} gols",
-        "didnt_play": "Você não foi",
-        "org_options": "Opções da organização",
-        "sumula": "SÚMULA",
-        "stats_label": "artilharia, presença, títulos"
-      }
+        "org_options": "Opções do grupo",
+        "you_label": "Você"
+      },
+      "blocked_warning": "O administrador do sistema bloqueou este grupo. Não dá para criar novas peladas."
     },
     "invitation": {
-      "join_title": "Entrar na Organização",
       "join_description": "Você foi convidado para participar de {{name}}.",
-      "empty": "Nenhum convite ativo. Clique no botão acima para convidar jogadores.",
-      "public_link_label": "Link de Convite Público",
+      "empty": "Nenhum convite ativo. Convide alguém ou envie o link do grupo.",
       "button": {
-        "join": "Entrar Agora"
+        "join": "Entrar agora"
       },
       "status": {
         "pending": "Pendente",
@@ -493,89 +441,102 @@
       },
       "error": {
         "invalid_token": "Este link de convite é inválido ou expirou.",
-        "join_failed": "Erro ao entrar na organização."
-      }
+        "join_failed": "Erro ao entrar no grupo."
+      },
+      "link_desc": "Quem abrir este link entra no grupo.",
+      "pending_title": "Convites enviados",
+      "new_link": "Gerar novo link",
+      "join_named": "Entrar no grupo {{name}}",
+      "invalid_title": "Convite indisponível",
+      "invalid_help": "Peça um link novo para quem organiza o grupo.",
+      "see_app": "Conhecer o app"
     },
     "management": {
-      "title": "Gerenciar Organização - {{name}}",
-      "reset_invite_link_title": "Redefinir Link de Convite",
+      "reset_invite_link_title": "Redefinir link de convite",
       "reset_invite_link_confirm": "Tem certeza que deseja redefinir o link de convite? O link atual deixará de funcionar imediatamente.",
       "sections": {
-        "invitations": "Convites Ativos",
-        "members": "Membros",
+        "invitations": "Convites",
+        "members": "Jogadores",
         "finance": "Financeiro",
         "substitutions": "Substituições",
-        "waitlist": "Fila de Espera",
+        "waitlist": "Fila de mensalistas",
         "admins": "Administradores",
-        "danger_zone": "Zona de Perigo",
-        "waha": "WhatsApp (WAHA)"
+        "danger_zone": "Excluir grupo",
+        "waha": "WhatsApp",
+        "ratings": "Notas",
+        "general": "Geral",
+        "admins_desc": "Marcam peladas, cuidam do elenco e do dinheiro."
       },
       "settings": {
-        "attendance_title": "Configurações de Presença",
-        "attendance_subtitle": "Defina o prazo limite e limite de jogadores padrão para a organização.",
-        "priority_limit_hours": "Prazo Limite de Confirmação Prioritária (horas)",
-        "priority_limit_hours_help": "Horas antes da partida. Deixe em branco ou 0 para prioridade sem limite.",
-        "default_max_players": "Máximo de Jogadores Padrão",
-        "default_max_players_help": "Valor padrão preenchido automaticamente ao criar novas peladas.",
-        "default_location": "Local Padrão",
+        "attendance_title": "Padrões das peladas",
+        "attendance_subtitle": "Preenchem toda pelada nova. Dá para mudar em cada uma.",
+        "priority_limit_hours": "Prioridade dos mensalistas (horas)",
+        "priority_limit_hours_help": "Quantas horas antes do jogo a prioridade acaba. Vazio ou 0: não acaba.",
+        "default_max_players": "Máximo de jogadores",
+        "default_max_players_help": "Quem passar daqui entra na espera.",
+        "default_location": "Local",
         "default_location_placeholder": "Ex: Arena Vila Nova · Q2",
-        "default_location_help": "Endereço ou arena padrão preenchido automaticamente ao criar novas peladas. Suporta busca via OpenStreetMap.",
-        "save_success": "Configurações salvas com sucesso!",
+        "default_location_help": "Digite o nome da arena ou o endereço.",
+        "save_success": "Configurações salvas com sucesso.",
         "save_error": "Erro ao salvar configurações"
       },
       "substitutions": {
-        "empty": "Nenhuma substituição registrada.",
-        "end": "Encerrar Substituição",
+        "empty": "Nenhuma substituição registrada",
+        "end": "Encerrar substituição",
         "dialog": {
-          "title": "Substituir Mensalista",
-          "end_title": "Encerrar Substituição",
+          "title": "Substituir mensalista",
+          "end_title": "Encerrar substituição",
           "end_desc": "Selecione a data de término desta substituição. Se o mensalista já voltou no início deste mês, você pode escolher o fim do mês anterior.",
           "end_prev_month": "Fim do mês anterior",
           "end_today": "Hoje",
-          "end_date": "Data de Término"
+          "end_date": "Data de término"
         },
         "fields": {
-          "permanent_player": "Mensalista Permanente",
-          "temporary_player": "Substituto Temporário"
-        }
+          "permanent_player": "Mensalista permanente",
+          "temporary_player": "Substituto temporário"
+        },
+        "add_button": "Substituir mensalista",
+        "covers": "{{temporary}} no lugar de {{permanent}}",
+        "since": "Desde {{start}}",
+        "range": "{{start}} a {{end}}",
+        "subtitle": "Diaristas que assumiram a vaga de um mensalista."
       },
       "waitlist": {
-        "title": "Fila de Espera de Mensalistas",
-        "subtitle": "Gerencie os jogadores que desejam se tornar mensalistas nesta organização.",
+        "title": "Fila de mensalistas",
+        "subtitle": "Quem quer virar mensalista, por ordem de chegada.",
         "empty": "Nenhum jogador na fila de espera.",
-        "add_button": "Adicionar à Fila",
-        "promote_button": "Promover a Mensalista",
-        "promote_confirm_title": "Promover a Mensalista",
+        "add_button": "Adicionar à fila",
+        "promote_button": "Promover",
+        "promote_confirm_title": "Promover a mensalista",
         "promote_confirm_message": "Tem certeza que deseja promover {{name}} a mensalista? O jogador será removido da fila de espera.",
-        "remove_button": "Remover da Fila",
-        "remove_confirm_title": "Remover da Fila",
+        "remove_button": "Remover da fila",
+        "remove_confirm_title": "Remover da fila",
         "remove_confirm_message": "Tem certeza que deseja remover {{name}} da fila de espera?",
         "candidate_dialog": {
-          "title": "Adicionar Jogador à Fila",
-          "select_player": "Selecione o Jogador",
-          "submit": "Adicionar à Fila",
+          "title": "Adicionar jogador à fila",
+          "select_player": "Selecione o jogador",
+          "submit": "Adicionar à fila",
           "cancel": "Cancelar",
           "no_eligible": "Não há jogadores diaristas ou convidados disponíveis para adicionar à fila."
         },
         "success": {
-          "added": "Jogador adicionado à fila com sucesso!",
-          "removed": "Jogador removido da fila com sucesso!",
-          "promoted": "Jogador promovido a mensalista com sucesso!"
+          "added": "Jogador adicionado à fila com sucesso.",
+          "removed": "Jogador removido da fila com sucesso.",
+          "promoted": "Jogador promovido a mensalista com sucesso."
         },
         "error": {
-          "load_failed": "Erro ao carregar fila de espera",
           "action_failed": "Erro ao atualizar fila de espera"
         }
       },
       "finance": {
-        "title": "Controle Financeiro",
+        "title": "Financeiro",
         "summary": {
           "title": "Resumo",
-          "balance": "Saldo Total",
+          "balance": "Saldo",
           "income": "Receitas",
           "expense": "Despesas",
-          "mensalistas_paid": "Mensalistas Pagos",
-          "mensalistas_pending": "Mensalistas Pendentes"
+          "mensalistas_paid": "Mensalistas pagos",
+          "mensalistas_pending": "Mensalistas pendentes"
         },
         "monthly_fees": {
           "title": "Mensalidades",
@@ -585,60 +546,64 @@
           "status": "Status",
           "paid": "Pago",
           "pending": "Pendente",
-          "mark_as_paid": "Marcar como Pago",
+          "mark_as_paid": "Marcar pago",
           "reverse": "Estornar",
           "reverse_confirm": "Tem certeza que deseja estornar este pagamento? A transação financeira associada será marcada como estornada.",
           "success": "Status de pagamento atualizado!",
-          "confirm_payment": "Confirmar recebimento de {{amount}} de {{name}}?",
-          "mark_paid_title": "Confirmar Pagamento",
+          "mark_paid_title": "Confirmar pagamento",
           "mark_paid_confirm": "Confirmar o pagamento da mensalidade do jogador {{player}}?",
           "apply_fine_label": "Aplicar multa de {{amount}}",
           "amount": "Valor",
-          "amount_paid": "Valor Pago",
-          "amount_expected": "Valor Esperado",
-          "fine_label": "multa"
+          "fine_label": "multa",
+          "paid_count": "{{paid}} de {{total}} pagaram",
+          "error": {
+            "update_failed": "Erro ao atualizar pagamento"
+          },
+          "empty": "Nenhum mensalista no grupo."
         },
         "transactions": {
           "title": "Transações",
-          "add_button": "Nova Transação",
+          "add_button": "Nova transação",
           "date": "Data",
           "description": "Descrição",
           "category": "Categoria",
           "amount": "Valor",
           "type": "Tipo",
           "player": "Jogador",
-          "income": "Receita",
-          "expense": "Despesa",
           "empty": "Nenhuma transação encontrada.",
           "recorded_by": "Registrado por",
           "reversed": "Estornada",
-          "mark_as_reversed": "Estornar Transação",
-          "reverse_success": "Transação estornada com sucesso!",
+          "mark_as_reversed": "Estornar transação",
+          "reverse_success": "Transação estornada com sucesso.",
           "add_dialog": {
-            "title": "Nova Transação",
+            "title": "Nova transação",
             "income": "Receita (+)",
             "expense": "Despesa (-)"
           },
           "error": {
             "reverse_failed": "Erro ao estornar transação",
             "add_failed": "Erro ao adicionar transação"
-          }
+          },
+          "includes_fine": "inclui {{amount}} de multa",
+          "reverse_confirm": "Estornar esta transação?"
         },
         "config": {
-          "title": "Configuração",
-          "mensalista_price": "Valor Mensalidade (Mensalista)",
-          "diarista_price": "Valor Pelada (Diarista/Convidado)",
+          "title": "Valores",
+          "mensalista_price": "Mensalidade",
+          "diarista_price": "Diária (diarista e convidado)",
           "currency": "Moeda",
-          "save_button": "Salvar Configuração",
+          "save_button": "Salvar valores",
           "success": "Configuração financeira salva!",
           "error": {
             "save_failed": "Erro ao salvar configuração"
-          }
+          },
+          "monthly_fine_amount": "Multa por atraso",
+          "monthly_cut_off_day": "Pagar até o dia"
         },
         "categories": {
           "monthly_fee": "Mensalidade",
-          "diarista_fee": "Pelada Avulsa",
-          "field_rent": "Aluguel de Campo",
+          "diarista_fee": "Diária",
+          "field_rent": "Aluguel de campo",
           "equipment": "Equipamentos",
           "referee": "Juiz",
           "barbecue": "Churrasco",
@@ -649,94 +614,106 @@
         }
       },
       "waha": {
-        "title": "Configuração WhatsApp (WAHA)",
-        "subtitle": "Configure as mensagens automáticas enviadas via WAHA.",
-        "api_url": "API URL",
-        "instance": "Nome da Instância (Session)",
-        "group_id": "ID do Grupo/Chat",
-        "enabled": "Habilitar WAHA",
+        "title": "Mensagens automáticas no WhatsApp",
+        "subtitle": "O app avisa o grupo quando a lista abre, quando a pelada começa e quando a votação termina.",
+        "api_url": "Endereço do servidor",
+        "instance": "Nome da sessão",
+        "group_id": "ID do grupo no WhatsApp",
+        "enabled": "Enviar mensagens para o grupo",
         "start_msg_enabled": "Notificar quando a pelada iniciar",
         "end_msg_enabled": "Notificar quando a pelada encerrar",
         "attendance_reminder_enabled": "Lembrete de presença (2x ao dia)",
         "vote_reminder_enabled": "Lembrete de votação (2x ao dia)",
         "vote_ended_msg_enabled": "Notificar quando a votação encerrar",
         "use_all_mention": "Mencionar todos (@all) nos lembretes",
-        "save_success": "Configuração salva com sucesso!",
-        "test_connection": "Testar Conexão",
+        "save_success": "Configuração salva com sucesso.",
+        "test_connection": "Testar conexão",
         "test_success": "Mensagem de teste enviada!",
         "error": {
           "save_failed": "Erro ao salvar configuração do WAHA",
           "test_failed": "Falha ao enviar mensagem de teste"
-        }
+        },
+        "connection_title": "Conexão",
+        "connection_desc": "O envio passa por um servidor WAHA. Quem cuida da parte técnica do grupo tem esses dados.",
+        "api_url_help": "Onde o WAHA está instalado",
+        "instance_help": "Sessão configurada no WAHA",
+        "group_id_help": "Termina em @g.us",
+        "when_title": "Quando avisar"
       },
-      "remove_member_confirm": "Tem certeza que deseja remover este membro da organização?",
+      "remove_member_confirm": "Tem certeza que deseja remover este membro do grupo?",
       "revoke_invitation_confirm": "Tem certeza que deseja revogar este convite?",
-      "delete_description": "Excluir uma organização é uma ação permanente e não pode ser desfeita. Todos os dados associados serão perdidos.",
-      "delete_confirm_title": "Excluir Organização",
-      "delete_confirm_instruction": "Por favor, digite o nome da organização \"{{name}}\" para confirmar.",
+      "delete_description": "Apaga peladas, estatísticas e financeiro para sempre. Não dá para desfazer.",
+      "delete_confirm_title": "Excluir grupo",
+      "delete_confirm_instruction": "Por favor, digite o nome do grupo \"{{name}}\" para confirmar.",
       "member_type": {
         "mensalista": "Mensalista",
         "diarista": "Diarista",
         "convidado": "Convidado",
-        "mensalista_temporario": "Mensalista (Temp.)",
-        "diarista_temporario": "Diarista (Subst.)"
+        "mensalista_temporario": "Mensalista (temp.)",
+        "diarista_temporario": "Diarista (subst.)"
       },
       "notifications": {
-        "card_title": "Comunicações WhatsApp",
-        "card_desc": "Envie mensagens personalizadas ou reenvie convocações, escalações e resultados diretamente para o grupo de WhatsApp da organização.",
-        "button_send": "Enviar Notificação",
+        "card_title": "Falar com o grupo",
+        "card_desc": "Escreva um recado ou reenvie convocação, escalação e resultado no WhatsApp.",
+        "button_send": "Escrever mensagem",
         "title": "Comunicações WhatsApp",
-        "tab_custom": "Mensagem Personalizada",
-        "tab_resend": "Reenviar Notificação",
-        "custom_instruction": "Escreva uma mensagem personalizada para ser enviada diretamente para o grupo do WhatsApp da organização.",
+        "tab_custom": "Mensagem personalizada",
+        "tab_resend": "Reenviar notificação",
+        "custom_instruction": "Escreva uma mensagem personalizada para ser enviada diretamente para o WhatsApp do grupo.",
         "custom_placeholder": "Escreva sua mensagem aqui...",
         "resend_instruction": "Selecione um tipo de notificação e uma pelada específica para reenviar o alerta formatado para o grupo.",
-        "type_label": "Tipo de Notificação",
-        "pelada_label": "Selecione a Pelada",
-        "waha_disabled_warning": "Atenção: A integração com o WhatsApp (WAHA) não está habilitada nas configurações desta organização. As mensagens não serão entregues até que as comunicações WAHA estejam configuradas e ativas.",
+        "type_label": "Tipo de notificação",
+        "pelada_label": "Selecione a pelada",
+        "waha_disabled_warning": "Atenção: A integração com o WhatsApp (WAHA) não está habilitada nas configurações deste grupo. As mensagens não serão entregues até que as comunicações WAHA estejam configuradas e ativas.",
         "types": {
-          "new_pelada": "Nova Pelada Confirmada / Convocação",
-          "attendance_reminder": "Lembrete de Presença",
-          "start": "Escalação / Pelada Iniciada",
-          "support_lineup": "Escalação de Apoio (Câmera e Súmula)",
-          "end": "Fim da Pelada / Resultados",
-          "vote_reminder": "Lembrete de Votação",
-          "vote_ended": "Resultado da Votação"
+          "new_pelada": "Nova pelada confirmada / convocação",
+          "attendance_reminder": "Lembrete de presença",
+          "start": "Escalação / pelada iniciada",
+          "support_lineup": "Escalação de apoio (câmera e súmula)",
+          "end": "Fim da pelada / resultados",
+          "vote_reminder": "Lembrete de votação",
+          "vote_ended": "Resultado da votação"
         },
         "formatting_hint": "Dica: Use *negrito*, _itálico_, ~tachado~ ou ```mono```",
-        "success": "Mensagem enviada com sucesso!",
-        "error": "Erro ao enviar mensagem."
-      }
+        "load_peladas_error": "Erro ao carregar peladas",
+        "custom_success": "Mensagem enviada",
+        "resend_success": "Notificação reenviada",
+        "send_error": "Erro ao enviar notificação",
+        "no_peladas": "Nenhuma pelada encontrada"
+      },
+      "nav_label": "Seções da gestão do grupo",
+      "members": {
+        "count": "{{count}} no elenco",
+        "add": "Adicionar",
+        "invite": "Convidar",
+        "remove": "Remover {{name}}",
+        "type_of": "Tipo de {{name}}",
+        "empty": "Nenhum jogador encontrado"
+      },
+      "remove_member_title": "Remover membro?",
+      "revoke_invitation_title": "Revogar convite?",
+      "revoke_invitation_action": "Revogar convite"
     },
     "ratings": {
-      "title": "Notas dos Jogadores - {{name}}",
-      "subtitle": "Atualize as notas técnicas dos jogadores da organização.",
+      "title": "Notas dos jogadores",
+      "subtitle": "Usadas para equilibrar os times no sorteio, de 0 a 10.",
       "search_placeholder": "Buscar jogador...",
-      "save_success": "Nota atualizada com sucesso!",
+      "save_success": "Nota atualizada com sucesso.",
       "error": {
-        "load_players_failed": "Erro ao carregar jogadores",
         "update_rating_failed": "Erro ao atualizar nota"
       },
       "table": {
         "player": "Jogador",
-        "current_rating": "Nota Atual",
+        "current_rating": "Nota",
         "actions": "Ações"
-      }
+      },
+      "rating_of": "Nota de {{name}}",
+      "skills_of": "Ver características de {{name}}"
     },
     "stats": {
-      "title": "{{name}} - Estatísticas",
-      "title_short": "Estatísticas",
       "season_title": "Estatísticas da temporada",
-      "cards": {
-        "top_scorer": "Artilheiro",
-        "top_assister": "Garçom",
-        "mvp": "MVP",
-        "rating": "Rating"
-      },
-      "back_link": "Voltar para Organização",
-      "empty": "Nenhuma estatística encontrada para os filtros aplicados.",
       "import": {
-        "title": "Importar Estatísticas",
+        "title": "Importar estatísticas",
         "description": "Importe gols e assistências de um arquivo CSV ou insira manualmente.",
         "help": {
           "manual": "A inserção manual permite adicionar estatísticas jogador por jogador sem necessidade de arquivo.",
@@ -745,8 +722,8 @@
         },
         "button": {
           "upload_csv": "Upload CSV",
-          "add_manual": "Adicionar Manualmente",
-          "confirm": "Confirmar Importação"
+          "add_manual": "Adicionar manualmente",
+          "confirm": "Confirmar importação"
         },
         "player_not_found": "Jogador não encontrado pelo nome/username",
         "error": {
@@ -757,7 +734,7 @@
         }
       },
       "export": {
-        "dialog_title": "Exportar Estatísticas",
+        "dialog_title": "Exportar estatísticas",
         "description": "Selecione os campos que deseja incluir no texto exportado.",
         "title": "Estatísticas - {{year}}",
         "field": {
@@ -768,35 +745,64 @@
           "own_goals": "GC"
         }
       },
-      "filters": {
-        "min_peladas": "Peladas",
-        "min_goals": "Gols",
-        "min_assists": "Assistências",
-        "min_own_goals": "Gols Contra"
-      },
       "table": {
         "peladas": "Peladas"
       },
       "error": {
-        "load_org_failed": "Erro ao carregar organização",
+        "load_org_failed": "Erro ao carregar grupo",
         "load_stats_failed": "Erro ao carregar estatísticas"
       },
-      "garcom_label": "Garçom",
-      "assists_count": "assist.",
-      "attendance_label": "Presença",
-      "games_label": "jogos",
-      "avg_rating_label": "Nota média",
-      "season_stats_title": "Estatísticas da temporada",
-      "avg_per_game": "MÉDIA/JOGO",
-      "avg_attendance": "PRESENÇA MÉDIA"
+      "metric": {
+        "goals": "Gols",
+        "assists": "Assistências",
+        "presence": "Presença",
+        "titles": "Títulos",
+        "rating": "Nota"
+      },
+      "highlight": {
+        "scorer_one": "Artilharia: {{count}} gol",
+        "scorer_other": "Artilharia: {{count}} gols",
+        "assister_one": "Garçom: {{count}} assistência",
+        "assister_other": "Garçom: {{count}} assistências",
+        "presence_one": "Presença: {{count}} pelada",
+        "presence_other": "Presença: {{count}} peladas",
+        "rating": "Maior nota média: {{value}}",
+        "gk_wall": "Muralha: {{value}} gols sofridos por jogo",
+        "gk_win_rate": "No gol, venceu {{value}}% dos jogos"
+      },
+      "played_one": "{{count}} pelada",
+      "played_other": "{{count}} peladas",
+      "rated": "nota {{value}}",
+      "you": "Você",
+      "unrated": "sem nota",
+      "ranking_title": "Ranking do grupo",
+      "ranking_by": "Ordenar ranking por",
+      "none_title": "Sem jogos nesta temporada",
+      "none_desc": "Gols, assistências e notas entram aqui quando uma pelada é encerrada.",
+      "show_less": "Ver só os primeiros",
+      "show_all": "Ver todos os {{count}} jogadores",
+      "presence_summary": "Média de {{count}} presenças por semana.",
+      "presence_title": "Presença por semana",
+      "highlights_title": "Destaques",
+      "highlights_desc": "Entre quem jogou pelo menos 40% das peladas",
+      "my_season": "Sua temporada",
+      "my_rank": "em gols, entre {{count}} jogadores",
+      "my_gap_one": "Falta {{count}} gol para o {{rank}}º lugar",
+      "my_gap_other": "Faltam {{count}} gols para o {{rank}}º lugar",
+      "my_lead": "Ninguém fez mais gols que você",
+      "assists_short": "Assist.",
+      "peladas": "Peladas",
+      "season": "Temporada",
+      "totals_title": "Total do grupo",
+      "goals_per_pelada": "Gols por pelada",
+      "data_title": "Importar e exportar",
+      "import_button": "Importar CSV",
+      "export_button": "Copiar texto"
     },
     "form": {
       "pelada": {
-        "teams_count": "Quantidade de times",
-        "players_per_team": "Jogadores por time",
-        "fixed_goalkeepers": "Goleiros Fixos",
         "notify_casual_players": "Avisar convidados e diaristas que a lista está aberta?",
-        "max_players": "Máximo de Jogadores",
+        "max_players": "Máximo de jogadores",
         "max_players_help": "Limite de jogadores para essa pelada (opcional)",
         "location": "Local",
         "location_placeholder": "Ex: Arena Vila Nova · Q2",
@@ -810,168 +816,159 @@
         "no_results": "Nenhum usuário encontrado para esta busca.",
         "select_all": "Selecionar resultados",
         "clear_selection": "Limpar seleção",
-        "add_selected": "Adicionar selecionados ({{count}})",
-        "add_all": "Adicionar todos"
+        "add_selected": "Adicionar selecionados ({{count}})"
       },
       "invite_player": {
         "title": "Convidar jogador",
-        "personal_invite": "Convite Pessoal",
-        "description": "Insira o username do jogador que você deseja convidar para esta organização.",
+        "personal_invite": "Convite pessoal",
+        "description": "Informe o nome de usuário do jogador que você deseja convidar para este grupo.",
         "send_invite": "Enviar convite",
-        "public_link": "Link de Convite Público",
-        "public_link_description": "Compartilhe este link com qualquer pessoa para permitir que ela entre na organização.",
-        "generate_link": "Gerar Link",
-        "new_user_success": "Usuário convidado com sucesso! Como ele ainda não possui conta, compartilhe o link abaixo com ele para que complete o registro:",
+        "public_link": "Link de convite do grupo",
+        "public_link_description": "Compartilhe este link com qualquer pessoa para permitir que ela entre no grupo.",
+        "generate_link": "Gerar link",
+        "new_user_success": "Usuário convidado com sucesso. Como ele ainda não possui conta, compartilhe o link abaixo com ele para que complete o registro:",
         "share_link": "Link de convite:",
-        "existing_user_success": "O usuário {{email}} já estava em nossa base de dados e foi adicionado automaticamente à organização."
+        "existing_user_success": "O usuário {{email}} já estava em nossa base de dados e foi adicionado automaticamente ao grupo."
       },
       "manage_admins": {
-        "title": "Gerenciar Administradores - {{name}}",
-        "add_section_title": "Adicionar Administrador",
-        "current_admins_title": "Administradores Atuais",
+        "current_admins_title": "Administradores atuais",
         "all_users_are_admins": "Todos os usuários já são admins",
         "select_user_label": "Selecione um usuário",
         "cannot_remove_last_admin_tooltip": "Não é possível remover o último admin",
         "remove_admin_tooltip": "Remover admin",
-        "user_fallback": "Usuário"
+        "user_fallback": "Usuário",
+        "remove_named": "Remover {{name}} dos administradores"
       }
     },
     "table": {
       "aria": {
-        "add_players": "Adicionar jogadores à organização {{name}}",
-        "manage_admins": "Gerenciar administradores da organização {{name}}",
-        "delete": "Excluir organização {{name}}"
+        "delete": "Excluir grupo {{name}}"
       }
     },
     "peladas": {
-      "empty": "Nenhuma pelada.",
-      "item_name": "Pelada",
       "aria": {
-        "delete": "Excluir Pelada"
+        "delete": "Excluir pelada"
       }
     },
     "error": {
-      "load_failed": "Erro ao carregar organizações",
-      "load_users_failed": "Erro ao carregar usuários",
-      "load_admins_failed": "Erro ao carregar administradores",
-      "delete_failed": "Erro ao excluir organização",
+      "load_failed": "Erro ao carregar grupos",
+      "delete_failed": "Erro ao excluir grupo",
       "add_admin_failed": "Erro ao adicionar administrador",
-      "remove_last_admin": "Não é possível remover o último administrador da organização",
+      "remove_last_admin": "Não é possível remover o último administrador do grupo",
       "remove_admin_failed": "Erro ao remover administrador",
-      "add_players_failed": "Erro ao adicionar jogadores"
+      "add_players_failed": "Erro ao adicionar jogadores",
+      "fetch_invite_link_failed": "Erro ao buscar o link de convite",
+      "reset_failed": "Erro ao redefinir o link",
+      "update_player_failed": "Erro ao atualizar jogador",
+      "revoke_failed": "Erro ao cancelar convite"
     },
-    "roster": {
-      "mensalista_temp": "mensalista temporário",
-      "diarista_temp": "diarista temporário",
-      "empty": "Nenhum jogador no elenco."
+    "create": {
+      "permission_denied": "Só o administrador do sistema pode criar grupos. Peça a criação do seu."
+    },
+    "agenda": {
+      "players_one": "{{count}} jogador",
+      "players_other": "{{count}} jogadores",
+      "matches_one": "{{count}} partida",
+      "matches_other": "{{count}} partidas",
+      "confirmed_of": "{{count}} de {{max}} na lista",
+      "confirmed": "{{count}} na lista",
+      "you_champion": "título",
+      "your_goals_one": "{{count}} gol",
+      "your_goals_other": "{{count}} gols",
+      "your_assists_one": "{{count}} assistência",
+      "your_assists_other": "{{count}} assistências",
+      "champion": "Campeão: {{team}}",
+      "you": "Você: {{facts}}",
+      "overdue": "Já passou da data e segue aberta",
+      "options": "Opções da pelada",
+      "open_title": "Em aberto",
+      "closed_title": "Já jogadas",
+      "empty_title": "Nenhuma pelada encerrada ainda",
+      "empty_desc": "Depois do primeiro jogo, placar, campeão e destaques ficam guardados aqui.",
+      "showing": "{{shown}} de {{total}} peladas",
+      "load_more": "Ver mais",
+      "now": "Pelada de agora",
+      "last": "Última pelada",
+      "next": "Próxima pelada",
+      "action": {
+        "attendance": "Abrir a lista",
+        "open": "Montar os times"
+      },
+      "top_scorer": "Artilharia",
+      "top_assister": "Garçom",
+      "season_title": "Destaques de {{year}}",
+      "season_action": "Ver ranking",
+      "back_to_groups": "Ver meus grupos",
+      "role_admin": "Você administra este grupo",
+      "role_member": "Você joga como {{type}}",
+      "stat_peladas": "Peladas",
+      "stat_players": "No elenco",
+      "stat_average": "Presença média",
+      "none_title": "Nenhuma pelada marcada",
+      "none_admin": "Crie a próxima e a lista de presença abre na hora.",
+      "none_member": "Quando a próxima for criada, ela aparece aqui.",
+      "numbers_title": "O grupo em números",
+      "waitlist_link": "Fila para mensalista",
+      "monthly_title": "Virar mensalista",
+      "monthly_desc": "Mensalistas têm prioridade na lista. Entre na fila e a administração chama quando abrir vaga."
     }
   },
   "peladas": {
-    "admin": {
-      "start": {
-        "title": "Confirmar Início da Pelada",
-        "confirm": "Tem certeza que deseja iniciar esta pelada com o cronograma planejado? Todas as partidas começarão de acordo com a sequência configurada."
-      }
-    },
     "error": {
       "not_found": "Pelada não encontrada"
     },
     "timeline": {
       "title": "Súmula",
-      "session_timer": "TEMPO TOTAL DA SESSÃO",
-      "match_timer": "TEMPO DA PARTIDA #{{seq}}",
       "no_events": "Nenhum gol ou assistência registrado ainda.",
       "match_short": "Part.",
-      "edit_goal": "Editar Gol & Assistência",
-      "edit_own_goal": "Editar Gol Contra",
-      "edit_event": "Editar Evento",
-      "team_members": "Membros da Equipe",
-      "opponent_team": "Equipe Adversária",
-      "bench_and_others": "Banco e Outros Jogadores",
-      "bench": "Banco",
-      "edit_dialog_hint": "Membros da equipe aparecem no topo com prioridade, mas qualquer jogador da pelada pode ser selecionado.",
-      "scoring_team": "Equipe com prioridade visual:",
-      "scorer_label": "Autor do Gol",
+      "edit_goal": "Editar gol & assistência",
+      "edit_own_goal": "Editar gol contra",
+      "edit_event": "Editar evento",
+      "team_members": "Membros da equipe",
+      "bench_and_others": "Banco e outros jogadores",
+      "scorer_label": "Autor do gol",
       "quick_select": "Seleção rápida",
-      "export_tabular": "Copiar Tabela",
+      "export_tabular": "Copiar tabela",
       "export_success": "Súmula copiada como tabela!",
       "export": {
         "headers": {
           "match": "Partida",
-          "session_time": "Tempo da Sessão",
-          "match_time": "Tempo da Partida",
+          "session_time": "Tempo da sessão",
+          "match_time": "Tempo da partida",
           "event_type": "Evento",
           "player": "Jogador",
           "assist": "Assistência",
           "team": "Time"
         }
-      }
+      },
+      "edit_named": "Editar {{event}}",
+      "delete_named": "Excluir {{event}}",
+      "match_and_length": "Partida {{n}}, duração {{length}}"
     },
     "available": {
-      "title": "Jogadores",
-      "search_placeholder": "Buscar jogador...",
-      "no_players_found": "Nenhum jogador encontrado",
-      "bench_is_empty": "O banco está vazio, você pode mover jogadores para cá",
       "button": {
-        "add_players": "Adicionar jogadores",
-        "copy_list": "Copiar lista"
-      },
-      "stats": {
-        "total_players": "Total de Jogadores",
-        "average_pelada": "Média da Pelada",
-        "expected_balance": "Saldo Previsto"
+        "add_players": "Adicionar jogadores"
       },
       "error": {
         "add_failed": "Erro ao adicionar jogadores"
       }
     },
     "attendance": {
-      "title": "Lista de Presença",
-      "subtitle": "Confirme sua presença ou ausência para esta pelada.",
+      "title": "Lista de presença",
       "error": {
         "load_failed": "Erro ao carregar lista de presença",
         "update_failed": "Erro ao atualizar presença",
         "close_failed": "Erro ao fechar lista"
       },
       "button": {
-        "close_list": "Fechar Lista e Criar Times",
-        "confirm": "SIM",
-        "decline": "NÃO"
+        "close_list": "Fechar lista e montar times"
       },
       "dialog": {
-        "close_title": "Fechar Lista e Criar Times?",
-        "close_content": "Tem certeza que deseja fechar a lista de presença e criar os times?",
-        "confirm": "Fechar e Criar",
-        "cancel": "Cancelar"
-      },
-      "user_status": {
-        "title": "Sua presença:",
-        "subtitle": "Confirme se você participará desta pelada.",
-        "prompt": "Bora pro jogo?",
-        "prompts": [
-          "Bora pro jogo?",
-          "Vai pro jogo?",
-          "Bora pra pelada?",
-          "Pronto pra entrar em campo?",
-          "Confirmado para o próximo jogo?",
-          "Partiu pelada?"
-        ],
-        "confirmed_msg": "Confirmado! Nos vemos no campo.",
-        "declined_msg": "Pena que não pode vir. Esperamos você na próxima!",
-        "waitlist_msg": "Você está na lista de espera.",
-        "waitlist_button": "Fila de espera",
-        "your_attendance": "SUA PRESENÇA",
-        "mensalista_priority_info": "Você é mensalista: sua vaga fica garantida até",
-        "yes": "SIM",
-        "no": "NÃO",
-        "ready_heading": "Bora pro jogo?",
-        "mensalista_deadline": "terça, 22h"
-      },
-      "status": {
-        "confirmed": "Confirmado",
-        "declined": "Recusado",
-        "pending": "Pendente",
-        "waitlist": "Lista de Espera"
+        "close_title": "Fechar a lista?",
+        "confirm": "Fechar lista",
+        "cancel": "Cancelar",
+        "close_summary_one": "1 confirmado entra no sorteio. Depois disso ninguém mais muda a própria resposta.",
+        "close_summary_other": "{{count}} confirmados entram no sorteio. Depois disso ninguém mais muda a própria resposta."
       },
       "empty": {
         "confirmed": "Ninguém confirmado ainda.",
@@ -979,89 +976,68 @@
         "pending": "Todos responderam!",
         "waitlist": "Nenhum jogador na lista de espera"
       },
-      "stats": {
-        "total_players": "TOTAL JOGADORES",
-        "total_confirmed": "TOTAL CONFIRMADOS",
-        "total_declined": "TOTAL RECUSADOS",
-        "total_pending": "TOTAL PENDENTES"
-      },
       "copy_list": "Copiar lista",
-      "empty_confirmed": "Nenhum jogador confirmado ainda.",
-      "back": "Voltar",
-      "sport_football": "FUT",
-      "stat_confirmed_short": "CONFIRM.",
-      "stat_declined_short": "RECUSAS",
-      "stat_pending_short": "PENDENT.",
-      "stat_waitlist_short": "ESPERA",
-      "confirmed_label": "CONFIRMADOS",
-      "you_label": "VOCÊ",
-      "remove_from_list": "Remover da lista",
-      "waitlist_label": "FILA DE ESPERA",
-      "waitlist_auto_enter": "aguardando aprovação",
-      "waitlist_empty": "Nenhum jogador na fila de espera.",
-      "promote_to_confirmed": "Promover para confirmados",
-      "admin_actions": "AÇÕES DO ADMIN",
-      "notify_whatsapp_group": "Avisar o grupo no WhatsApp",
+      "you_label": "Você",
       "desktop": {
-        "close_and_draw": "FECHAR LISTA E SORTEAR",
-        "your_response": "SUA RESPOSTA",
-        "will_play": "VOU JOGAR",
-        "waitlist": "FILA DE ESPERA",
-        "wont_play": "NÃO VOU",
-        "confirmed": "CONFIRMADOS",
-        "pending": "PENDENTES",
-        "declined": "RECUSARAM",
-        "player_col": "JOGADOR",
-        "type_col": "TIPO",
-        "payment_col": "PAGAMENTO",
-        "move_to_col": "MOVER PARA",
-        "empty_list": "Nenhum jogador nesta lista.",
-        "paid_status": "em dia",
-        "undo_payment": "Desfazer pagamento",
-        "paid_check": "pago ✓",
-        "mark_daily_paid": "Marcar diária como paga",
-        "currency": "R$",
-        "charge": "PAGO ?",
-        "queue": "FILA",
-        "out": "FORA",
-        "up": "SUBIR",
-        "in": "VOU",
-        "spots_label": "VAGAS",
-        "waitlist_auto_info": "na fila de espera aguardando aprovação do organizador.",
-        "waitlist_section": "FILA DE ESPERA",
-        "waitlist_empty": "Fila vazia no momento.",
-        "daily_fees_title": "DIÁRIAS DESTA PELADA",
-        "open_amount": "em aberto",
-        "expected": "previstos",
-        "charge_whatsapp": "COBRAR OS NO ZAP",
-        "pending_section": "PENDENTES",
-        "pending_reminder_hint": "mensalistas ainda não responderam. Um lembrete no grupo costuma resolver antes de fechar a lista.",
-        "remind_button": "LEMBRAR OS",
-        "open_list_notice": "LISTA ABERTA · FECHA EM 2 DIAS",
-        "open_status": "ABERTA",
-        "you_confirmed": "Você está confirmado",
-        "you_waitlist": "Você está na fila de espera",
-        "you_declined": "Você informou que não vai jogar nesta pelada",
-        "you_unanswered": "Você ainda não respondeu se vai jogar",
-        "you_badge": "· VOCÊ",
-        "open_spots": "{{count}} vagas abertas · ",
-        "of_total": "de {{total}}",
-        "pagination": "1–{{displayed}} de {{total}} {{tab}}",
-        "see_less": "Ver menos ↑",
-        "see_all": "Ver todos →",
-        "charge_whatsapp_count": "COBRAR OS {{count}} NO ZAP",
-        "remind_button_count": "LEMBRAR OS {{count}}",
-        "sending_reminder": "ENVIANDO...",
         "reminder_sent": "Lembrete enviado no grupo do WhatsApp!",
         "reminder_send_error": "Erro ao enviar lembrete",
-        "pending_reminder_hint_interpolated": "{{count}} mensalistas ainda não responderam. Um lembrete no grupo costuma resolver antes de fechar a lista.",
-        "whatsapp_daily_msg": "Cobrança de diárias da pelada {{org}}: R$ {{amount}} em aberto.",
         "whatsapp_pending_msg": "Lembrete: {{count}} jogadores ainda não confirmaram presença na pelada de {{weekday}} {{day}}. Confirme sua presença pelo app!",
         "whatsapp_pending_msg_with_players": "Lembrete: {{count}} jogadores ainda não confirmaram presença na pelada de {{weekday}} {{day}}:\n\n{{players}}\n\nConfirme sua presença pelo app!"
+      },
+      "paid": "Pago",
+      "own": {
+        "confirmed": "Você está na lista. Bom jogo!",
+        "waitlist": "Você está na lista de espera. O organizador libera a vaga.",
+        "declined": "Você avisou que não vai.",
+        "question": "Você vai jogar?",
+        "yes": "Vou jogar",
+        "no": "Não vou",
+        "queue": "Lista de espera"
+      },
+      "move": {
+        "confirm": "Confirmar",
+        "waitlist": "Mover para a espera",
+        "decline": "Marcar que não vai",
+        "more": "Mais ações para {{name}}"
+      },
+      "pay": {
+        "undo": "Diária paga por {{name}}. Desfazer pagamento",
+        "mark": "Marcar diária de {{name}} como paga",
+        "short": "Marcar pago"
+      },
+      "fees": {
+        "title": "Diárias desta pelada",
+        "paid": "Recebido",
+        "open": "Em aberto",
+        "none_open": "Nenhuma diária em aberto.",
+        "message": "Cobrança das diárias da pelada do {{org}}: {{amount}} em aberto.",
+        "charge_one": "Cobrar 1 diária no WhatsApp",
+        "charge_other": "Cobrar {{count}} diárias no WhatsApp"
+      },
+      "reminder": {
+        "title": "Sem resposta",
+        "body_one": "1 pessoa ainda não respondeu.",
+        "body_other": "{{count}} pessoas ainda não responderam.",
+        "sending": "Enviando",
+        "send": "Lembrar no WhatsApp"
+      },
+      "list": {
+        "confirmed": "Confirmados",
+        "waitlist": "Lista de espera",
+        "pending": "Sem resposta",
+        "declined": "Não vão"
+      },
+      "goalkeepers_zero": "Nenhum goleiro na lista",
+      "goalkeepers_one": "1 goleiro na lista",
+      "goalkeepers_other": "{{count}} goleiros na lista",
+      "open_status": "Lista aberta",
+      "refund": {
+        "title": "Estornar esta diária?",
+        "body": "O pagamento de {{name}} sai do caixa do grupo e a diária volta a ficar em aberto.",
+        "confirm": "Estornar pagamento"
       }
     },
     "detail": {
-      "title": "Pelada",
       "error": {
         "load_failed": "Erro ao carregar pelada",
         "move_to_bench_failed": "Erro ao mover jogador para o banco",
@@ -1072,70 +1048,46 @@
         "delete_team_failed": "Erro ao excluir time",
         "set_goalkeeper_failed": "Erro ao definir goleiro",
         "remove_player_failed": "Erro ao remover jogador",
-        "update_failed": "Erro ao atualizar pelada"
+        "update_failed": "Erro ao atualizar pelada",
+        "action_failed": "Não deu certo. Tente de novo."
       },
       "live": {
         "moved_to_bench": "Jogador movido para o banco",
         "moved_to_team": "Jogador movido para o time {{teamName}}"
       },
       "button": {
-        "view_matches": "Ver Partidas",
-        "start_pelada": "INICIAR PELADA",
-        "build_schedule": "Tabela",
-        "vote": "Votar nos Jogadores",
-        "manage_voting": "Gerenciar Votação",
-        "change_votes": "Alterar Votos",
-        "view_results": "Ver Resultados",
-        "copy_teams": "Escalação (Com Notas)",
-        "copy_announcement": "Escalação (Sem Notas)",
-        "randomize": "RANDOMIZAR"
+        "view_matches": "Ver partidas",
+        "vote": "Votar nos jogadores",
+        "copy_teams": "Escalação (com notas)",
+        "copy_announcement": "Escalação (sem notas)"
       },
-      "randomize_dialog": {
-        "title": "Sortear Times",
-        "description": "Escolha como os jogadores confirmados serão divididos. O sorteio substitui os times atuais.",
-        "confirm": "Sortear",
-        "cancel": "Cancelar",
-        "use_history": "Considerar química / histórico",
-        "use_history_hint": "Usa duplas, títulos, jejum e assistências das peladas anteriores já encerradas.",
-        "use_history_unavailable": "A conta clássica não usa histórico."
-      },
-      "per_team": "POR TIME",
       "schedule": {
-        "subtitle": "Personalize a sequência e os detalhes das partidas",
-        "config": "Configuração",
-        "match": "Partida",
-        "match_count_one": "{{count}} Partida",
-        "match_count_other": "{{count}} Partidas",
-        "home": "Mandante",
-        "away": "Visitante",
-        "button": {
-          "generate": "Regerar Prévia",
-          "swap": "Inverter Mandante",
-          "add_match": "Nova Partida",
-          "refresh": "Atualizar Opções",
-          "use_template": "Carregar Último Salvo",
-          "use_random": "Redefinir para o Padrão",
-          "use": "Usar Tabela",
-          "suggestions": "Sugestões de Tabela"
-        },
-        "badge": {
-          "template": "Baseado no Histórico"
-        },
         "error": {
           "load_failed": "Erro ao carregar dados da tabela",
           "preview_failed": "Erro ao gerar prévia da tabela",
           "save_failed": "Erro ao salvar tabela",
-          "same_team": "Os times Mandante e Visitante devem ser diferentes"
+          "same_team": "Os times mandante e visitante devem ser diferentes"
         },
         "warning": {
           "not_enough_teams": "Você precisa de pelo menos dois times para montar a tabela."
         },
-        "config_card": "Configuração da Rodada",
-        "matches_per_team_label": "Partidas por Time",
-        "no_template": "Nenhum modelo salvo para esta configuração.",
-        "planned_matches": "Partidas Planejadas",
-        "random_tip": "Redefinir tabela para o padrão algorítmico",
-        "match_count": "{{count}} Partidas"
+        "matches_per_team_label": "Partidas por time",
+        "planned_matches": "Partidas planejadas",
+        "per_team_option_one": "{{count}} por time, {{total}} no total",
+        "per_team_option_other": "{{count}} por time, {{total}} no total",
+        "matches_count_one": "{{count}} jogo",
+        "matches_count_other": "{{count}} jogos",
+        "total_matches": "partidas na fase",
+        "team_label": {
+          "home": "Mandante da partida {{number}}",
+          "away": "Visitante da partida {{number}}"
+        },
+        "action": {
+          "swap": "Inverter mandante da partida {{number}}",
+          "up": "Subir partida {{number}}",
+          "down": "Descer partida {{number}}",
+          "remove": "Remover partida {{number}}"
+        }
       },
       "draw_report": {
         "title": "Justificativas do sorteio",
@@ -1177,45 +1129,41 @@
           "classic": {
             "name": "Clássico",
             "tag": "Original",
-            "description": "A conta de sempre: equilibra nota e posição, sem olhar histórico."
+            "description": "Equilibra nota e posição, sem olhar o histórico."
           },
           "gemini": {
-            "name": "Gemini",
+            "name": "Equilíbrio tático",
             "tag": "Química",
-            "description": "Equilibra os times usando nota, votos e estatísticas, separando panelas e estimulando duplas inéditas."
+            "description": "Usa notas, votos e estatísticas para equilibrar defesa e ataque e separar panelinhas."
           },
           "gpt": {
-            "name": "ChatGPT",
-            "tag": "Equilíbrio Tático",
-            "description": "Aplica regras em ordem: uma referência por time, média equilibrada, distribui quem tem poucas noites e nivela o meio-campo."
+            "name": "Por regras",
+            "tag": "Equilíbrio tático",
+            "description": "Põe uma referência em cada time, nivela o meio-campo e distribui quem joga pouco."
+          },
+          "arrival_fifo": {
+            "name": "Ordem de chegada",
+            "tag": "Nativo",
+            "description": "Quem chegou primeiro joga primeiro."
+          },
+          "arrival_first_balanced": {
+            "name": "Chegada equilibrada",
+            "tag": "Nativo",
+            "description": "Os primeiros a chegar entram, divididos por nota."
           }
         }
       }
     },
     "dialog": {
-      "start": {
-        "title": "Iniciar pelada",
-        "matches_per_team": "Partidas por time",
-        "confirm": "Tem certeza que deseja iniciar a pelada com a tabela gerada?"
-      },
       "swap": {
-        "title": "Substituir Jogador",
+        "title": "Substituir jogador",
         "description": "{{incomingPlayer}} irá substituir qual jogador no {{teamName}}?"
-      },
-      "admin": {
-        "start": {
-          "title": "Confirmar Início da Pelada",
-          "confirm": "Tem certeza que deseja iniciar esta pelada com o cronograma planejado? Todas as partidas começarão de acordo com a sequência configurada."
-        }
       }
     },
     "matches": {
-      "title": "Pelada",
       "who_assisted": "Quem deu a assistência?",
-      "match_uppercase": "PARTIDA",
-      "duration": "DURAÇÃO",
       "loading": "Carregando partidas...",
-      "share_summary": "Compartilhar Resumo",
+      "share_summary": "Compartilhar resumo",
       "summary_copied": "Resumo copiado para a área de transferência!",
       "status": {
         "closed": "Pelada encerrada",
@@ -1225,241 +1173,211 @@
         "finished": "Finalizada"
       },
       "button": {
-        "close_pelada": "Encerrar pelada",
-        "closing": "Encerrando..."
+        "close_pelada": "Encerrar pelada"
       },
-      "history_title": "Histórico de Partidas",
+      "history_title": "Histórico de partidas",
       "empty_history": "Nenhuma partida",
       "match_label": "Partida #{{seq}}",
       "team_fallback": "Time",
       "confirm_end_match": "Tem certeza que deseja encerrar a partida?",
       "confirm_close_pelada": "Tem certeza que deseja encerrar esta pelada? Isso finalizará todas as partidas pendentes.",
       "select_match_hint": "Selecione uma partida para ver os detalhes",
-      "insights_title": "Insights da Sessão",
-      "record_event_title": "Registrar Evento",
-      "select_player": "SELECIONAR JOGADOR",
-      "select_event": "SELECIONAR EVENTO",
-      "record_event_inline": "Registrar Evento (Drible, Defesa, Chute...)",
       "error": {
         "load_failed": "Erro ao carregar partidas",
         "replace_player_failed": "Erro ao trocar jogador na partida",
         "negative_score": "Placar não pode ficar negativo",
         "update_score_failed": "Erro ao atualizar placar",
-        "load_stats_failed": "Erro ao carregar estatísticas",
         "record_event_failed": "Erro ao registrar evento",
         "close_failed": "Erro ao encerrar pelada",
         "add_player_failed": "Erro ao adicionar jogador",
         "end_match_failed": "Erro ao encerrar partida"
       },
       "support_lineup": {
-        "tab_title": "Apoio",
-        "title": "Escalação de Apoio",
-        "subtitle": "Dois jogadores que estão descansando gravam a partida e anotam as estatísticas.",
-        "camera": "Câmera / Vídeo",
+        "title": "Escalação de apoio",
         "camera_short": "Câmera",
-        "stats": "Súmula / Estatísticas",
         "stats_short": "Súmula",
-        "duty_summary_title": "Transparência de Participação",
-        "duty_summary_subtitle": "Histórico de vezes que cada jogador atuou no apoio",
-        "view_participation_button": "Ver Participação ({{count}})",
-        "view_details": "Ver lista detalhada",
-        "search_player_placeholder": "Buscar jogador...",
-        "distribution_summary": "Distribuição:",
-        "player_col": "Jogador",
-        "team_col": "Time",
-        "total_col": "Total",
-        "no_players_found": "Nenhum jogador encontrado",
-        "times_served": "{{count}}x",
-        "camera_count": "{{count}}x Câmera",
-        "stats_count": "{{count}}x Súmula",
-        "reroll_all_button": "Re-sortear Escala Completa",
-        "reroll_all_confirm": "Tem certeza que deseja re-sortear o apoio de todas as partidas?",
-        "reroll_match_button": "Re-sortear partida",
-        "confirm_match_reroll_title": "Re-sortear apoio da partida {{sequence}}?",
-        "confirm_match_reroll_desc": "Deseja re-sortear a dupla de apoio desta partida? Os jogadores atuais serão substituídos por outros jogadores em descanso.",
-        "swap_roles_button": "Inverter funções (Câmera ⇄ Súmula)",
-        "select_resting_player": "Selecionar jogador",
-        "resting_only_hint": "Apenas jogadores dos times em descanso podem ser selecionados",
         "view_full_schedule": "Ver escala completa",
-        "unassigned": "Não definido",
-        "active_match_title": "Apoio da Partida",
-        "next_match_support": "Apoio do Próximo Jogo",
-        "notify_whatsapp_button": "Notificar no WhatsApp",
-        "confirm_notify_title": "Notificar Escalação de Apoio?",
-        "confirm_notify_desc": "Deseja enviar a escala completa de apoio para o grupo do WhatsApp mencionando os jogadores escalados para cada partida?",
-        "confirm_notify_action": "Enviar Notificação",
-        "notify_success": "Notificação enviada com sucesso para o grupo do WhatsApp!",
-        "notify_error": "Erro ao enviar notificação da escalação de apoio",
-        "view_escalation": "Escala"
+        "unassigned": "Não definido"
       },
-      "match_x_of_y": "PARTIDA {{n}} DE {{m}}",
+      "match_x_of_y": "Partida {{n}} de {{m}}",
       "who_scored": "Quem marcou?",
       "who_scored_own_goal": "Quem fez o gol contra?",
-      "own_goal_btn": "GOL CONTRA",
-      "own_goal_unidentified": "GOL CONTRA NÃO IDENTIFICADO",
-      "goal_unidentified": "GOL NÃO IDENTIFICADO",
+      "own_goal_btn": "Gol contra",
+      "own_goal_unidentified": "Gol contra não identificado",
+      "goal_unidentified": "Gol não identificado",
       "defending_team_players": "Jogador do {{team}}",
-      "goal_sheet_title": "GOL DO {{team}} · {{time}}",
-      "event_sheet_title": "REGISTRAR LANCE · {{time}}",
+      "goal_sheet_title": "Gol do {{team}} · {{time}}",
+      "event_sheet_title": "Registrar lance · {{time}}",
       "event_what": "Que lance foi?",
       "event_who": "Quem fez o lance?",
-      "own_goal_skip": "GOL CONTRA / NÃO IDENTIFICADO",
-      "team_orange": "LARANJA",
-      "team_blue": "AZUL",
-      "insights_tabs_label": "Abas de insights da sessão",
-      "breadcrumb_home": "Início",
-      "breadcrumb_profile": "Minha ficha",
-      "session_label": "SESSÃO",
-      "dashboard_tab": "Ao Vivo",
+      "team_orange": "Laranja",
+      "team_blue": "Azul",
+      "session_label": "Sessão",
+      "dashboard_tab": "Ao vivo",
       "close_confirm_desc": "Ao encerrar a pelada, todas as partidas serão finalizadas e a classificação será consolidada.",
       "delete_event_confirm": "Tem certeza que deseja deletar este evento? Se for um gol, a assistência associada também será deletada.",
       "reset_session_confirm": "Tem certeza que deseja zerar o cronômetro da sessão? Isso não pode ser desfeito.",
-      "reset_match_confirm": "Tem certeza que deseja zerar o cronômetro desta partida?"
+      "reset_match_confirm": "Tem certeza que deseja zerar o cronômetro desta partida?",
+      "back_to_live": "Voltar ao jogo",
+      "challenger": {
+        "save_error": "Não deu para salvar a escalação. Tente de novo.",
+        "title": "Completar time desafiante",
+        "fairness_rule": "Quem jogou menos partidas seguidas tem prioridade.",
+        "no_spots_needed": "O banco já preenche todas as vagas do time desafiante.",
+        "select_count": "Selecionados: {{selected}} de {{needed}}",
+        "draw_eligible": "Sortear entre os elegíveis",
+        "consecutive_games": "{{count}} seguidas",
+        "total_games": "{{count}} no total",
+        "eligible": "Prioridade",
+        "over_limit": "Jogou mais seguidas",
+        "confirm": "Confirmar escalação",
+        "open_button": "Escolher quem fica"
+      },
+      "knockout_tiebreaker_prompt": "Empate no mata-mata. Quem passa?",
+      "summary_subtabs_label": "Classificação e desempenho",
+      "views_label": "Telas da partida",
+      "finished_views": {
+        "live": "Partidas"
+      },
+      "goal": "Gol",
+      "close_now": "Encerrar agora",
+      "fill_slot": "Preencher vaga",
+      "swap_player": "Trocar {{name}}",
+      "session_pause": "Pausar sessão",
+      "session_start": "Iniciar sessão",
+      "team_record": "{{wins}}V {{draws}}E {{losses}}D, saldo {{difference}}",
+      "mark_goals_one": "{{count}} gol",
+      "mark_goals_other": "{{count}} gols",
+      "mark_assists_one": "{{count}} assist.",
+      "mark_assists_other": "{{count}} assist.",
+      "mark_own_goals_one": "{{count}} contra",
+      "mark_own_goals_other": "{{count}} contra",
+      "champion_record": "{{points}} pontos: {{wins}}V {{draws}}E {{losses}}D",
+      "top_assister": "Mais assistências",
+      "assist_total_one": "{{count}} assistência",
+      "assist_total_other": "{{count}} assistências",
+      "by_team": "Por time",
+      "by_player": "Por jogador",
+      "own_goal_sheet_title": "Gol contra a favor do {{team}} · {{time}}"
     },
     "voting": {
-      "title": "Votação da Pelada",
+      "title": "Votação",
       "success": {
-        "saved": "Votos registrados com sucesso!",
+        "saved": "Votos registrados com sucesso.",
         "player_enabled": "Jogador habilitado para votação",
         "player_disabled": "Jogador desabilitado para votação e votos anteriores removidos"
       },
       "dialog": {
-        "disable_title": "Desativar {{name}}?",
-        "disable_description": "Tem certeza que deseja desativar a votação para este jogador?",
-        "disable_warning": "Todos os votos já recebidos por este jogador serão descartados."
+        "disable_title": "Tirar {{name}} da votação?",
+        "disable_description": "Ninguém mais poderá dar nota para esta pessoa nesta pelada.",
+        "disable_warning": "Os votos que ela já recebeu serão apagados."
       },
       "warning": {
-        "no_eligible_players": "Não há jogadores elegíveis para votação nesta pelada.",
-        "incomplete": "Você precisa votar em todos os jogadores antes de salvar."
+        "no_eligible_players": "Ninguém para avaliar nesta pelada."
       },
       "info": {
-        "already_voted": "Você já votou nesta pelada. Você pode alterar seus votos até o fim do período de votação.",
-        "already_voted_view_change": "Você já votou. Você pode ver seus votos abaixo e alterá-los até o fim do período de votação.",
-        "instructions": "Vote em todos os jogadores do seu time (exceto você mesmo). O voto é obrigatório para todos os jogadores listados. Use de 1 a 5 estrelas.",
-        "admin_instructions": "Como administrador, você pode habilitar ou desabilitar a votação para os jogadores que participaram desta pelada."
+        "already_voted_view_change": "Você já votou. Dá para mudar até a votação encerrar.",
+        "instructions": "Dê de 1 a 5 estrelas para cada pessoa do seu time.",
+        "admin_instructions": "Você não jogou esta, mas pode escolher quem entra na votação."
       },
       "button": {
-        "back_to_pelada": "Voltar para Pelada",
-        "save": "Salvar Votos",
-        "view_results": "Ver Resultados",
-        "enable_voting": "Habilitar Votação"
+        "back_to_pelada": "Voltar para pelada",
+        "save": "Salvar votos",
+        "view_results": "Ver resultados"
       },
-      "disabled_players_title": "Jogadores Desativados (Apenas Admin)",
       "status": {
-        "title": "Status da Votação",
+        "title": "Quem já votou",
         "voted": "Já votaram",
         "pending": "Aguardando",
         "none": "Ninguém votou ainda",
-        "votes_count": "{{voted}} de {{total}} votos registrados",
-        "confidential_hint": "Por questões de privacidade, a lista de quem já votou é visível apenas para administradores."
+        "votes_count": "{{voted}} de {{total}} votaram",
+        "confidential_hint": "Só admins veem os nomes.",
+        "admin_only": "Só admins veem esta lista.",
+        "everyone": "Todo mundo votou"
       },
       "results": {
-        "title": "Resultados da Votação",
-        "hero_title": "Melhores da Pelada",
-        "participation": "Engajamento",
-        "players_voted": "jogadores votaram",
-        "mvp_title": "MVP (Melhores Jogadores)",
-        "top_scorer": "Artilheiro",
-        "top_assists": "Garçom (Assistências)",
-        "full_ranking": "Ranking Completo",
-        "voter_transparency": "Quem Votou",
-        "no_awards": "Nenhum prêmio registrado",
-        "awaiting_min_evaluations": "Aguardando número mínimo de avaliações",
+        "hero_title": "Melhores da pelada",
+        "mvp_title": "Craque da pelada",
+        "top_scorer": "Gols",
+        "top_assists": "Assistências",
+        "full_ranking": "Notas",
+        "voter_transparency": "Quem votou",
+        "no_awards": "Ninguém marcou nesta pelada.",
+        "awaiting_min_evaluations": "Ainda não há votos suficientes para escolher o craque.",
         "error": {
           "load_failed": "Falha ao carregar resultados",
           "not_found": "Resultados não encontrados",
-          "still_voting": "A votação ainda está em andamento. Os resultados estarão disponíveis assim que o período de votação encerrar.",
-          "not_voted": "Você participou desta pelada mas não votou durante o período permitido. Por isso, você não tem mais acesso aos resultados desta partida."
+          "still_voting": "A votação ainda está aberta. O resultado sai quando ela encerrar.",
+          "not_voted": "Você jogou esta pelada, mas a votação encerrou sem o seu voto."
         },
-        "restricted_title": "Resultados Restritos",
-        "ranking": {
-          "position": "Pos.",
-          "player": "Jogador",
-          "player_position": "Posição",
-          "rating": "Avaliação",
-          "goals": "Gols",
-          "assists": "Assis."
-        }
+        "restricted_title": "Resultado só para quem votou",
+        "participation_summary": "{{voted}} de {{total}} votaram",
+        "unrated_title": "Sem nota ({{count}})",
+        "unrated_description": "Receberam poucos votos para ter média."
       },
-      "stars": "estrelas",
       "error": {
         "unauthenticated": "Usuário não autenticado",
-        "not_player": "Você não é um jogador desta organização",
         "cannot_vote": "Não é possível votar nesta pelada",
         "load_failed": "Erro ao carregar dados de votação",
-        "save_failed": "Erro ao registrar votos"
-      }
+        "save_failed": "Erro ao registrar votos",
+        "toggle_failed": "Não deu para mudar a votação. Tente de novo."
+      },
+      "progress": "{{rated}} de {{total}} avaliados",
+      "rate_player": "Nota para {{name}}",
+      "not_rated": "Fora da votação",
+      "own_goals_one": "{{count}} gol contra",
+      "own_goals_other": "{{count}} gols contra"
     },
     "dashboard": {
       "empty_slot": "Vaga disponível",
       "add_player": "Adicionar jogador:",
       "no_bench_players": "Nenhum jogador no banco",
-      "replace_with": "Substituir por:",
       "button": {
-        "end_match": "Encerrar Partida",
-        "edit_match": "Editar Partida",
-        "finish_editing": "Finalizar Edição",
+        "edit_match": "Editar partida",
+        "finish_editing": "Finalizar edição",
         "history": "Histórico",
         "swap_sides": "Inverter lados"
       },
       "status": {
-        "finished": "PARTIDA ENCERRADA"
+        "finished": "Partida encerrada"
       },
       "summary": {
-        "title": "Resumo da Partida #{{seq}}",
-        "match_finished": "Partida Finalizada!",
+        "title": "Resumo da partida #{{seq}}",
+        "match_finished": "Partida finalizada!",
         "highlights": "Destaques",
-        "next_up": "A Seguir",
+        "next_up": "A seguir",
         "next_match_desc": "Partida #{{seq}} está pronta para começar.",
-        "go_to_next": "Próxima Partida",
-        "all_matches_finished": "Fim das Partidas",
-        "last_match_desc": "Todas as partidas foram realizadas. Deseja encerrar a pelada?"
+        "go_to_next": "Próxima partida",
+        "all_matches_finished": "Fim das partidas",
+        "last_match_desc": "Todas as partidas foram realizadas. Deseja encerrar a pelada?",
+        "top_scorer": "Artilheiro"
       },
       "live_state": {
-        "session": "SESSÃO",
-        "running": "EM ANDAMENTO",
-        "paused": "PAUSADO",
-        "pause": "PAUSAR",
-        "resume": "RETOMAR",
-        "reset": "ZERAR",
+        "running": "Em andamento",
+        "paused": "Pausado",
+        "pause": "Pausar",
+        "resume": "Retomar",
         "reset_match_timer": "Zerar cronômetro da partida",
         "options": "Opções",
-        "players_on_field": "EM CAMPO",
-        "other_event": "OUTRO LANCE",
-        "other_event_hint": "DRIBLE · CHUTE · FALTA · DEFESAÇA",
-        "live_standings": "CLASSIFICAÇÃO AO VIVO",
-        "table_button": "TABELA",
-        "sumula_button": "SÚMULA",
-        "end_match": "ENCERRAR",
-        "swap_button": "TROCAR",
-        "swap_hint": "toque em ⇄ para substituir",
-        "on_field": "EM CAMPO",
-        "view_timeline": "VER LINHA DO TEMPO COMPLETA",
-        "records_count": "{{count}} registros",
-        "no_events": "Nenhum lance registrado ainda",
-        "support_label": "SUPORTE",
-        "end_match_full": "ENCERRAR PARTIDA",
+        "other_event": "Outro lance",
+        "end_match": "Encerrar",
+        "support_label": "Apoio",
         "reset_session_timer": "Zerar cronômetro da sessão",
-        "other_event_short": "DRIBLE, CHUTE, FALTA…",
-        "match_word": "PARTIDA"
+        "records_count_one": "{{count}} registro",
+        "records_count_other": "{{count}} registros"
       }
     },
     "panel": {
       "available": {
-        "title": "Jogadores",
-        "filter_placeholder": "Filtrar por nome...",
-        "invite_button": "Adicionar jogadores",
         "add_dialog": {
-          "title": "Adicionar Jogadores da Organização",
+          "title": "Adicionar jogadores do grupo",
           "description": "Selecione os jogadores que não confirmaram presença mas desejam participar agora.",
           "search_placeholder": "Buscar por nome...",
           "empty": "Nenhum jogador disponível para adicionar.",
-          "submit": "Adicionar Selecionados",
-          "success": "Jogadores adicionados com sucesso!"
+          "submit": "Adicionar selecionados"
         }
       },
       "stats": {
-        "title": "Desempenho",
         "sort": {
           "goals": "Ordenar por gols",
           "assists": "Ordenar por assistências"
@@ -1470,151 +1388,127 @@
       }
     },
     "teams": {
-      "title": "Times da Partida",
-      "button": {
-        "randomize": "Randomizar Times",
-        "create": "Criar Time",
-        "add_placeholder": "Adicionar Time"
-      },
       "menu": {
-        "set_goalkeeper": "Definir como Goleiro",
-        "remove_player": "Remover do Time",
         "move_to": "Mover para {{name}}",
-        "send_to_bench": "Enviar para o Banco",
-        "move_to_home_gk": "Mover para Goleiro (Casa)",
-        "move_to_away_gk": "Mover para Goleiro (Fora)",
-        "remove_from_pelada": "Remover da pelada"
+        "send_to_bench": "Enviar para o banco",
+        "move_to_home_gk": "Goleiro fixo 1",
+        "move_to_away_gk": "Goleiro fixo 2",
+        "remove_from_pelada": "Remover da pelada",
+        "mark_paid": "Marcar diária como paga",
+        "reverse_payment": "Estornar diária paga"
       },
       "remove_player_confirm_title": "Remover jogador da pelada?",
       "remove_player_confirm_desc": "Tem certeza que deseja remover {{name}} da pelada? O jogador sairá do banco e não participará dos sorteios.",
-      "fixed_goalkeepers_title": "Goleiros Fixos da Sessão",
-      "home_goalkeeper": "GOLEIRO (CASA)",
-      "away_goalkeeper": "GOLEIRO (FORA)",
-      "drag_gk_here": "Arraste um goleiro para cá",
+      "home_goalkeeper": "Goleiro fixo 1",
+      "away_goalkeeper": "Goleiro fixo 2",
       "default_name": "Time {{number}}",
-      "add_team_hint": "Adicione um novo time para equilibrar a pelada",
-      "specialist": "ESPECIALISTA",
-      "draw_title": "Sorteio de times",
-      "send_whatsapp": "COPIAR P/ O ZAP",
-      "save_teams": "SALVAR TIMES",
-      "how_to_draw": "COMO SORTEAR",
-      "confirmed_players": "CONFIRMADOS",
-      "draw_description": "Escolha como os confirmados serão divididos. O sorteio substitui os times atuais.",
-      "draw_description_mobile": "Escolha o algoritmo de divisão dos times.",
-      "default_badge": "PADRÃO",
-      "draw_format": "FORMATO DO SORTEIO",
-      "teams_label": "TIMES",
-      "per_team": "POR TIME",
-      "use_history": "Usar sinais históricos",
-      "history_unavailable": "indisponível no clássico",
-      "history_hint": "evita repetir formações recentes",
-      "fixed_goalkeepers": "GOLEIROS FIXOS",
-      "goalkeeper_section": "Goleiros fixos",
-      "team_1": "time 1",
-      "drag_gk_1": "Arraste o Goleiro 1",
-      "team_2": "time 2",
-      "drag_gk_2": "Arraste o Goleiro 2",
-      "gk_locked_hint": "Goleiros travados nos times. As outras posições são embaralhadas e equilibradas por nível.",
-      "draw_button": "SORTEAR",
-      "close_panel": "FECHAR PAINEL",
-      "gk_locked_opposed": "goleiros travados em times opostos",
-      "gk_common_draw": "goleiros entram no sorteio comum",
-      "teams_per_side": "TIMES · POR LADO",
-      "drag_to_swap": "arraste um jogador para trocar de time",
-      "tap_to_move": "toque em ⋯ para mover",
-      "add_team": "ADICIONAR TIME",
-      "empty_slot": "VAGA LIVRE",
-      "bench_title": "BANCO · FORA DOS TIMES",
-      "bench_title_count": "BANCO · {{count}} FORA DOS TIMES",
-      "drag_to_team": "arraste para dentro de um time",
-      "no_bench_players": "Nenhum jogador no banco no momento.",
-      "on_bench": "no banco",
-      "player_actions": "Ações do jogador",
-      "move_player_to": "Mover jogador para:",
-      "send_to_bench": "Enviar para o banco",
-      "start_pelada": "INICIAR PELADA",
-      "back": "Voltar",
-      "missing_players": "FALTA {{count}} JOGADOR",
-      "missing_players_plural": "FALTA {{count}} JOGADORES",
-      "fixed_label": "fixo",
-      "you_label": "você",
-      "vest_green": "COLETE VERDE",
-      "vest_none": "SEM COLETE",
-      "vest_blue": "COLETE AZUL",
-      "vest_orange": "COLETE LARANJA",
-      "vest_white": "COLETE BRANCO",
-      "vest_black": "COLETE PRETO",
-      "vest_default": "COLETE",
-      "algorithm": {
-        "classic_name": "Clássico",
-        "classic_desc": "Equilibra nota e posição sem histórico.",
-        "gemini_name": "Equilíbrio tático",
-        "gemini_tag": "IA · GEMINI",
-        "gemini_desc": "Equilibra força geral, defesa e ataque com notas, votos e estatísticas. Separa panelinhas vencedoras.",
-        "gpt_name": "Por regras",
-        "gpt_tag": "IA · GPT",
-        "gpt_desc": "Segue restrições explícitas de nível, posição e duplas que não podem cair juntas."
-      }
-    },
-    "team_card": {
-      "average": "MÉDIA: {{score}}",
-      "delete": "Excluir time",
-      "drag_placeholder": "Arraste um jogador",
-      "empty_slot": "Vaga disponível",
-      "set_goalkeeper": "Definir como Goleiro",
-      "remove_player": "Remover do Time"
+      "how_to_draw": "Como sortear",
+      "teams_label": "Times",
+      "fixed_goalkeepers": "Goleiros fixos",
+      "add_team": "Adicionar time",
+      "team_number": "Time {{num}}",
+      "bench_next": "Próximo da fila",
+      "arrival_order_title": "Ordem de chegada",
+      "arrival_order_desc": "Toque em “Chegou” conforme as pessoas chegam na quadra. As setas ajustam a fila.",
+      "arrived": "Chegou",
+      "save_order": "Salvar ordem",
+      "save_and_draw": "Salvar e sortear",
+      "captain_draft_step1": "Escolher capitães",
+      "captain_draft_step2": "Capitães escolhem os times",
+      "captain_pick_hint": "Selecione {{count}} capitães, um para cada time.",
+      "best_grades": "Melhores notas",
+      "first_arrived": "Ordem de chegada",
+      "select_captain": "Selecionar capitão",
+      "current_pick": "Vez de escolher",
+      "captain": "Capitão",
+      "auto_complete": "Completar sozinho",
+      "available_to_draft": "Jogadores disponíveis",
+      "start_draft": "Começar escolha",
+      "confirm_teams": "Confirmar times",
+      "arrival_order_btn": "Ordem de chegada",
+      "captain_draft_btn": "Capitães escolhem",
+      "page_title": "Times",
+      "fee_open": "diária em aberto",
+      "rating_of": "nota {{rating}}",
+      "move_player": "Mover {{name}}",
+      "decrease": "Diminuir {{label}}",
+      "increase": "Aumentar {{label}}",
+      "gk_empty": "Escolha pelas setas do jogador",
+      "gk_remove": "Tirar {{name}} do gol",
+      "avoid_repeats": "Evitar times parecidos com os últimos",
+      "players_per_team": "Jogadores por time",
+      "fixed_gk_hint": "Ficam no gol a pelada toda e não entram no sorteio.",
+      "draw_again": "Sortear de novo",
+      "draw_teams": "Sortear times",
+      "draw_section": "Sorteio",
+      "close_settings": "Fechar ajustes",
+      "open_settings": "Mudar sorteio",
+      "open_spots_one": "Falta 1 jogador",
+      "open_spots_other": "Faltam {{count}} jogadores",
+      "player_count_one": "1 jogador",
+      "player_count_other": "{{count}} jogadores",
+      "average": "média",
+      "delete_team": "Excluir {{name}}",
+      "copy_teams": "Copiar times",
+      "count_teams_one": "1 time",
+      "count_teams_other": "{{count}} times",
+      "no_teams_title": "Nenhum time ainda",
+      "empty_admin": "Sorteie os times ou monte um por um.",
+      "empty_member": "O organizador ainda não montou os times.",
+      "bench_count": "No banco: {{count}}",
+      "bench_empty": "Todos os confirmados estão em um time.",
+      "delete_title": "Excluir {{name}}?",
+      "delete_body": "Os jogadores deste time voltam para o banco.",
+      "delete_confirm": "Excluir time",
+      "copy_bench": "Copiar banco"
     },
     "support_lineup": {
-      "title": "Escalação de Apoio",
+      "title": "Escalação de apoio",
       "subtitle": "Dois jogadores que estão descansando gravam a partida e anotam as estatísticas.",
       "tab_title": "Apoio",
-      "view_escalation": "Escala",
-      "view_participation_button": "Participação ({{count}})",
-      "reroll_all_button": "Re-sortear Escala Completa",
-      "reroll_all_confirm": "Tem certeza que deseja re-sortear o suporte de todas as partidas?",
-      "notify_whatsapp_button": "Notificar no WhatsApp",
-      "duty_summary_title": "Transparência de Participação",
-      "duty_summary_subtitle": "Histórico de vezes que cada jogador atuou no suporte",
-      "view_details": "Ver lista detalhada",
-      "camera": "Câmera / Vídeo",
-      "stats": "Súmula / Estatísticas",
+      "view_participation_button": "Ver participação",
+      "reroll_all_button": "Sortear escala de novo",
+      "reroll_all_confirm": "A escala de todas as partidas será sorteada de novo.",
+      "notify_whatsapp_button": "Avisar no WhatsApp",
+      "duty_summary_title": "Participação no apoio",
+      "duty_summary_subtitle": "Quantas vezes cada pessoa ajudou",
+      "camera": "Câmera",
+      "stats": "Súmula",
       "unassigned": "Não definido",
-      "swap_roles_button": "Inverter funções (Câmera ⇄ Súmula)",
-      "reroll_match_button": "Re-sortear partida",
-      "confirm_notify_title": "Notificar Escalação de Apoio?",
+      "swap_roles_button": "Trocar câmera e súmula",
+      "reroll_match_button": "Sortear dupla de novo",
+      "confirm_notify_title": "Avisar o grupo?",
       "confirm_notify_desc": "Deseja enviar a escala completa de apoio para o grupo do WhatsApp mencionando os jogadores escalados para cada partida?",
-      "confirm_notify_action": "Enviar Notificação",
-      "confirm_match_reroll_title": "Re-sortear suporte da partida {{sequence}}?",
-      "confirm_match_reroll_desc": "Deseja re-sortear a dupla de suporte desta partida? Os jogadores atuais serão substituídos por outros jogadores em descanso.",
+      "confirm_notify_action": "Enviar notificação",
+      "confirm_match_reroll_title": "Sortear de novo o apoio da partida {{sequence}}?",
+      "confirm_match_reroll_desc": "A dupla atual será trocada por outras pessoas em descanso.",
       "search_player_placeholder": "Buscar jogador...",
       "filter_all": "Todos",
-      "player_col": "Jogador",
-      "team_col": "Time",
-      "total_col": "Total",
       "no_players_found": "Nenhum jogador encontrado",
       "notify_success": "Notificação enviada com sucesso para o grupo do WhatsApp!",
       "notify_error": "Erro ao enviar notificação da escalação de apoio",
-      "match_label": "Partida",
-      "matchup_label": "Confronto",
-      "actions_label": "Ações",
-      "status_live": "Ao Vivo",
-      "status_finished": "Finalizado"
+      "status_live": "ao vivo",
+      "status_finished": "encerrada",
+      "save_error": "Não deu para salvar a escala. Tente de novo.",
+      "resting_option": "{{name}}, {{team}} ({{count}}x no apoio)",
+      "match_number": "Partida {{n}}",
+      "filter_times": "{{times}}x ({{players}})",
+      "duty_counts": "{{camera}} câmera, {{stats}} súmula"
     },
     "tabs": {
-      "attendance": "LISTA DE PRESENÇA",
-      "teams": "TIMES",
-      "matches": "PARTIDAS",
-      "voting": "VOTAÇÃO",
-      "results": "SÚMULA",
+      "attendance": "Lista de presença",
+      "teams": "Times",
+      "matches": "Partidas",
+      "voting": "Votação",
+      "results": "Súmula",
       "aria_label": "Sub-navegação da pelada"
     },
     "offline": {
       "active_message": "Modo Offline ativo. Suas alterações serão sincronizadas quando a conexão retornar.",
-      "sync_error": "Erro de sincronização.",
       "sync_lost_connection": "Conexão perdida durante a sincronização.",
       "sync_generic_error": "Erro ao sincronizar. Operação cancelada.",
       "sync_button_syncing": "Sincronizando...",
-      "sync_button_now": "Sincronizar Agora",
+      "sync_button_now": "Sincronizar agora",
       "pending_action_one": "ação pendente",
       "pending_action_other": "ações pendentes",
       "pending_action_suffix": "de sincronização.",
@@ -1623,32 +1517,17 @@
     },
     "draw": {
       "justification": {
-        "title": "POR QUE FICOU ASSIM",
-        "chip_gemini": "EQUILÍBRIO TÁTICO · GEMINI",
-        "chip_gpt": "POR REGRAS · GPT",
-        "chip_classic": "CLÁSSICO",
-        "squad_mean": "MÉDIA ELENCO",
-        "gap_overall": "GAP GERAL",
-        "gap_defense": "GAP DEFESA",
-        "gap_attack": "GAP ATAQUE",
-        "gap_sector": "GAP SETORIAL",
-        "team_avg_between": "Média por time entre",
-        "difference_of": "diferença de",
-        "champion_pair": "Dupla campeã",
-        "titles_together": "títulos juntos",
+        "title": "Por que ficou assim",
+        "squad_mean": "Média elenco",
+        "gap_overall": "Gap geral",
+        "gap_defense": "Gap defesa",
+        "gap_attack": "Gap ataque",
+        "gap_sector": "Gap setorial",
         "pairs_balanced": "Duplas frequentes e campeãs balanceadas entre os times para manter competitividade.",
-        "connection_label": "Conexão:",
-        "assists_label": "assistências",
-        "top_winner": "Maior vencedor recente:",
-        "titles_label": "títulos",
-        "new_pair": "Parceria inédita:",
-        "players_swapped": "jogador(es) trocado(s) de time para evitar repetição de formações recentes.",
-        "fixed_goalkeepers_split": "Goleiros fixos divididos entre Time 1 e Time 2.",
-        "players_on_bench": "jogador(es) no banco aguardando vaga",
-        "incomplete_teams": "Há times incompletos: arraste jogadores do banco para preencher as vagas livres.",
-        "heuristic_caveat": "Isso é preferência heurística, não previsão: nota equilibrada não garante jogo equilibrado.",
-        "view_full": "VER JUSTIFICATIVA COMPLETA",
-        "team_avg_balance": "Média por time entre {{min}} e {{max}} — diferença de {{diff}}.",
+        "incomplete_teams": "Há times incompletos. Use as setas dos jogadores do banco para completar.",
+        "heuristic_caveat": "Nota equilibrada ajuda, mas não garante jogo equilibrado.",
+        "view_full": "Ver justificativa completa",
+        "team_avg_balance": "A média dos times vai de {{min}} a {{max}}, diferença de {{diff}}.",
         "rule_summary_gpt": "Sorteio por regras e restrições: notas e posições equilibradas sem concentração técnica.",
         "rule_summary_gemini": "Sorteio com equilíbrio tático: duplas campeãs separadas e entrosamento distribuído.",
         "champion_pair_text": "Dupla campeã {{players}} ({{titles}} títulos juntos).",
@@ -1659,35 +1538,121 @@
         "fixed_gk_text": "Goleiros fixos {{home}} e {{away}} divididos entre Time 1 e Time 2.",
         "benched_text": "{{count}} jogador(es) no banco aguardando vaga ({{names}})."
       }
+    },
+    "wizard": {
+      "step_format": "Formato",
+      "step_teams": "Times",
+      "step_schedule": "Partidas",
+      "step_summary": "Início",
+      "aria_label": "Passos para iniciar a pelada",
+      "error": {
+        "min_teams": "Este formato precisa de pelo menos {{count}} times."
+      },
+      "next_teams": "Montar times",
+      "next_schedule": "Definir partidas",
+      "next_summary_step": "Revisar",
+      "save_draft": "Salvar rascunho",
+      "previous_step": "passo anterior",
+      "summary": {
+        "page_title": "Revisar e iniciar",
+        "start": "Iniciar pelada",
+        "go_to_schedule": "Definir partidas",
+        "missing_plan": "Falta definir as partidas para iniciar.",
+        "teams_section_one": "{{count}} time",
+        "teams_section_other": "{{count}} times",
+        "goalkeeper": "goleiro",
+        "schedule_section": "Partidas",
+        "wso_first_match": "Só a abertura. As próximas dependem do resultado."
+      }
+    },
+    "formats": {
+      "page_title": "Formato da pelada",
+      "round_robin": {
+        "title": "Pontos corridos",
+        "desc": "Todos jogam o mesmo número de partidas. Quem somar mais pontos é campeão."
+      },
+      "championship_final": {
+        "title": "Campeonato com final",
+        "desc": "Primeira fase por pontos e final entre os dois primeiros."
+      },
+      "championship_semis_final": {
+        "title": "Campeonato com semifinais",
+        "desc": "Primeira fase por pontos, semifinais (1º × 4º e 2º × 3º) e final."
+      },
+      "winner_stays_on": {
+        "title": "Quem ganha fica",
+        "desc": "Quem vence continua em quadra contra o próximo da fila."
+      },
+      "selector_title": "Escolha o modelo",
+      "requires_teams": "Precisa de {{count}} times",
+      "min_teams_badge": "{{count}}+ times",
+      "group_matches_per_team_label": "Jogos por time na primeira fase",
+      "knockout_tiebreaker_label": "Empate no mata-mata",
+      "tiebreaker": {
+        "best_campaign": "Passa a melhor campanha",
+        "penalties": "Pênaltis ou decisão manual"
+      },
+      "include_third_place": "Incluir disputa de 3º lugar",
+      "wso": {
+        "draw_rule_label": "Em caso de empate",
+        "challenger_stays": "Desafiante fica, o mais antigo sai",
+        "both_leave": "Os dois saem",
+        "defender_stays": "Quem já estava em quadra fica",
+        "max_wins_label": "Limite de vitórias seguidas",
+        "no_limit": "Sem limite",
+        "limit_2": "2 jogos seguidos, depois reveza",
+        "limit_3": "3 jogos seguidos, depois reveza",
+        "rotation_mode_label": "Como a fila anda",
+        "team_queue": "Times fixos, completa se faltar",
+        "player_queue": "Fila de jogadores, misturando banco e quem saiu",
+        "complete_rule_label": "Quem completa o time",
+        "least_played": "Quem jogou menos seguidas",
+        "balanced": "Equilíbrio por nota e posição",
+        "random": "Sorteio entre quem saiu",
+        "schedule_info": "Só a primeira partida é criada agora. As próximas saem do resultado de cada jogo.",
+        "opening_match_title": "Partida de abertura",
+        "initial_queue_title": "Fila de espera"
+      },
+      "championship": {
+        "group_stage_title": "Primeira fase",
+        "knockout_preview_title": "Fase final",
+        "knockout_preview_desc": "Criada sozinha quando a primeira fase acabar.",
+        "pairing": "{{home}}º × {{away}}º colocado",
+        "semis_losers": "Perdedores das semifinais",
+        "semis_winners": "Vencedores das semifinais"
+      }
+    },
+    "stages": {
+      "semifinal_1": "Semifinal 1",
+      "semifinal_2": "Semifinal 2",
+      "third_place": "Disputa de 3º lugar",
+      "final": "Final",
+      "group": "Primeira fase"
     }
   },
   "pelada": {
     "status": {
-      "open": "Aberta",
-      "attendance": "Lista de Presença",
-      "running": "Em Andamento",
+      "open": "Montando times",
+      "attendance": "Lista aberta",
+      "running": "Em andamento",
       "closed": "Encerrada",
-      "voting": "Votação Aberta"
+      "voting": "Votação"
     }
   },
   "user": {
-    "list": {
-      "title": "Usuários"
-    },
     "profile": {
-      "title": "Configurações do Perfil",
-      "subtitle": "Atualize suas informações pessoais. O score do usuário não pode ser modificado.",
+      "title": "Meu perfil",
       "section": {
-        "change_avatar": "Foto de Perfil",
+        "change_avatar": "Foto de perfil",
         "change_password": "Alterar senha (deixe em branco para manter a atual)",
-        "danger_zone": "Zona de Perigo"
+        "danger_zone": "Zona de perigo"
       },
       "field": {
-        "new_password": "Nova Senha",
-        "confirm_password": "Confirmar Nova Senha",
-        "dark_mode": "Modo Escuro",
+        "new_password": "Nova senha",
+        "confirm_password": "Confirmar nova senha",
+        "dark_mode": "Modo escuro",
         "dark_mode_description": "Alternar entre o tema claro e o tema escuro",
-        "receive_non_mensalista_updates": "Notificações para Diaristas e Convidados",
+        "receive_non_mensalista_updates": "Notificações para diaristas e convidados",
         "receive_non_mensalista_updates_description": "Receber notificações privadas no WhatsApp quando a lista de presença for aberta e quando a prioridade dos mensalistas encerrar (máximo de 2 mensagens por pelada)."
       },
       "hint": {
@@ -1695,16 +1660,18 @@
       },
       "button": {
         "saving": "Salvando...",
-        "save": "Salvar Alterações",
-        "delete_account": "Excluir Conta"
+        "save": "Salvar alterações",
+        "delete_account": "Excluir conta",
+        "upload_avatar": "Trocar foto",
+        "delete_avatar": "Remover foto"
       },
       "dialog": {
-        "delete_title": "Excluir Conta",
+        "delete_title": "Excluir conta",
         "delete_confirm": "Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.",
         "delete_button": "Excluir"
       },
       "success": {
-        "updated": "Perfil atualizado com sucesso!",
+        "updated": "Perfil atualizado com sucesso.",
         "avatar_updated": "Foto de perfil atualizada!",
         "avatar_deleted": "Foto de perfil removida.",
         "deleted": "Conta excluída com sucesso."
@@ -1721,121 +1688,83 @@
         "delete_failed": "Falha ao excluir conta",
         "file_too_large": "Arquivo muito grande. Máximo 2MB."
       },
-      "titles_label": "TÍTULOS",
+      "titles_label": "Títulos",
       "mvp_label": "× MVP",
-      "garcom_label": "× GARÇOM",
-      "streak_of": "SEQUÊNCIA DE",
-      "avg_rating": "NOTA MÉDIA",
-      "games_in_year": "JOGOS EM {{year}}",
-      "attendance_label": "PRESENÇA",
-      "edit_button": "EDITAR",
-      "skills_title": "FICHA DE HABILIDADES",
+      "garcom_label": "× garçom",
+      "streak_of": "Sequência de",
+      "avg_rating": "Nota média",
+      "games_in_year": "Jogos em {{year}}",
+      "attendance_label": "Presença",
+      "edit_button": "Editar",
+      "skills_title": "Ficha de habilidades",
       "no_ratings": "sem avaliações",
       "avg_prefix": "média",
       "ratings_count": "avaliações",
       "ratings_subtitle": "Notas dadas pelos companheiros depois das peladas.",
-      "recent_peladas": "ÚLTIMAS PELADAS",
+      "recent_peladas": "Últimas peladas",
       "full_history": "Histórico completo →",
-      "attendance_12_weeks": "PRESENÇA · 12 SEMANAS",
-      "attendance_last_12": "PRESENÇA · ÚLTIMAS 12 SEMANAS",
-      "present": "presente",
-      "absent": "faltou",
-      "no_game": "sem jogo",
+      "attendance_12_weeks": "Últimas 12 semanas",
+      "attendance_last_12": "Presença nas últimas 12 semanas",
+      "present": "Presente",
+      "absent": "Faltou",
+      "no_game": "Sem jogo",
       "longest_streak": "Maior sequência:",
-      "sport_football": "FUTEBOL",
-      "payments_title": "PAGAMENTOS",
+      "sport_football": "Futebol",
+      "payments_title": "Pagamentos",
       "payments_hint": "Abra a tela do grupo para ver mensalidades e diárias.",
       "view_statement": "Ver extrato →",
-      "per_group": "POR GRUPO",
-      "note_label": "NOTA",
-      "skill_ball_control": "DOMÍNIO",
-      "skill_defending": "MARCAÇÃO",
+      "per_group": "Por grupo",
+      "note_label": "Nota",
+      "skill_ball_control": "Domínio",
+      "skill_defending": "Marcação",
       "back": "Voltar",
-      "overview_tab": "VISÃO GERAL",
-      "history_tab": "HISTÓRICO DE JOGOS",
+      "overview_tab": "Visão geral",
+      "history_tab": "Histórico de jogos",
       "group_stats": {
-        "titles": "TÍTULOS"
+        "titles": "Títulos"
       },
       "format": {
         "champion": "Campeão: {{team}}",
         "didnt_play": "Não jogou",
-        "garcom": "GARÇOM",
-        "place": "{{place}}º lugar"
-      }
-    }
-  },
-  "welcome": {
-    "title": "Organize seu futebol de forma profissional",
-    "subtitle": "Confirme presenças automaticamente, sorteie times equilibrados de verdade, organize as partidas, vote no craque do jogo e envie tudo direto no WhatsApp do grupo!",
-    "cta": {
-      "login": "Entrar",
-      "register": "Criar Conta Grátis"
+        "garcom": "Garçom",
+        "place": "{{place}}º lugar",
+        "goals_one": "{{count}} gol",
+        "goals_other": "{{count}} gols",
+        "goals_many": "{{count}} gols",
+        "assists_one": "{{count}} assistência",
+        "assists_other": "{{count}} assistências",
+        "assists_many": "{{count}} assistências",
+        "mvp": "Craque",
+        "goals_zero": "Sem gols",
+        "assists_zero": "sem assistências"
+      },
+      "edit_title": "Editar perfil",
+      "back_to_view": "Ver perfil",
+      "awards": {
+        "titles": "campeão",
+        "mvp": "craque da pelada",
+        "garcom": "garçom"
+      },
+      "recent_empty": "Nenhuma pelada jogada ainda",
+      "recent_empty_desc": "Depois do primeiro jogo, seus gols, passes e notas aparecem aqui.",
+      "show_all": "Ver as {{count}} peladas",
+      "show_less": "Mostrar menos",
+      "skills_summary": "Média {{average}} em {{count}} avaliações",
+      "skills_empty": "As notas aparecem depois que o grupo avaliar você.",
+      "streak": "Maior sequência: {{count}} jogos sem faltar"
     },
-    "features": {
-      "roster": {
-        "title": "Lista de Presença Prática",
-        "description": "Confirme quem vai jogar com um único toque. A lista é organizada automaticamente por posições táticas para você saber exatamente quem vai ao jogo."
-      },
-      "skills": {
-        "title": "Ficha de Habilidades",
-        "description": "Avalie os jogadores de 0 a 5 em fundamentos essenciais (passe, chute, marcação) e visualize tudo em um gráfico interativo de radar."
-      },
-      "bucket_shuffle": {
-        "title": "Sorteio de Times Justo",
-        "description": "Chega de panelinhas! Sorteie times equilibrados de verdade com base nas posições e notas dos jogadores, mantendo os goleiros fixados."
-      },
-      "team_formation": {
-        "title": "Ordem de Chegada e Tira-Time",
-        "description": "Monte times pela ordem de chegada no check-in (puro ou equilibrado) ou faça um Snake Draft interativo com capitães."
-      },
-      "pelada_formats": {
-        "title": "Modelos de Pelada e Mata-Mata",
-        "description": "Jogue por pontos corridos, campeonato com Semifinais e Final automáticas no chaveamento ou Quem Ganha Fica com rodízio inteligente."
-      },
-      "ils_scheduling": {
-        "title": "Gerador de Partidas",
-        "description": "Monte a tabela de jogos e o rodízio na hora para manter a bola rolando de forma justa e diminuir o tempo de espera no banco de reservas."
-      },
-      "z_score_voting": {
-        "title": "Vote no Craque da Rodada",
-        "description": "Deixe os jogadores avaliarem os outros após a partida para eleger o melhor jogador (MVP) com um cálculo justo que elimina notas parciais."
-      },
-      "waha_whatsapp": {
-        "title": "Integração com WhatsApp",
-        "description": "Mantenha o grupo atualizado! Envie listas de presença, convocações, times sorteados e placares finais direto na conversa do seu futebol."
-      },
-      "finances": {
-        "title": "Mensalidades sem Complicação",
-        "description": "Controle o pagamento das mensalidades dos mensalistas e a taxa de jogos dos diaristas em um clique, mantendo o caixa do grupo em dia."
-      }
-    },
-    "sections": {
-      "features": {
-        "badge": "FUNCIONALIDADES DO SISTEMA",
-        "title": "Tudo que seu futebol precisa",
-        "subtitle": "Sorteador inteligente, tabelas automáticas e avisos no WhatsApp feitos para facilitar a vida de quem organiza."
-      }
-    },
-    "mock": {
-      "match_day": "Lista de Presença",
-      "teams": "Times Equilibrados",
-      "mvp_vote": "Craque do Jogo (MVP)",
-      "confirmed": "Confirmado",
-      "waitlist": "Lista de Espera",
-      "gk_locked": "GK (Fixo)",
-      "goalkeepers_fixed": "Goleiros fixos nos times. Outras posições embaralhadas e balanceadas por nível.",
-      "team_a": "TIME A",
-      "team_b": "TIME B",
-      "avg": "Média",
-      "ratings_normalized": "Notas normalizadas (1 a 10) para neutralizar o viés de avaliadores exigentes/generosos.",
-      "mvp": "MVP",
-      "raw_stars": "Original: {{val}} ⭐",
-      "normalized_score": "Normalizada: {{val}}/10"
+    "characteristics": {
+      "passing": "Passe",
+      "ball_control": "Domínio",
+      "velocity": "Velocidade",
+      "shooting": "Chute",
+      "dribbling": "Drible",
+      "defending": "Marcação"
     }
   },
   "admin": {
-    "title": "Painel do Global Admin",
-    "subtitle": "Gerencie organizações, bloqueie usuários e administre as permissões globais do sistema.",
+    "title": "Painel do administrador geral",
+    "subtitle": "Usuários, organizações e peladas de todo o sistema.",
     "tabs": {
       "users": "Usuários",
       "organizations": "Organizações",
@@ -1843,100 +1772,97 @@
     },
     "sections": {
       "users": {
-        "title": "Usuários Cadastrados",
-        "search_placeholder": "Buscar por nome, username ou e-mail..."
+        "title": "Usuários cadastrados",
+        "search_placeholder": "Buscar por nome, usuário ou e-mail"
       },
       "orgs": {
-        "title": "Organizações no Sistema",
-        "search_placeholder": "Buscar organização pelo nome..."
+        "title": "Organizações no sistema",
+        "search_placeholder": "Buscar organização pelo nome"
       },
       "peladas": {
-        "title": "Peladas no Sistema"
+        "title": "Peladas no sistema"
       }
     },
     "table": {
       "user": "Usuário",
-      "position": "Posição",
-      "allow_org_creation": "Criar Orgs",
-      "global_admin": "Global Admin",
+      "allow_org_creation": "Criar orgs",
+      "global_admin": "Global admin",
       "no_users_found": "Nenhum usuário encontrado.",
       "org_name": "Organização",
-      "org_id": "ID da Organização",
       "blocked": "Bloqueada",
       "actions": "Ações",
       "no_orgs_found": "Nenhuma organização encontrada.",
       "organization": "Organização",
-      "scheduled_at": "Data Agendada",
+      "scheduled_at": "Data agendada",
       "status": "Status",
-      "pelada_id": "ID da Pelada",
-      "no_peladas_found": "Nenhuma pelada encontrada."
+      "no_peladas_found": "Nenhuma pelada encontrada.",
+      "user_blocked": "Bloqueado"
     },
     "actions": {
-      "edit_user": "Editar Usuário",
-      "reset_password": "Redefinir Senha",
-      "remove_user": "Remover Usuário",
-      "manage_admins": "Gerenciar Admins",
-      "manage_feature_flags": "Gerenciar Premium Flags",
-      "send_notification": "Enviar Notificação",
-      "delete_org": "Remover Organização",
-      "delete_pelada": "Remover Pelada",
-      "remove_admin": "Remover Administrador"
+      "edit_user": "Editar usuário",
+      "reset_password": "Redefinir senha",
+      "remove_user": "Remover usuário",
+      "manage_admins": "Gerenciar admins",
+      "manage_feature_flags": "Gerenciar Premium flags",
+      "send_notification": "Enviar notificação",
+      "delete_org": "Remover organização",
+      "delete_pelada": "Remover pelada",
+      "remove_admin": "Remover administrador",
+      "refresh": "Atualizar lista"
     },
     "dialogs": {
       "delete_org": {
-        "title": "Remover Organização",
+        "title": "Remover organização",
         "description": "Tem certeza de que deseja remover permanentemente a organização {{name}}? Esta ação não pode ser desfeita e todas as informações associadas serão excluídas."
       },
       "delete_pelada": {
-        "title": "Remover Pelada",
+        "title": "Remover pelada",
         "description": "Tem certeza de que deseja remover permanentemente a pelada agendada para {{date}} da organização {{orgName}}? Esta ação excluirá todos os times, estatísticas, partidas, votos, lembretes e presenças associados. Esta ação não pode ser desfeita."
       },
       "delete_user": {
-        "title": "Remover Usuário",
+        "title": "Remover usuário",
         "description": "Tem certeza de que deseja remover permanentemente o usuário {{name}} (@{{username}})? Esta ação não pode ser desfeita e todas as informações associadas serão excluídas."
       },
       "edit_user": {
-        "title": "Editar Usuário",
+        "title": "Editar usuário",
         "description": "Atualize os dados de e-mail e telefone para o usuário {{name}} (@{{username}}).",
         "email": "E-mail",
         "phone": "Telefone"
       },
       "reset_password": {
-        "title": "Redefinir Senha",
+        "title": "Redefinir senha",
         "description": "Digite a nova senha para o usuário {{name}} (@{{username}}).",
-        "new_password": "Nova Senha"
+        "new_password": "Nova senha"
       },
       "feature_flags": {
-        "title": "Premium Feature Flags",
+        "title": "Premium feature flags",
         "description": "Ative ou desative os recursos Premium para a organização {{name}}.",
         "load_error": "Erro ao carregar as flags da organização",
-        "save_success": "Premium feature flags salvas com sucesso!",
+        "save_success": "Premium feature flags salvas com sucesso.",
         "save_error": "Erro ao salvar as flags",
-        "finance": "Controle Financeiro",
+        "finance": "Controle financeiro",
         "finance_desc": "Acesso à aba de finanças, lançamentos e mensalidades.",
         "waha": "Notificações do WhatsApp (WAHA)",
         "waha_desc": "Integração automatizada para enviar convocações, equipes e resultados.",
-        "characteristics": "Ficha de Atributos do Jogador",
+        "characteristics": "Ficha de atributos do jogador",
         "characteristics_desc": "Visualização do Gráfico de Radar de 6 eixos para os jogadores.",
-        "substitutions": "Mensalistas Substitutos",
+        "substitutions": "Mensalistas substitutos",
         "substitutions_desc": "Gerenciar substitutos temporários e permanentes no cadastro.",
-        "statistics": "Estatísticas & Analytics",
+        "statistics": "Estatísticas & analytics",
         "statistics_desc": "Painel de histórico de gols, artilharia, MVP e desempenho anual.",
-        "voting": "Votação Pós-Jogo",
-        "voting_desc": "Permitir votação de notas/estrelas entre membros após a pelada.",
-        "unlimited_members": "Membros Ilimitados",
+        "unlimited_members": "Membros ilimitados",
         "unlimited_members_desc": "Ignorar o limite de 15 membros para a organização.",
-        "unlimited_peladas": "Peladas Ilimitadas",
+        "unlimited_peladas": "Peladas ilimitadas",
         "unlimited_peladas_desc": "Burlar o limite de criação de no máximo 2 peladas por mês."
       },
       "manage_admins": {
-        "title": "Gerenciar Administradores",
+        "title": "Gerenciar administradores",
         "description": "Gerencie os administradores da organização {{name}}.",
-        "current_admins": "Administradores Atuais",
+        "current_admins": "Administradores atuais",
         "no_admins": "Nenhum administrador encontrado.",
-        "add_admin": "Adicionar Novo Administrador",
+        "add_admin": "Adicionar novo administrador",
         "search_placeholder": "Buscar usuário por nome/email/username...",
-        "already_admin": "Já é Admin"
+        "already_admin": "Já é admin"
       }
     },
     "errors": {
@@ -1980,10 +1906,241 @@
       "remove_admin": "Administrador removido com sucesso."
     }
   },
-  "finance": {
-    "reversal": {
-      "title": "Estornar Transação",
-      "confirm": "Tem certeza que deseja estornar esta transação?"
+  "not_found": {
+    "title": "Essa página não existe",
+    "description": "O endereço pode ter mudado ou o link veio incompleto. Confira o link ou volte para o início."
+  },
+  "welcome": {
+    "title": "App de pelada para quem organiza o grupo",
+    "subtitle": "Lista de presença, sorteio de times, placar ao vivo e caixa num só lugar. Funciona no navegador do celular, sem baixar nada.",
+    "cta": {
+      "login": "Entrar",
+      "register": "Criar conta grátis",
+      "tour": "Ver como funciona"
+    },
+    "attendance": {
+      "title": "Lista de presença com fila de espera",
+      "text": "Mensalista entra primeiro, depois diarista e convidado. Dentro de cada grupo, vale quem respondeu antes."
+    },
+    "result": {
+      "title": "Classificação e artilharia no apito final",
+      "text": "Cada gol marcado durante a partida já soma na tabela. O resumo da rodada pode ir direto para o grupo do WhatsApp."
+    },
+    "cash": {
+      "title": "Mensalidades e diárias no caixa do grupo",
+      "text": "Marque quem pagou com um toque. O saldo e os pagamentos em aberto ficam à vista de quem organiza.",
+      "received": "Recebido no mês",
+      "pending": "Em aberto"
+    },
+    "close": {
+      "title": "A próxima pelada do seu grupo começa pela lista"
+    },
+    "alt": {
+      "live": "Partida de pelada à noite, com dois times e placar",
+      "attendance": "Lista de presença com seis pessoas confirmadas",
+      "result": "Resumo da pelada com time campeão, artilheiro e classificação",
+      "cash": "Caixa do grupo com valores recebidos, em aberto e pagamentos por pessoa"
+    },
+    "live": {
+      "title": "Marque o gol e o placar muda para todo mundo",
+      "text": "Experimente: toque em um dos botões de gol. Na pelada de verdade você também escolhe quem fez e quem deu o passe.",
+      "reset": "Zerar placar"
+    },
+    "draw": {
+      "title": "Times sorteados por posição e nota",
+      "text": "O sorteio aproxima a média dos times e pode manter goleiros fixos. Também dá para montar pela ordem de chegada ou com capitães.",
+      "action": "Sortear de novo"
+    }
+  },
+  "scene": {
+    "pause": "Pausar a partida",
+    "play": "Continuar a partida"
+  },
+  "review": {
+    "title": "Retrospectiva {{year}}",
+    "loading": "Juntando os lances de {{year}}",
+    "invite": {
+      "title": "Sua retrospectiva chegou",
+      "description": "Gols, parcerias e as peladas que marcaram o ano"
+    },
+    "error": {
+      "title": "Não deu para montar a retrospectiva",
+      "description": "Confira a conexão e tente de novo em alguns minutos."
+    },
+    "empty": {
+      "title": "{{year}} ficou sem jogos por aqui",
+      "description": "A retrospectiva aparece quando houver pelada encerrada no ano.",
+      "back": "Voltar ao início"
+    },
+    "player": {
+      "position": "Tela {{current}} de {{total}}",
+      "previous": "Tela anterior",
+      "next": "Próxima tela",
+      "play": "Continuar",
+      "pause": "Pausar",
+      "music_on": "Ligar a música",
+      "music_off": "Desligar a música",
+      "close": "Fechar retrospectiva",
+      "again": "Ver de novo",
+      "share": "Compartilhar"
+    },
+    "cover": {
+      "hello": "Fala, {{name}}.",
+      "line": "Seu ano em campo."
+    },
+    "games": {
+      "title": "Você entrou em campo em",
+      "peladas_one": "pelada",
+      "peladas_other": "peladas",
+      "matches_one": "partida",
+      "matches_other": "partidas",
+      "teammates_one": "pessoa no seu time",
+      "teammates_other": "pessoas no seu time",
+      "hours_one": "hora de bola rolando",
+      "hours_other": "horas de bola rolando",
+      "minutes_one": "minuto de bola rolando",
+      "minutes_other": "minutos de bola rolando"
+    },
+    "attack": {
+      "title_goals": "A rede balançou",
+      "title_assists": "Seu passe virou gol",
+      "goals_one": "gol",
+      "goals_other": "gols",
+      "assists_one": "assistência",
+      "assists_other": "assistências",
+      "other": "E mais {{value}} {{unit}}",
+      "rank": "{{rank}}º lugar entre {{players}} pessoas do grupo",
+      "decisive_one": "{{count}} vitória que não viria sem seus gols",
+      "decisive_other": "{{count}} vitórias que não viriam sem seus gols"
+    },
+    "night": {
+      "title": "Seu dia mais inspirado"
+    },
+    "partner": {
+      "title": "Dupla do ano",
+      "goals_one": "{{count}} gol juntos",
+      "goals_other": "{{count}} gols juntos",
+      "received_one": "{{count}} gol seu com passe de {{name}}",
+      "received_other": "{{count}} gols seus com passe de {{name}}",
+      "given_one": "{{count}} gol de {{name}} com passe seu",
+      "given_other": "{{count}} gols de {{name}} com passe seu"
+    },
+    "company": {
+      "regulars": "Quem mais caiu no seu time",
+      "strangers": "Quem menos caiu no seu time",
+      "peladas_one": "{{together}} de {{count}} pelada em comum",
+      "peladas_other": "{{together}} de {{count}} peladas em comum",
+      "note": "Das peladas em que os dois foram, quantas vezes no mesmo time"
+    },
+    "results": {
+      "title": "O placar do seu ano",
+      "wins_one": "vitória",
+      "wins_other": "vitórias",
+      "draws_one": "empate",
+      "draws_other": "empates",
+      "losses_one": "derrota",
+      "losses_other": "derrotas",
+      "titles_one": "{{count}} título de pelada",
+      "titles_other": "{{count}} títulos de pelada",
+      "unbeaten_one": "{{count}} partida seguida sem perder",
+      "unbeaten_other": "{{count}} partidas seguidas sem perder"
+    },
+    "drought": {
+      "title": "Sua maior seca do ano",
+      "unit_one": "pelada sem título",
+      "unit_other": "peladas seguidas sem título",
+      "ended": "De {{from}} ao título de {{date}}",
+      "ongoing": "Desde {{from}}, e ainda não acabou",
+      "ranking": "As maiores secas do grupo",
+      "place": "{{rank}}º"
+    },
+    "rivals": {
+      "lucky": "No seu time, dá sorte",
+      "nemesis": "Do outro lado, dá trabalho",
+      "wins_one": "{{count}} vitória em {{matches}} partidas juntos",
+      "wins_other": "{{count}} vitórias em {{matches}} partidas juntos",
+      "losses_one": "{{count}} derrota em {{matches}} confrontos",
+      "losses_other": "{{count}} derrotas em {{matches}} confrontos"
+    },
+    "attendance": {
+      "title": "Presença na lista",
+      "of": "das {{total}} peladas do grupo",
+      "streak_one": "{{count}} pelada seguida sem faltar",
+      "streak_other": "{{count}} peladas seguidas sem faltar"
+    },
+    "rating": {
+      "title": "A nota que o grupo te deu",
+      "best": "{{score}} em {{date}}, a maior do ano",
+      "mvp_one": "{{count}} vez craque da pelada",
+      "mvp_other": "{{count}} vezes craque da pelada"
+    },
+    "card": {
+      "rating": "nota média",
+      "assists": "assist."
+    },
+    "style": {
+      "title": "Seu estilo em campo",
+      "wall": {
+        "name": "Paredão",
+        "reason": "Um ano inteiro protegendo o gol."
+      },
+      "scorer": {
+        "name": "Faro de gol",
+        "reason": "Entre quem mais marcou no grupo."
+      },
+      "playmaker": {
+        "name": "Cérebro do time",
+        "reason": "Entre quem mais deu passes para gol no grupo."
+      },
+      "lucky_charm": {
+        "name": "Pé-quente",
+        "reason": "Título em pelo menos uma a cada três peladas."
+      },
+      "decisive": {
+        "name": "Hora H",
+        "reason": "Seus gols decidiram vitórias o ano todo."
+      },
+      "ever_present": {
+        "name": "Presença garantida",
+        "reason": "Quase não houve pelada sem você."
+      },
+      "all_rounder": {
+        "name": "Joga em todas",
+        "reason": "Fez gols e também serviu o time."
+      },
+      "sheriff": {
+        "name": "Xerife",
+        "reason": "Quem segurou a defesa foi você."
+      },
+      "engine": {
+        "name": "Motor do time",
+        "reason": "O jogo anda porque você corre."
+      }
+    },
+    "summary": {
+      "title": "{{year}} de {{name}}",
+      "titles_one": "título",
+      "titles_other": "títulos",
+      "rating": "nota média",
+      "style": "Estilo",
+      "partner": "Dupla do ano",
+      "group": "Grupo"
+    }
+  },
+  "share": {
+    "share": "Compartilhar",
+    "copy": "Copiar sem fundo",
+    "download": "Baixar imagem",
+    "copied": "Copiada. Agora é só colar no story.",
+    "downloaded": "Imagem salva.",
+    "failed": "Não deu para gerar a imagem. Tente de novo.",
+    "card": {
+      "title": "Compartilhar carta",
+      "format": "Formato da imagem",
+      "story": "Story pronto",
+      "sticker": "Sem fundo",
+      "preview": "Carta de {{name}}",
+      "hint": "Para usar sobre uma foto sua: copie, abra o story com a foto e cole."
     }
   }
 }

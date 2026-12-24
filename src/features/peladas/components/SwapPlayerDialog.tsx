@@ -76,10 +76,10 @@ export default function SwapPlayerDialog({
                     borderColor: isSamePosition
                       ? "primary.light"
                       : "transparent",
-                    bgcolor: isSamePosition ? "primary.lighter" : "transparent",
+                    bgcolor: isSamePosition ? "action.selected" : "transparent",
                     "&:hover": {
                       bgcolor: isSamePosition
-                        ? "primary.lighter"
+                        ? "action.selected"
                         : "action.hover",
                     },
                   }}
@@ -91,7 +91,7 @@ export default function SwapPlayerDialog({
                         bgcolor: isSamePosition ? "primary.main" : "grey.400",
                         width: 32,
                         height: 32,
-                        fontSize: "0.85rem",
+                        fontSize: "0.875rem",
                       }}
                     />
                   </ListItemAvatar>
