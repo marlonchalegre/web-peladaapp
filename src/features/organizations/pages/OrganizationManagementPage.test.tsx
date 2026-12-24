@@ -28,8 +28,15 @@ vi.mock("../components/MembersSection", () => ({
     onInviteClick,
     onPageChange,
     onRowsPerPageChange,
+    onRemovePlayer,
   }: any) => (
     <div data-testid="mock-members-section">
+      <button
+        data-testid="members-remove-button"
+        onClick={() => onRemovePlayer("p1")}
+      >
+        Remove
+      </button>
       <button data-testid="members-add-button" onClick={onAddClick}>
         Add
       </button>
@@ -65,8 +72,14 @@ vi.mock("../components/AdminsSection", () => ({
   default: () => <div data-testid="mock-admins-section">Admins Section</div>,
 }));
 vi.mock("../components/InvitationsList", () => ({
-  default: ({ onResetLink }: any) => (
+  default: ({ onResetLink, onRevoke }: any) => (
     <div data-testid="mock-invitations-section">
+      <button
+        data-testid="revoke-invitation-button"
+        onClick={() => onRevoke("inv1")}
+      >
+        Revoke
+      </button>
       <button data-testid="reset-public-link-button" onClick={onResetLink}>
         Reset Link
       </button>
@@ -165,16 +178,18 @@ vi.mock("../components/DeleteOrganizationDialog", () => ({
 }));
 
 vi.mock("../../../shared/components/PrettyConfirmDialog", () => ({
-  default: ({ onConfirm, onClose }: any) => (
-    <div data-testid="mock-confirm-dialog">
-      <button data-testid="confirm-dialog-confirm" onClick={onConfirm}>
-        Confirm
-      </button>
-      <button data-testid="confirm-dialog-close" onClick={onClose}>
-        Close
-      </button>
-    </div>
-  ),
+  default: ({ open, title, onConfirm, onClose }: any) =>
+    open && (
+      <div data-testid="mock-confirm-dialog">
+        <p>{title}</p>
+        <button data-testid="confirm-dialog-confirm" onClick={onConfirm}>
+          Confirm
+        </button>
+        <button data-testid="confirm-dialog-close" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    ),
 }));
 
 describe("OrganizationManagementPage", () => {
@@ -202,6 +217,8 @@ describe("OrganizationManagementPage", () => {
       confirmOrgName: "",
       setConfirmOrgName: vi.fn(),
       handleAddPlayers: vi.fn(),
+      handleRemovePlayer: vi.fn(),
+      handleRevokeInvitation: vi.fn(),
       handleInvitePlayer: vi.fn(),
       handleDeleteOrganization: vi.fn(),
       handleResetInviteLink: vi.fn(),
@@ -215,10 +232,12 @@ describe("OrganizationManagementPage", () => {
 
   const renderPage = (tab: string = "members") => {
     return render(
-      <MemoryRouter initialEntries={[`/orgs/o1/mgmt?tab=${tab}`]}>
+      <MemoryRouter
+        initialEntries={[`/organizations/o1/management?tab=${tab}`]}
+      >
         <Routes>
           <Route
-            path="/orgs/:id/mgmt"
+            path="/organizations/:id/management"
             element={<OrganizationManagementPage />}
           />
         </Routes>
@@ -369,14 +388,42 @@ describe("OrganizationManagementPage", () => {
     expect(screen.getByText("common.loading")).toBeInTheDocument();
   });
 
-  it("handles tab click and updates search params", async () => {
+  it("opens the clicked section of the same group of settings", async () => {
     const user = userEvent.setup();
     renderPage("members");
-    const financeTab = screen.getByTestId("mgmt-tab-finance");
-    await user.click(financeTab);
-    // URL update check is implicit by re-rendering with new tab usually,
-    // but here we check if FinanceSection appears.
+    await user.click(screen.getByTestId("mgmt-tab-substitutions"));
+    expect(
+      await screen.findByTestId("mock-substitutions-section"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("mgmt-tab-finance")).not.toBeInTheDocument();
+  });
+
+  it("opens finance straight from the address", () => {
+    renderPage("finance");
     expect(screen.getByTestId("mock-finance-section")).toBeInTheDocument();
+  });
+
+  it("asks before removing a member", async () => {
+    const user = userEvent.setup();
+    renderPage("members");
+    await user.click(screen.getByTestId("members-remove-button"));
+    expect(mockHook.handleRemovePlayer).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("organizations.management.remove_member_title"),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByTestId("confirm-dialog-confirm"));
+    expect(mockHook.handleRemovePlayer).toHaveBeenCalledWith("p1");
+  });
+
+  it("asks before revoking an invitation", async () => {
+    const user = userEvent.setup();
+    renderPage("invitations");
+    await user.click(screen.getByTestId("revoke-invitation-button"));
+    expect(mockHook.handleRevokeInvitation).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("confirm-dialog-confirm"));
+    expect(mockHook.handleRevokeInvitation).toHaveBeenCalledWith("inv1");
   });
 
   it("handles page change via MembersSection", async () => {
@@ -467,9 +514,7 @@ describe("OrganizationManagementPage", () => {
     // Let's check if the mock confirms it's rendered.
 
     // 2. InvitationsList onInviteClick
-    await user.click(
-      screen.getByTestId("mock-invitations-section").querySelector("button")!,
-    ); // Assuming first button or add a testid
+    await user.click(screen.getByTestId("reset-public-link-button")); // Assuming first button or add a testid
   });
 
   it("covers setSelectedUserIds toggle logic branches", async () => {

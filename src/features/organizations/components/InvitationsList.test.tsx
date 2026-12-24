@@ -52,7 +52,7 @@ describe("InvitationsList", () => {
 
   it("calls onResetLink when reset button is clicked", () => {
     render(<InvitationsList {...defaultProps} />);
-    const resetButton = screen.getByText("common.reset");
+    const resetButton = screen.getByTestId("reset-public-link-button");
     fireEvent.click(resetButton);
     expect(defaultProps.onResetLink).toHaveBeenCalled();
   });

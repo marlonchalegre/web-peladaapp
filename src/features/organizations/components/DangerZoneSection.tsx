@@ -1,5 +1,6 @@
-import { Paper, Typography, Divider, Button } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import Section from "../../../shared/components/layout/Section";
 
 interface DangerZoneSectionProps {
   orgName: string;
@@ -15,16 +16,12 @@ export default function DangerZoneSection({
   const { t } = useTranslation();
 
   return (
-    <Paper variant="outlined" sx={{ p: 3, borderColor: "error.main" }}>
-      <Typography variant="h5" color="error" gutterBottom>
-        {t("organizations.management.sections.danger_zone")}
-      </Typography>
-      <Divider sx={{ mb: 2 }} />
-      <Typography variant="body2" sx={{ mb: 2 }}>
+    <Section title={t("organizations.management.sections.danger_zone")}>
+      <Typography sx={{ mb: 2 }}>
         {t("organizations.management.delete_description")}
       </Typography>
       <Button
-        variant="contained"
+        variant="outlined"
         color="error"
         onClick={onDeleteClick}
         disabled={actionLoading}
@@ -32,6 +29,6 @@ export default function DangerZoneSection({
       >
         {t("organizations.table.aria.delete", { name: orgName })}
       </Button>
-    </Paper>
+    </Section>
   );
 }

@@ -1,32 +1,26 @@
 import { useState, useMemo } from "react";
 import {
-  Paper,
   Box,
-  Typography,
   Button,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
   IconButton,
-  TextField,
   InputAdornment,
-  TablePagination,
-  Select,
   MenuItem,
-  FormControl,
-  ListItemAvatar,
-  Avatar,
+  Select,
+  TablePagination,
+  TextField,
+  Typography,
 } from "@mui/material";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import EmailIcon from "@mui/icons-material/Email";
-import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import { useTranslation } from "react-i18next";
 import { type User, type Player } from "../../../shared/api/endpoints";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
+import EmptyState from "../../../shared/components/layout/EmptyState";
+import Section from "../../../shared/components/layout/Section";
 
-const SECONDARY_TEXT_STYLE = { display: "block" } as const;
+const MEMBER_TYPES = ["convidado", "diarista", "mensalista"] as const;
+const TEMPORARY_TYPES = ["mensalista_temporario", "diarista_temporario"];
 
 interface MembersSectionProps {
   players: Player[];
@@ -87,77 +81,40 @@ export default function MembersSection({
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 2,
-        }}
-      >
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: "bold",
-          }}
-        >
-          {t("organizations.management.sections.members")}
-        </Typography>
-        {isAdmin && (
+    <Section
+      isPage
+      flush
+      title={t("organizations.management.sections.members")}
+      description={t("organizations.management.members.count", {
+        count: players.length,
+      })}
+      action={
+        isAdmin && (
           <Box sx={{ display: "flex", gap: 1 }}>
             <Button
               variant="outlined"
               onClick={onInviteClick}
               disabled={actionLoading}
               data-testid="members-invite-button"
-              size="small"
-              sx={{
-                minWidth: { xs: "40px", sm: "auto" },
-                px: { xs: 0, sm: 2 },
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
             >
-              <EmailIcon sx={{ mr: { xs: 0, sm: 1 } }} />
-              <Box
-                component="span"
-                sx={{ display: { xs: "none", sm: "inline" } }}
-              >
-                {t("organizations.dialog.invite_player.title")}
-              </Box>
+              {t("organizations.management.members.invite")}
             </Button>
             <Button
               variant="contained"
               onClick={onAddClick}
               disabled={actionLoading}
+              startIcon={<PersonAddIcon />}
               data-testid="members-add-button"
-              size="small"
-              sx={{
-                minWidth: { xs: "40px", sm: "auto" },
-                px: { xs: 0, sm: 2 },
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
             >
-              <PersonAddIcon sx={{ mr: { xs: 0, sm: 1 } }} />
-              <Box
-                component="span"
-                sx={{ display: { xs: "none", sm: "inline" } }}
-              >
-                {t("common.add")}
-              </Box>
+              {t("organizations.management.members.add")}
             </Button>
           </Box>
-        )}
-      </Box>
-      <Divider sx={{ mb: 2 }} />
-      <Box sx={{ mb: 2 }}>
+        )
+      }
+    >
+      <Box sx={{ p: 2, borderBottom: "1px solid", borderColor: "divider" }}>
         <TextField
           fullWidth
-          variant="outlined"
           size="small"
           placeholder={t("common.fields.player_name")}
           value={searchTerm}
@@ -166,6 +123,7 @@ export default function MembersSection({
             onPageChange(0);
           }}
           slotProps={{
+            htmlInput: { "aria-label": t("common.fields.player_name") },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -176,195 +134,130 @@ export default function MembersSection({
           }}
         />
       </Box>
-      <List>
-        {paginatedPlayers.length === 0 ? (
-          <Typography
-            sx={{
-              color: "text.secondary",
-              py: 2,
-              textAlign: "center",
-            }}
-          >
-            {t("organizations.list.empty")}
-          </Typography>
-        ) : (
-          paginatedPlayers.map((player) => {
+      {paginatedPlayers.length === 0 ? (
+        <EmptyState title={t("organizations.management.members.empty")} />
+      ) : (
+        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {paginatedPlayers.map((player) => {
             const user = usersMap.get(player.user_id);
-            const positionKey = user?.position
-              ? `common.positions.${user.position.toLowerCase()}`
-              : "common.positions.unknown";
+            const name =
+              user?.name || player.user_name || `User #${player.user_id}`;
+            const position = t(
+              user?.position
+                ? `common.positions.${user.position.toLowerCase()}`
+                : "common.positions.unknown",
+            );
+            const memberType = player.member_type || "convidado";
+            const isTemporary = TEMPORARY_TYPES.includes(memberType);
 
             return (
-              <ListItem
+              <Box
+                component="li"
                 key={player.id}
-                divider
-                sx={{ px: 0, pr: { xs: 1, sm: 4 }, alignItems: "center" }}
                 data-testid="player-item"
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "40px minmax(0, 1fr) 44px",
+                    sm: "40px minmax(0, 1fr) 190px 44px",
+                  },
+                  columnGap: 1.5,
+                  alignItems: "center",
+                  px: 2,
+                  py: 1.25,
+                  borderBottom: "1px solid",
+                  borderColor: "divider",
+                }}
               >
+                <SecureAvatar
+                  userId={user?.id ?? player.user_id}
+                  filename={
+                    user?.avatar_filename ?? player.user_avatar_filename ?? null
+                  }
+                  fallbackText={name.charAt(0)}
+                  sx={{ width: 40, height: 40 }}
+                />
                 <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    flex: 1,
-                    mr: 2,
-                    p: 0.5,
-                    minWidth: 0,
-                  }}
+                  sx={{ minWidth: 0 }}
                   data-testid={`player-info-${player.id}`}
                 >
-                  <ListItemAvatar>
-                    {(user?.avatar_filename ?? player.user_avatar_filename) ? (
-                      <SecureAvatar
-                        userId={user?.id ?? player.user_id}
-                        filename={
-                          user?.avatar_filename ?? player.user_avatar_filename
-                        }
-                        sx={{
-                          width: { xs: 36, sm: 40 },
-                          height: { xs: 36, sm: 40 },
-                        }}
-                        fallbackText={(
-                          (user?.name ?? player.user_name ?? "").charAt(0) || ""
-                        ).toUpperCase()}
-                      />
-                    ) : (
-                      <Avatar
-                        sx={{
-                          width: { xs: 36, sm: 40 },
-                          height: { xs: 36, sm: 40 },
-                          bgcolor: "primary.dark",
-                        }}
-                      >
-                        {(
-                          (user?.name ?? player.user_name ?? "").charAt(0) || ""
-                        ).toUpperCase()}
-                      </Avatar>
-                    )}
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={
-                      <Typography
-                        sx={{
-                          fontWeight: "medium",
-                        }}
-                        noWrap
-                      >
-                        {user?.name || `User #${player.user_id}`}
-                      </Typography>
+                  <Typography noWrap sx={{ fontWeight: 600 }}>
+                    {name}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    noWrap
+                    sx={{ color: "text.secondary" }}
+                  >
+                    {position}
+                    {isAdmin
+                      ? user?.username && ` · @${user.username}`
+                      : `, ${t(`organizations.management.member_type.${memberType}`).toLowerCase()}`}
+                  </Typography>
+                </Box>
+                {isAdmin && (
+                  <Select
+                    size="small"
+                    value={memberType}
+                    onChange={(e) =>
+                      onUpdatePlayer(player.id, {
+                        member_type: e.target.value as Player["member_type"],
+                      })
                     }
-                    secondary={
-                      <>
-                        {user?.username && (
-                          <Typography
-                            component="span"
-                            variant="caption"
-                            color="text.secondary"
-                            sx={SECONDARY_TEXT_STYLE}
-                            noWrap
-                          >
-                            @{user.username}
-                          </Typography>
+                    disabled={actionLoading || isTemporary}
+                    data-testid={`member-type-select-${player.id}`}
+                    slotProps={{
+                      input: {
+                        "aria-label": t(
+                          "organizations.management.members.type_of",
+                          { name },
+                        ),
+                      },
+                    }}
+                    sx={{
+                      gridColumn: { xs: "2", sm: "auto" },
+                      gridRow: { xs: "2", sm: "auto" },
+                      mt: { xs: 0.75, sm: 0 },
+                      maxWidth: { xs: 200, sm: "none" },
+                      fontSize: "0.9375rem",
+                    }}
+                  >
+                    {MEMBER_TYPES.map((type) => (
+                      <MenuItem key={type} value={type}>
+                        {t(`organizations.management.member_type.${type}`)}
+                      </MenuItem>
+                    ))}
+                    {isTemporary && (
+                      <MenuItem value={memberType} disabled>
+                        {t(
+                          `organizations.management.member_type.${memberType}`,
                         )}
-                        <Typography
-                          component="span"
-                          variant="caption"
-                          color="text.secondary"
-                          sx={SECONDARY_TEXT_STYLE}
-                          noWrap
-                        >
-                          {t(positionKey)}
-                        </Typography>
-                      </>
-                    }
-                    sx={{ flex: 1, minWidth: 0 }}
-                  />
-                </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  {(() => {
-                    const isTemporary =
-                      player.member_type === "mensalista_temporario" ||
-                      player.member_type === "diarista_temporario";
-                    return (
-                      <FormControl
-                        size="small"
-                        variant="standard"
-                        sx={{
-                          minWidth: { xs: 64, sm: 120 },
-                          width: { xs: 64, sm: "auto" },
-                        }}
-                      >
-                        <Select
-                          value={player.member_type || "convidado"}
-                          onChange={(e) =>
-                            onUpdatePlayer(player.id, {
-                              member_type: e.target.value as
-                                | "mensalista"
-                                | "diarista"
-                                | "convidado"
-                                | "mensalista_temporario"
-                                | "diarista_temporario",
-                            })
-                          }
-                          disabled={!isAdmin || actionLoading || isTemporary}
-                          disableUnderline
-                          sx={{ fontSize: "0.85rem", width: "100%" }}
-                          data-testid={`member-type-select-${player.id}`}
-                        >
-                          <MenuItem value="convidado">
-                            {t(
-                              "organizations.management.member_type.convidado",
-                              "Convidado",
-                            )}
-                          </MenuItem>
-                          <MenuItem value="diarista">
-                            {t(
-                              "organizations.management.member_type.diarista",
-                              "Diarista",
-                            )}
-                          </MenuItem>
-                          <MenuItem value="mensalista">
-                            {t(
-                              "organizations.management.member_type.mensalista",
-                              "Mensalista",
-                            )}
-                          </MenuItem>
-                          {player.member_type === "mensalista_temporario" && (
-                            <MenuItem value="mensalista_temporario" disabled>
-                              {t(
-                                "organizations.management.member_type.mensalista_temporario",
-                                "Mensalista (Temp.)",
-                              )}
-                            </MenuItem>
-                          )}
-                          {player.member_type === "diarista_temporario" && (
-                            <MenuItem value="diarista_temporario" disabled>
-                              {t(
-                                "organizations.management.member_type.diarista_temporario",
-                                "Diarista (Subst.)",
-                              )}
-                            </MenuItem>
-                          )}
-                        </Select>
-                      </FormControl>
-                    );
-                  })()}
-                  {isAdmin && (
-                    <IconButton
-                      edge="end"
-                      color="error"
-                      onClick={() => onRemovePlayer(player.id)}
-                      disabled={actionLoading}
-                      size="small"
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  )}
-                </Box>
-              </ListItem>
+                      </MenuItem>
+                    )}
+                  </Select>
+                )}
+                {isAdmin && (
+                  <IconButton
+                    onClick={() => onRemovePlayer(player.id)}
+                    disabled={actionLoading}
+                    aria-label={t("organizations.management.members.remove", {
+                      name,
+                    })}
+                    sx={{
+                      gridColumn: { xs: "3", sm: "4" },
+                      gridRow: "1",
+                      color: "text.secondary",
+                      "&:hover": { color: "error.main" },
+                    }}
+                  >
+                    <DeleteIcon />
+                  </IconButton>
+                )}
+              </Box>
             );
-          })
-        )}
-      </List>
+          })}
+        </Box>
+      )}
       {filteredPlayers.length > 0 && (
         <TablePagination
           component="div"
@@ -374,24 +267,8 @@ export default function MembersSection({
           rowsPerPage={rowsPerPage}
           onRowsPerPageChange={handleChangeRowsPerPage}
           rowsPerPageOptions={[5, 10, 25]}
-          labelRowsPerPage={t("common.pagination.rows_per_page")}
-          sx={{
-            width: "100%",
-            px: { xs: 1, sm: 0 },
-            ".MuiTablePagination-toolbar": {
-              px: { xs: 0, sm: 1 },
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-            ".MuiTablePagination-actions": {
-              mr: 0,
-              transform: { xs: "translateX(-6px)", sm: "translateX(0)" },
-              pr: { xs: 0, sm: 0 },
-            },
-          }}
         />
       )}
-    </Paper>
+    </Section>
   );
 }

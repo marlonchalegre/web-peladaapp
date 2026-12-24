@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Paper,
   Box,
   Typography,
   Tabs,
@@ -328,13 +327,10 @@ export default function FinanceSection({
     return <CircularProgress data-testid="finance-loading" />;
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+    <Box>
       <Typography
-        variant="h5"
-        gutterBottom
-        sx={{
-          fontWeight: "bold",
-        }}
+        variant="h1"
+        sx={{ fontSize: { xs: "1.375rem", md: "1.75rem" }, mb: 2 }}
       >
         {t("organizations.management.finance.title")}
       </Typography>
@@ -367,10 +363,12 @@ export default function FinanceSection({
         currency={finance?.currency}
       />
 
-      <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
+      <Box sx={{ borderBottom: 1, borderColor: "divider", mt: 3, mb: 2 }}>
         <Tabs
           value={activeTab}
           onChange={(_, v) => setActiveTab(v)}
+          variant="scrollable"
+          scrollButtons={false}
           data-testid="finance-tabs"
         >
           <Tab
@@ -495,6 +493,6 @@ export default function FinanceSection({
         confirmLabel={t("common.confirm")}
         severity="warning"
       />
-    </Paper>
+    </Box>
   );
 }

@@ -123,7 +123,7 @@ export function useOrganizationManagement(orgId: string) {
           }),
           (endpoints.listMonthlyWaitlist?.(orgId) ?? Promise.resolve([])).catch(
             (err) => {
-              console.error("Failed to fetch waitlist", err);
+              console.warn("Non-admin or failed to fetch waitlist", err);
               return [] as MonthlyWaitlistEntry[];
             },
           ),
@@ -164,9 +164,6 @@ export function useOrganizationManagement(orgId: string) {
   }, [orgId]);
 
   const handleRemovePlayer = async (playerId: string) => {
-    if (!window.confirm(t("organizations.management.remove_member_confirm")))
-      return;
-
     setActionLoading(true);
     try {
       await endpoints.deletePlayer(playerId);
@@ -205,16 +202,6 @@ export function useOrganizationManagement(orgId: string) {
   };
 
   const handleRevokeInvitation = async (invitationId: string) => {
-    if (
-      !window.confirm(
-        t(
-          "organizations.management.revoke_invitation_confirm",
-          "Are you sure you want to revoke this invitation?",
-        ),
-      )
-    )
-      return;
-
     setActionLoading(true);
     try {
       await endpoints.revokeInvitation(orgId, invitationId);

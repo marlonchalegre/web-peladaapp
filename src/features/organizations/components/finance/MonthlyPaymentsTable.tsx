@@ -17,6 +17,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
 import { useTranslation } from "react-i18next";
 import type { MonthlyPayment } from "../../../../shared/api/endpoints";
+import { stackedTableSx } from "../../../../shared/components/layout/stackedTable";
 import { calculateMonthlyFine, formatCurrency } from "./utils";
 
 interface MonthlyPaymentsTableProps {
@@ -33,6 +34,9 @@ interface MonthlyPaymentsTableProps {
   onMarkPayment: (player: MonthlyPayment, paid: boolean) => void;
 }
 
+const CURRENT_YEAR = new Date().getFullYear();
+const YEARS = [-2, -1, 0, 1].map((offset) => CURRENT_YEAR + offset);
+
 export default function MonthlyPaymentsTable({
   monthlyPayments,
   selectedMonth,
@@ -48,10 +52,15 @@ export default function MonthlyPaymentsTable({
 }: MonthlyPaymentsTableProps) {
   const { t, i18n } = useTranslation();
   const language = i18n?.language || "pt-BR";
+  // Whoever still owes comes first: that is what the treasurer is looking for.
+  const byPending = [...monthlyPayments].sort(
+    (a, b) => Number(a.paid) - Number(b.paid),
+  );
+  const paidCount = monthlyPayments.filter((payment) => payment.paid).length;
 
   return (
     <Box data-testid="finance-panel-monthly">
-      <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
+      <Box sx={{ display: "flex", gap: 1.5, mb: 2 }}>
         <TextField
           select
           label={t(
@@ -60,7 +69,7 @@ export default function MonthlyPaymentsTable({
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(Number(e.target.value))}
           size="small"
-          sx={{ minWidth: 120 }}
+          sx={{ flex: { xs: 1, sm: "none" }, minWidth: 160 }}
           slotProps={{
             select: {
               SelectDisplayProps: {
@@ -96,7 +105,7 @@ export default function MonthlyPaymentsTable({
             },
           }}
         >
-          {[2024, 2025, 2026, 2027].map((y) => (
+          {YEARS.map((y) => (
             <MenuItem key={y} value={y} data-testid={`year-option-${y}`}>
               {y}
             </MenuItem>
@@ -104,15 +113,17 @@ export default function MonthlyPaymentsTable({
         </TextField>
       </Box>
 
-      <TableContainer
-        component={Paper}
-        variant="outlined"
-        sx={{
-          borderRadius: 2,
-          overflow: "hidden",
-        }}
-      >
-        <Table sx={{ minWidth: 500 }}>
+      {monthlyPayments.length > 0 && (
+        <Typography sx={{ mb: 1.5, fontWeight: 600 }}>
+          {t("organizations.management.finance.monthly_fees.paid_count", {
+            paid: paidCount,
+            total: monthlyPayments.length,
+          })}
+        </Typography>
+      )}
+
+      <TableContainer component={Paper} variant="outlined" sx={stackedTableSx}>
+        <Table>
           <TableHead>
             <TableRow>
               <TableCell>
@@ -151,14 +162,14 @@ export default function MonthlyPaymentsTable({
                 </TableCell>
               </TableRow>
             ) : (
-              monthlyPayments.map((mp) => (
+              byPending.map((mp) => (
                 <TableRow
                   key={mp.player_id}
                   data-testid={`monthly-payment-row-${mp.player_id}`}
                   hover
                 >
                   <TableCell>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    <Typography sx={{ fontWeight: 600 }}>
                       {mp.player_name}
                     </Typography>
                   </TableCell>
@@ -191,21 +202,6 @@ export default function MonthlyPaymentsTable({
                           <Typography variant="body2" sx={{ fontWeight: 500 }}>
                             {formatCurrency(total, language, currency)}
                           </Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: "block" }}
-                          >
-                            {mp.paid
-                              ? t(
-                                  "organizations.management.finance.monthly_fees.amount_paid",
-                                  "Valor Pago",
-                                )
-                              : t(
-                                  "organizations.management.finance.monthly_fees.amount_expected",
-                                  "Valor Esperado",
-                                )}
-                          </Typography>
                           {Number(fine) > 0 && (
                             <Typography
                               variant="caption"
@@ -224,7 +220,7 @@ export default function MonthlyPaymentsTable({
                       );
                     })()}
                   </TableCell>
-                  <TableCell align="center">
+                  <TableCell sx={{ textAlign: { sm: "center" } }}>
                     {mp.paid ? (
                       <Chip
                         icon={<CheckCircleIcon />}
@@ -250,9 +246,9 @@ export default function MonthlyPaymentsTable({
                   {isAdmin && (
                     <TableCell align="right">
                       <Button
-                        variant="outlined"
+                        variant={mp.paid ? "text" : "contained"}
                         size="small"
-                        color={mp.paid ? "error" : "success"}
+                        color={mp.paid ? "inherit" : "primary"}
                         onClick={() => onMarkPayment(mp, !mp.paid)}
                         data-testid="mark-payment-button"
                       >

@@ -49,6 +49,38 @@ export function getMetricNumericValue(
   }
 }
 
+export interface RankedPlayer {
+  player: OrganizationPlayerStats;
+  value: number;
+  /** Shared by players with the same value. */
+  rank: number;
+}
+
+export function rankByMetric(
+  stats: OrganizationPlayerStats[],
+  metric: MetricType,
+): RankedPlayer[] {
+  let rank = 0;
+  let previous: number | null = null;
+  return sortStatsByMetric(stats, metric).map((player, index) => {
+    const value = getMetricNumericValue(player, metric);
+    if (value !== previous) rank = index + 1;
+    previous = value;
+    return { player, value, rank };
+  });
+}
+
+/** How far a player is from whoever is right above, or null at the top. */
+export function gapToNext(
+  ranking: RankedPlayer[],
+  playerId: string,
+): { gap: number; rank: number } | null {
+  const mine = ranking.find((row) => row.player.player_id === playerId);
+  if (!mine) return null;
+  const above = ranking.filter((row) => row.value > mine.value).at(-1);
+  return above ? { gap: above.value - mine.value, rank: above.rank } : null;
+}
+
 export const HIGHLIGHT_MIN_PARTICIPATION_RATE = 0.4;
 export const HIGHLIGHT_MIN_PELADAS_FLOOR = 2;
 

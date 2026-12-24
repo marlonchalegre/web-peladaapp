@@ -1,10 +1,8 @@
 import { useState, useMemo } from "react";
 import {
-  Paper,
   Box,
   Typography,
   Button,
-  Divider,
   Table,
   TableBody,
   TableCell,
@@ -23,12 +21,14 @@ import {
   MenuItem,
   Tooltip,
 } from "@mui/material";
-import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
-import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteIcon from "@mui/icons-material/DeleteOutlined";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
+import EmptyState from "../../../shared/components/layout/EmptyState";
+import Section from "../../../shared/components/layout/Section";
+import { stackedTableSx } from "../../../shared/components/layout/stackedTable";
 import {
   type Player,
   type MonthlyWaitlistEntry,
@@ -110,54 +110,29 @@ export default function MonthlyWaitlistSection({
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 1,
-          flexWrap: "wrap",
-          gap: 1,
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <FormatListNumberedIcon color="primary" />
-          <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-            {t("organizations.management.waitlist.title")}
-          </Typography>
-        </Box>
+    <Section
+      isPage
+      flush
+      title={t("organizations.management.waitlist.title")}
+      description={t("organizations.management.waitlist.subtitle")}
+      action={
         <Button
           variant="contained"
           startIcon={<PersonAddIcon />}
           onClick={handleOpenAddDialog}
           disabled={actionLoading}
           data-testid="waitlist-add-button"
-          size="small"
         >
           {t("organizations.management.waitlist.add_button")}
         </Button>
-      </Box>
-
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        {t("organizations.management.waitlist.subtitle")}
-      </Typography>
-
-      <Divider sx={{ mb: 2 }} />
-
+      }
+    >
       {waitlist.length === 0 ? (
-        <Typography
-          sx={{
-            color: "text.secondary",
-            py: 4,
-            textAlign: "center",
-          }}
-          data-testid="waitlist-empty-message"
-        >
-          {t("organizations.management.waitlist.empty")}
-        </Typography>
+        <Box data-testid="waitlist-empty-message">
+          <EmptyState title={t("organizations.management.waitlist.empty")} />
+        </Box>
       ) : (
-        <TableContainer>
+        <TableContainer sx={stackedTableSx}>
           <Table size="medium">
             <TableHead>
               <TableRow>
@@ -188,15 +163,21 @@ export default function MonthlyWaitlistSection({
 
                 return (
                   <TableRow key={entry.id} data-testid="waitlist-row">
-                    <TableCell align="center">
+                    <TableCell
+                      align="center"
+                      sx={{ gridRow: "1", gridColumn: "2" }}
+                    >
                       <Typography
-                        variant="body2"
-                        sx={{ fontWeight: "bold", color: "text.secondary" }}
+                        sx={{
+                          fontWeight: 800,
+                          fontStretch: "75%",
+                          fontSize: "1.25rem",
+                        }}
                       >
                         {index + 1}º
                       </Typography>
                     </TableCell>
-                    <TableCell>
+                    <TableCell sx={{ gridRow: "1", gridColumn: "1" }}>
                       <Box
                         sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
                       >
@@ -204,13 +185,10 @@ export default function MonthlyWaitlistSection({
                           userId={entry.user_id}
                           filename={entry.user_avatar_filename}
                           sx={{
-                            width: 36,
-                            height: 36,
-                            bgcolor: "primary.dark",
+                            width: 40,
+                            height: 40,
                           }}
-                          fallbackText={(
-                            entry.user_name?.charAt(0) || ""
-                          ).toUpperCase()}
+                          fallbackText={entry.user_name?.charAt(0) || ""}
                         />
                         <Box>
                           <Typography
@@ -250,18 +228,25 @@ export default function MonthlyWaitlistSection({
                     </TableCell>
                     <TableCell>
                       <Typography variant="body2" color="text.secondary">
+                        <Box component="span" sx={{ display: { sm: "none" } }}>
+                          {t("common.fields.joined_at")}{" "}
+                        </Box>
                         {entry.created_at
-                          ? dayjs(entry.created_at).format("DD/MM/YYYY HH:mm")
+                          ? dayjs(entry.created_at).format("DD/MM/YYYY")
                           : "-"}
                       </Typography>
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell align="right" sx={{ gridColumn: "1 / -1" }}>
                       <Box
                         sx={{
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "flex-end",
                           gap: 1,
+                          mt: { xs: 0.5, sm: 0 },
+                          "& > span, & > .MuiButton-root": {
+                            flex: { xs: 1, sm: "none" },
+                          },
                         }}
                       >
                         <Tooltip
@@ -270,14 +255,12 @@ export default function MonthlyWaitlistSection({
                           )}
                         >
                           <Button
-                            variant="contained"
-                            color="success"
+                            variant="outlined"
                             size="small"
                             startIcon={<HowToRegIcon />}
                             disabled={actionLoading}
                             onClick={() => setPlayerToPromote(entry)}
                             data-testid={`promote-waitlist-btn-${entry.player_id}`}
-                            sx={{ textTransform: "none" }}
                           >
                             {t(
                               "organizations.management.waitlist.promote_button",
@@ -290,13 +273,14 @@ export default function MonthlyWaitlistSection({
                           )}
                         >
                           <IconButton
-                            color="error"
-                            size="small"
+                            aria-label={`${t(
+                              "organizations.management.waitlist.remove_button",
+                            )}: ${entry.user_name ?? ""}`}
                             disabled={actionLoading}
                             onClick={() => setPlayerToRemove(entry)}
                             data-testid={`remove-waitlist-btn-${entry.player_id}`}
                           >
-                            <DeleteIcon fontSize="small" />
+                            <DeleteIcon />
                           </IconButton>
                         </Tooltip>
                       </Box>
@@ -397,6 +381,6 @@ export default function MonthlyWaitlistSection({
         onConfirm={handleConfirmRemove}
         onClose={() => setPlayerToRemove(null)}
       />
-    </Paper>
+    </Section>
   );
 }

@@ -75,7 +75,6 @@ describe("useOrganizationManagement", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    window.confirm = vi.fn().mockReturnValue(true);
 
     Object.values(mockApi).forEach((m) => {
       if (typeof (m as any).mockResolvedValue === "function")
@@ -242,21 +241,13 @@ describe("useOrganizationManagement", () => {
     consoleSpy.mockRestore();
   });
 
-  it("should handle handleRemovePlayer cancellation and error paths", async () => {
+  it("should handle handleRemovePlayer error paths", async () => {
     const { result } = renderHook(() => useOrganizationManagement(orgId), {
       wrapper: MemoryRouter,
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    // Cancel deletion
-    window.confirm = vi.fn().mockReturnValue(false);
-    await act(async () => {
-      await result.current.handleRemovePlayer("p1");
-    });
-    expect(mockApi.deletePlayer).not.toHaveBeenCalled();
-
-    // Confirm but fail with Error
-    window.confirm = vi.fn().mockReturnValue(true);
+    // Fail with Error
     mockApi.deletePlayer.mockRejectedValue(new Error("Remove Fail"));
     await act(async () => {
       await result.current.handleRemovePlayer("p1");
@@ -306,21 +297,13 @@ describe("useOrganizationManagement", () => {
     );
   });
 
-  it("should handle handleRevokeInvitation success, cancel and error paths", async () => {
+  it("should handle handleRevokeInvitation success and error paths", async () => {
     const { result } = renderHook(() => useOrganizationManagement(orgId), {
       wrapper: MemoryRouter,
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    // Cancel
-    window.confirm = vi.fn().mockReturnValue(false);
-    await act(async () => {
-      await result.current.handleRevokeInvitation("inv1");
-    });
-    expect(mockApi.revokeInvitation).not.toHaveBeenCalled();
-
-    // Confirm and succeed
-    window.confirm = vi.fn().mockReturnValue(true);
+    // Succeed
     await act(async () => {
       await result.current.handleRevokeInvitation("inv1");
     });

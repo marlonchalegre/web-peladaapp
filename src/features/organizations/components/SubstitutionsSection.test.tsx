@@ -8,7 +8,12 @@ import {
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, fallback?: string) => fallback || key,
+    t: (key: string, fallback?: unknown) =>
+      typeof fallback === "string"
+        ? fallback
+        : typeof fallback === "object" && fallback
+          ? `${key} ${Object.values(fallback).join(" ")}`
+          : key,
   }),
 }));
 
@@ -72,11 +77,13 @@ describe("SubstitutionsSection", () => {
   it("renders substitution items with active and ended status chips", () => {
     render(<SubstitutionsSection {...defaultProps} />);
 
-    expect(screen.getByText("Monthly Substitutions")).toBeInTheDocument();
-    expect(screen.getByText("Active")).toBeInTheDocument();
-    expect(screen.getByText("Ended")).toBeInTheDocument();
-    expect(screen.getAllByText("Rafa Lucena")[0]).toBeInTheDocument();
-    expect(screen.getAllByText("Alan")[0]).toBeInTheDocument();
+    expect(
+      screen.getByText("organizations.management.sections.substitutions"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("common.active")).toBeInTheDocument();
+    expect(screen.getByText("common.ended")).toBeInTheDocument();
+    expect(screen.getAllByText(/Rafa Lucena/)[0]).toBeInTheDocument();
+    expect(screen.getAllByText(/Alan/)[0]).toBeInTheDocument();
   });
 
   it("opens end substitution dialog and calls onEndSubstitution with selected date", () => {
@@ -125,5 +132,11 @@ describe("SubstitutionsSection", () => {
       "sub-1",
       expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     );
+  });
+
+  it("is read-only for members", () => {
+    render(<SubstitutionsSection {...defaultProps} isAdmin={false} />);
+    expect(screen.queryByTestId("add-substitution-button")).toBeNull();
+    expect(screen.queryByTestId("end-sub-btn-sub-1")).toBeNull();
   });
 });

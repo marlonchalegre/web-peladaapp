@@ -1,26 +1,14 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import { useState, useMemo } from "react";
 import {
-  Container,
-  Typography,
   Alert,
   Box,
-  Tabs,
-  Tab,
-  Paper,
   Button,
+  Container,
   Snackbar,
-  alpha,
+  Stack,
+  Typography,
 } from "@mui/material";
-import PeopleIcon from "@mui/icons-material/People";
-import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
-import MailIcon from "@mui/icons-material/Mail";
-import StarIcon from "@mui/icons-material/Star";
-import SettingsIcon from "@mui/icons-material/Settings";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
-import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
-import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import SendIcon from "@mui/icons-material/Send";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../app/providers/AuthContext";
@@ -38,8 +26,10 @@ import DangerZoneSection from "../components/DangerZoneSection";
 import WahaConfigSection from "../components/WahaConfigSection";
 import DeleteOrganizationDialog from "../components/DeleteOrganizationDialog";
 import PlayerRatingsContent from "../components/PlayerRatingsContent";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
-import GroupTabsBar, { type GroupTabKey } from "../components/GroupTabsBar";
+import Section from "../../../shared/components/layout/Section";
+import ManagementNav from "../components/ManagementNav";
+import { resolveManagementSection } from "../utils/managementSections";
+import GroupTabsBar from "../components/GroupTabsBar";
 import PrettyConfirmDialog from "../../../shared/components/PrettyConfirmDialog";
 import { PremiumFeatureLock } from "../../../shared/components/PremiumFeatureLock";
 import GeneralSettingsSection from "../components/GeneralSettingsSection";
@@ -55,14 +45,8 @@ function TabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
 
   return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`org-mgmt-tabpanel-${index}`}
-      aria-labelledby={`org-mgmt-tab-${index}`}
-      {...other}
-    >
-      {value === index && <Box sx={{ pt: { xs: 2, sm: 3 } }}>{children}</Box>}
+    <div hidden={value !== index} id={`org-mgmt-tabpanel-${index}`} {...other}>
+      {value === index && children}
     </div>
   );
 }
@@ -73,7 +57,7 @@ export default function OrganizationManagementPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const orgId = id!;
 
-  const requestedTab = searchParams.get("tab") || "members";
+  const requestedTab = searchParams.get("tab");
   const page = parseInt(searchParams.get("page") || "0", 10);
   const rowsPerPage = parseInt(searchParams.get("limit") || "10", 10);
 
@@ -91,16 +75,6 @@ export default function OrganizationManagementPage() {
   };
 
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
-
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: string) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set("tab", newValue);
-      // Reset pagination when tab changes
-      next.delete("page");
-      return next;
-    });
-  };
 
   const handlePageChange = (newPage: number) => {
     setSearchParams((prev) => {
@@ -167,6 +141,11 @@ export default function OrganizationManagementPage() {
     featureFlags,
   } = useOrganizationManagement(orgId);
 
+  const [playerToRemove, setPlayerToRemove] = useState<string | null>(null);
+  const [invitationToRevoke, setInvitationToRevoke] = useState<string | null>(
+    null,
+  );
+
   const { user } = useAuth();
   const isAdmin = useMemo(() => {
     if (!user) return false;
@@ -176,83 +155,8 @@ export default function OrganizationManagementPage() {
     return admins.some((a) => a.user_id === user.id);
   }, [user, admins, org]);
 
-  const tabsConfig = useMemo(
-    () => [
-      {
-        value: "members",
-        icon: <PeopleIcon />,
-        label: t("organizations.management.sections.members"),
-        adminOnly: false,
-      },
-      {
-        value: "finance",
-        icon: <AttachMoneyIcon />,
-        label: t("organizations.management.sections.finance"),
-        adminOnly: true,
-      },
-      {
-        value: "substitutions",
-        icon: <SwapHorizIcon />,
-        label: t(
-          "organizations.management.sections.substitutions",
-          "Substitutions",
-        ),
-        adminOnly: false,
-      },
-      {
-        value: "waitlist",
-        icon: <FormatListNumberedIcon />,
-        label: t("organizations.management.sections.waitlist", "Waitlist"),
-        adminOnly: false,
-      },
-      {
-        value: "ratings",
-        icon: <StarIcon />,
-        label: t("organizations.detail.button.ratings"),
-        adminOnly: false,
-      },
-      {
-        value: "admins",
-        icon: <AdminPanelSettingsIcon />,
-        label: t("organizations.management.sections.admins"),
-        adminOnly: true,
-      },
-      {
-        value: "invitations",
-        icon: <MailIcon />,
-        label: t("organizations.management.sections.invitations"),
-        adminOnly: true,
-      },
-      {
-        value: "waha",
-        icon: <WhatsAppIcon />,
-        label: t("organizations.management.sections.waha"),
-        adminOnly: true,
-      },
-      {
-        value: "settings",
-        icon: <SettingsIcon />,
-        label: t("common.actions.manage"),
-        adminOnly: true,
-      },
-    ],
-    [t],
-  );
-
-  const visibleTabs = useMemo(
-    () => tabsConfig.filter((tab) => isAdmin || !tab.adminOnly),
-    [tabsConfig, isAdmin],
-  );
-
-  const activeTab = useMemo(() => {
-    const requestedConfig = tabsConfig.find(
-      (tab) => tab.value === requestedTab,
-    );
-    if (!isAdmin && requestedConfig?.adminOnly) {
-      return "members";
-    }
-    return requestedTab;
-  }, [isAdmin, requestedTab, tabsConfig]);
+  const section = resolveManagementSection(requestedTab, isAdmin);
+  const activeTab = section.key;
 
   const excludeUserIds = useMemo(
     () => new Set(players.map((p) => p.user_id)),
@@ -278,20 +182,13 @@ export default function OrganizationManagementPage() {
     />
   );
 
-  const groupTab: GroupTabKey =
-    activeTab === "finance"
-      ? "finance"
-      : activeTab === "settings"
-        ? "settings"
-        : "roster";
-
   if (loading && !org)
     return (
       <Loading message={t("common.loading")} data-testid="org-mgmt-loading" />
     );
   if (!org)
     return (
-      <Container sx={{ mt: 4, px: { xs: 1, sm: 2 } }} disableGutters>
+      <Container sx={{ py: 4 }}>
         <Alert severity="error">
           {error || t("organizations.error.load_failed")}
         </Alert>
@@ -299,108 +196,33 @@ export default function OrganizationManagementPage() {
     );
 
   return (
-    <Box
-      sx={{
-        width: "100%",
-        bgcolor: "background.default",
-        minHeight: "100vh",
-        pb: { xs: 2, sm: 4 },
-      }}
-      data-testid="org-mgmt-container"
-    >
+    <Box data-testid="org-mgmt-container">
       <GroupTabsBar
         orgId={orgId}
         orgName={org.name}
-        active={groupTab}
+        active={section.group}
         playersCount={players.length}
         isAdmin={isAdmin}
+        featureFlags={featureFlags}
       />
-      <Box sx={{ maxWidth: 1124, mx: "auto", px: { xs: 2, md: 4, lg: 5 } }}>
-        <Box sx={{ px: { xs: 1.5, sm: 0 } }}>
-          <BreadcrumbNav
-            items={[
-              { label: org.name, path: `/organizations/${orgId}` },
-              { label: t("organizations.detail.button.management") },
-            ]}
-          />
-
-          <Typography
-            variant="h4"
-            gutterBottom
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "24px",
-              color: "text.primary",
-            }}
+      <Container sx={{ pt: { xs: 1.5, md: 3 }, pb: 6 }}>
+        <ManagementNav
+          orgId={orgId}
+          group={section.group}
+          active={activeTab}
+          isAdmin={isAdmin}
+        />
+        {error && (
+          <Alert
+            severity="error"
+            sx={{ mt: 2 }}
+            onClose={() => setError(null)}
+            data-testid="org-mgmt-error"
           >
-            {t("organizations.management.title", { name: org.name })}
-          </Typography>
-
-          {error && (
-            <Alert
-              severity="error"
-              sx={{ mb: 3 }}
-              onClose={() => setError(null)}
-              data-testid="org-mgmt-error"
-            >
-              {error}
-            </Alert>
-          )}
-        </Box>
-        <Paper
-          elevation={0}
-          sx={{
-            borderBottom: "1.5px solid",
-            borderColor: "divider",
-            bgcolor: "background.paper",
-          }}
-        >
-          <Tabs
-            value={activeTab}
-            onChange={handleTabChange}
-            aria-label="organization management tabs"
-            variant="scrollable"
-            scrollButtons="auto"
-            allowScrollButtonsMobile
-            sx={{
-              minHeight: 46,
-              "& .MuiTab-root": {
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 700,
-                fontSize: "11.5px",
-                letterSpacing: ".04em",
-                textTransform: "uppercase",
-                color: "text.secondary",
-                minHeight: 46,
-              },
-              "& .MuiTab-root.Mui-selected": { color: "text.primary" },
-              "& .MuiTabs-indicator": {
-                backgroundColor: "text.primary",
-                height: 3,
-              },
-            }}
-          >
-            {visibleTabs.map((tab) => (
-              <Tab
-                key={tab.value}
-                icon={tab.icon}
-                iconPosition="start"
-                label={
-                  <Box
-                    component="span"
-                    sx={{ display: { xs: "none", sm: "inline" } }}
-                  >
-                    {tab.label}
-                  </Box>
-                }
-                value={tab.value}
-                data-testid={`mgmt-tab-${tab.value}`}
-              />
-            ))}
-          </Tabs>
-        </Paper>
-        <Box sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        )}
+        <Box sx={{ mt: { xs: 2, md: 3 } }}>
           <TabPanel value={activeTab} index="members">
             <MembersSection
               players={players}
@@ -411,7 +233,7 @@ export default function OrganizationManagementPage() {
                 setIsAddPlayersOpen(true);
               }}
               onInviteClick={() => setIsInviteOpen(true)}
-              onRemovePlayer={handleRemovePlayer}
+              onRemovePlayer={setPlayerToRemove}
               onUpdatePlayer={handleUpdatePlayer}
               actionLoading={actionLoading}
               page={page}
@@ -443,6 +265,7 @@ export default function OrganizationManagementPage() {
               <SubstitutionsSection
                 players={players}
                 substitutions={substitutions}
+                isAdmin={isAdmin}
                 onCreateSubstitution={handleCreateSubstitution}
                 onEndSubstitution={handleEndSubstitution}
                 actionLoading={actionLoading}
@@ -490,7 +313,6 @@ export default function OrganizationManagementPage() {
               <PlayerRatingsContent
                 orgId={orgId}
                 initialPlayers={players}
-                orgName={org.name}
                 onUpdateSuccess={refreshPlayers}
               />
             ) : (
@@ -523,7 +345,7 @@ export default function OrganizationManagementPage() {
             <InvitationsList
               invitations={invitations}
               publicInviteLink={publicInviteLink}
-              onRevoke={handleRevokeInvitation}
+              onRevoke={setInvitationToRevoke}
               onResetLink={() => setIsResetConfirmOpen(true)}
               onInviteClick={() => setIsInviteOpen(true)}
               actionLoading={actionLoading}
@@ -552,70 +374,34 @@ export default function OrganizationManagementPage() {
 
           <TabPanel value={activeTab} index="settings">
             {isAdmin && (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <Stack spacing={4} sx={{ maxWidth: 760 }}>
                 <GeneralSettingsSection
                   organization={org}
                   onUpdateSuccess={() => fetchData(true)}
                 />
 
-                {/* WhatsApp Communications Card */}
-                <Box
-                  sx={{
-                    background: (theme) =>
-                      alpha(theme.palette.background.paper, 0.45),
-                    backdropFilter: "blur(20px)",
-                    borderRadius: "16px",
-                    p: 3,
-                    border: (theme) => `1px solid ${theme.palette.divider}`,
-                  }}
+                <Section
+                  title={t("organizations.management.notifications.card_title")}
                 >
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      mb: 1,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                    }}
-                  >
-                    <WhatsAppIcon color="success" />
-                    {t(
-                      "organizations.management.notifications.card_title",
-                      "Comunicações WhatsApp",
-                    )}
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mb: 3 }}
-                  >
-                    {t(
-                      "organizations.management.notifications.card_desc",
-                      "Envie mensagens personalizadas ou reenvie convocações, escalações e resultados diretamente para o grupo de WhatsApp da organização.",
-                    )}
+                  <Typography sx={{ mb: 2 }}>
+                    {t("organizations.management.notifications.card_desc")}
                   </Typography>
                   <Button
-                    variant="contained"
-                    color="success"
+                    variant="outlined"
                     onClick={() => setIsSendNotificationOpen(true)}
                     startIcon={<SendIcon />}
-                    sx={{ borderRadius: "10px", textTransform: "none" }}
                     data-testid="open-send-notification-btn"
                   >
-                    {t(
-                      "organizations.management.notifications.button_send",
-                      "Enviar Notificação",
-                    )}
+                    {t("organizations.management.notifications.button_send")}
                   </Button>
-                </Box>
+                </Section>
 
                 <DangerZoneSection
                   orgName={org.name}
                   onDeleteClick={() => setIsDeleteDialogOpen(true)}
                   actionLoading={actionLoading}
                 />
-              </Box>
+              </Stack>
             )}
           </TabPanel>
         </Box>
@@ -660,6 +446,33 @@ export default function OrganizationManagementPage() {
           loading={actionLoading}
         />
         <PrettyConfirmDialog
+          open={playerToRemove !== null}
+          onClose={() => setPlayerToRemove(null)}
+          onConfirm={async () => {
+            if (playerToRemove) await handleRemovePlayer(playerToRemove);
+            setPlayerToRemove(null);
+          }}
+          title={t("organizations.management.remove_member_title")}
+          description={t("organizations.management.remove_member_confirm")}
+          confirmLabel={t("common.remove")}
+          severity="error"
+          loading={actionLoading}
+        />
+        <PrettyConfirmDialog
+          open={invitationToRevoke !== null}
+          onClose={() => setInvitationToRevoke(null)}
+          onConfirm={async () => {
+            if (invitationToRevoke)
+              await handleRevokeInvitation(invitationToRevoke);
+            setInvitationToRevoke(null);
+          }}
+          title={t("organizations.management.revoke_invitation_title")}
+          description={t("organizations.management.revoke_invitation_confirm")}
+          confirmLabel={t("organizations.management.revoke_invitation_action")}
+          severity="error"
+          loading={actionLoading}
+        />
+        <PrettyConfirmDialog
           open={isResetConfirmOpen}
           onClose={() => setIsResetConfirmOpen(false)}
           onConfirm={handleResetInviteLink}
@@ -689,12 +502,12 @@ export default function OrganizationManagementPage() {
           <Alert
             onClose={() => setToast(null)}
             severity={toast?.severity || "success"}
-            sx={{ width: "100%", borderRadius: "8px" }}
+            sx={{ width: "100%" }}
           >
             {toast?.message}
           </Alert>
         </Snackbar>
-      </Box>
+      </Container>
     </Box>
   );
 }
