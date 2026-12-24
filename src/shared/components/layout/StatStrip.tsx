@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
+import { roll } from "../../utils/motion";
 
 export interface StatItem {
   key: string;
@@ -15,6 +16,16 @@ const TONE = {
   negative: "error.main",
 } as const;
 
+/** Width of a condensed figure, as a share of its size. */
+const FIGURE_WIDTH = 0.52;
+/** Padding and air around the figure inside its column. */
+const COLUMN_AIR = 26;
+
+const lengthOf = (value: ReactNode) =>
+  typeof value === "string" || typeof value === "number"
+    ? String(value).length
+    : 4;
+
 interface StatStripProps {
   items: StatItem[];
   /** `hero` for use on a PitchPanel. */
@@ -22,34 +33,37 @@ interface StatStripProps {
   columns?: number;
 }
 
-/** A row of figures set like shirt numbers, one hairline between them. */
+/** A row of figures set like shirt numbers, turning over as they arrive. */
 export default function StatStrip({
   items,
   surface = "paper",
   columns,
 }: StatStripProps) {
   const hero = surface === "hero";
+  const perRow = columns ?? items.length;
+  // The longest figure sets the size of all, so none is ever cut.
+  const longest = Math.max(1, ...items.map(({ value }) => lengthOf(value)));
+  const fit = `calc((100cqw / ${perRow} - ${COLUMN_AIR}px) / ${(longest * FIGURE_WIDTH).toFixed(2)})`;
   return (
     <Box
       component="dl"
       sx={{
         m: 0,
         display: "grid",
-        gridTemplateColumns: `repeat(${columns ?? items.length}, minmax(0, 1fr))`,
-        gap: "1px",
-        bgcolor: hero ? "transparent" : "divider",
+        containerType: "inline-size",
+        gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))`,
+        gap: 1,
       }}
     >
-      {items.map((item) => (
+      {items.map((item, index) => (
         <Box
           key={item.key}
           sx={{
             display: "flex",
             flexDirection: "column-reverse",
             justifyContent: "flex-end",
-            bgcolor: hero ? "transparent" : "background.paper",
-            p: hero ? 0 : 1.5,
-            pr: 1,
+            p: hero ? 0 : 2,
+            pr: hero ? 1 : 0.5,
             minWidth: 0,
           }}
         >
@@ -69,14 +83,14 @@ export default function StatStrip({
             data-testid={item.testId}
             sx={{
               m: 0,
-              fontSize: "1.75rem",
+              fontSize: `min(2.75rem, ${fit})`,
               lineHeight: 1,
-              fontWeight: 800,
-              fontStretch: "75%",
+              fontWeight: 850,
+              fontStretch: "66%",
+              letterSpacing: "-0.01em",
+              animation: roll(80 + index * 70),
               fontVariantNumeric: "tabular-nums",
               color: TONE[item.tone ?? "default"],
-              overflow: "hidden",
-              textOverflow: "ellipsis",
               whiteSpace: "nowrap",
             }}
           >
