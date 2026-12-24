@@ -1,5 +1,11 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
 import * as analytics from "../../lib/analytics";
 import { resetVersionCacheForTesting } from "../../lib/version";
@@ -124,5 +130,44 @@ describe("PWAInstallPrompt", () => {
 
     window.location.reload = originalReload;
     vi.unstubAllEnvs();
+  });
+
+  describe("when a service worker takes control", () => {
+    const takeControl = (previous: object | null) => {
+      const worker = Object.assign(new EventTarget(), {
+        controller: previous,
+        getRegistration: vi.fn().mockResolvedValue(undefined),
+        getRegistrations: vi.fn().mockResolvedValue([]),
+      });
+      vi.stubGlobal("navigator", {
+        userAgent: "test",
+        onLine: true,
+        serviceWorker: worker,
+      });
+      const reload = vi.fn();
+      Object.defineProperty(window, "location", {
+        writable: true,
+        value: { ...window.location, reload, hostname: "localhost" },
+      });
+      render(<PWAInstallPrompt />);
+      worker.controller = {};
+      worker.dispatchEvent(new Event("controllerchange"));
+      return { reload, worker };
+    };
+    afterEach(() => {
+      cleanup();
+      vi.unstubAllGlobals();
+    });
+
+    it("keeps the page on the first visit, so nothing typed is lost", () => {
+      const { reload, worker } = takeControl(null);
+      expect(reload).not.toHaveBeenCalled();
+      worker.dispatchEvent(new Event("controllerchange"));
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("reloads when a new version replaces the running one", () => {
+      expect(takeControl({}).reload).toHaveBeenCalledTimes(1);
+    });
   });
 });

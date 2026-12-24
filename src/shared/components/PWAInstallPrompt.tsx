@@ -216,9 +216,16 @@ export function PWAInstallPrompt() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       let refreshing = false;
+      // On a first visit the worker takes over a page that is already current:
+      // reloading would only erase what the person has started to type.
+      let hadController = Boolean(navigator.serviceWorker.controller);
 
       const handleControllerChange = () => {
         if (refreshing) return;
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
         if (navigator.serviceWorker.controller) {
           refreshing = true;
           const activeServerVersion = serverVersionRef.current;
