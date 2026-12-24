@@ -171,7 +171,7 @@ describe("analytics", () => {
 
     const details = extractClickDetails(link, "/organizations/123");
     expect(details.buttonId).toBe("org-link");
-    expect(details.pageName).toBe("Detalhes da Organização | Minha Pelada");
+    expect(details.pageName).toBe("Grupo | Minha Pelada");
   });
 
   it("logs custom events with parameters", () => {

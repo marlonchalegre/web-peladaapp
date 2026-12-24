@@ -1,17 +1,36 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
+import { getMainSection } from "../utils/mainSection";
 
 export default function BottomNav() {
   const { t } = useTranslation();
-  const location = useLocation();
-  const currentPath = location.pathname;
+  const { pathname } = useLocation();
+  const section = getMainSection(pathname);
 
-  const isHome = currentPath === "/home" || currentPath === "/";
-  const isProfile = currentPath.startsWith("/profile");
+  const items = [
+    {
+      key: "home",
+      to: "/home",
+      label: t("navigation.home_short", "Início"),
+      Icon: HomeRoundedIcon,
+    },
+    {
+      key: "groups",
+      to: "/groups",
+      label: t("navigation.groups_short", "Grupos"),
+      Icon: GroupsRoundedIcon,
+    },
+    {
+      key: "profile",
+      to: "/profile",
+      label: t("navigation.profile_short", "Perfil"),
+      Icon: PersonRoundedIcon,
+    },
+  ];
 
   return (
     <Box
@@ -22,156 +41,43 @@ export default function BottomNav() {
         bottom: 0,
         left: 0,
         right: 0,
-        bgcolor: "background.paper",
-        borderTop: "1.5px solid",
-        borderColor: "divider",
-        py: 1,
-        px: 2,
-        display: { xs: "flex", md: "none" },
         zIndex: 1100,
-        boxShadow: "0 -2px 10px rgba(0,0,0,0.03)",
-        maxWidth: 700,
-        mx: "auto",
+        display: { xs: "flex", md: "none" },
+        bgcolor: "background.paper",
+        borderTop: "1px solid",
+        borderColor: "divider",
+        pb: "env(safe-area-inset-bottom)",
       }}
     >
-      {/* INÍCIO */}
-      <Box
-        component={RouterLink}
-        to="/home"
-        data-testid="bottom-nav-home"
-        sx={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 0.5,
-          textDecoration: "none",
-          cursor: "pointer",
-        }}
-      >
-        <Box
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: "7px",
-            bgcolor: isHome ? "primary.main" : "transparent",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: isHome ? "primary.contrastText" : "text.secondary",
-            border: isHome ? "none" : "2px solid",
-            borderColor: "divider",
-          }}
-        >
-          <HomeRoundedIcon sx={{ fontSize: 18 }} />
-        </Box>
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: isHome ? 800 : 700,
-            fontSize: "9.5px",
-            letterSpacing: "0.06em",
-            color: isHome ? "text.primary" : "text.secondary",
-            textTransform: "uppercase",
-          }}
-        >
-          {t("navigation.home_short", "INÍCIO")}
-        </Typography>
-      </Box>
-
-      {/* GRUPOS */}
-      <Box
-        component={RouterLink}
-        to="/home#meus-grupos"
-        data-testid="bottom-nav-groups"
-        onClick={() => {
-          const el = document.getElementById("meus-grupos");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }}
-        sx={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 0.5,
-          textDecoration: "none",
-          cursor: "pointer",
-        }}
-      >
-        <Box
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: "7px",
-            bgcolor: "transparent",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "text.secondary",
-            border: "2px solid",
-            borderColor: "divider",
-          }}
-        >
-          <GroupsRoundedIcon sx={{ fontSize: 18 }} />
-        </Box>
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 700,
-            fontSize: "9.5px",
-            letterSpacing: "0.06em",
-            color: "text.secondary",
-            textTransform: "uppercase",
-          }}
-        >
-          {t("navigation.groups_short", "GRUPOS")}
-        </Typography>
-      </Box>
-
-      {/* PERFIL */}
-      <Box
-        component={RouterLink}
-        to="/profile"
-        data-testid="bottom-nav-profile"
-        sx={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 0.5,
-          textDecoration: "none",
-          cursor: "pointer",
-        }}
-      >
-        <Box
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: "50%",
-            bgcolor: isProfile ? "primary.main" : "transparent",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: isProfile ? "primary.contrastText" : "text.secondary",
-            border: isProfile ? "none" : "2px solid",
-            borderColor: "divider",
-          }}
-        >
-          <PersonRoundedIcon sx={{ fontSize: 18 }} />
-        </Box>
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: isProfile ? 800 : 700,
-            fontSize: "9.5px",
-            letterSpacing: "0.06em",
-            color: isProfile ? "text.primary" : "text.secondary",
-            textTransform: "uppercase",
-          }}
-        >
-          {t("navigation.profile_short", "PERFIL")}
-        </Typography>
-      </Box>
+      {items.map(({ key, to, label, Icon }) => {
+        const isActive = key === section;
+        return (
+          <Box
+            key={key}
+            component={RouterLink}
+            to={to}
+            data-testid={`bottom-nav-${key}`}
+            aria-current={isActive ? "page" : undefined}
+            sx={{
+              flex: 1,
+              height: 63,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 0.25,
+              fontSize: "0.75rem",
+              fontWeight: isActive ? 700 : 500,
+              color: isActive ? "primary.main" : "text.secondary",
+              textDecoration: "none",
+              "&:focus-visible": { outlineOffset: "-3px" },
+            }}
+          >
+            <Icon sx={{ fontSize: 26 }} />
+            {label}
+          </Box>
+        );
+      })}
     </Box>
   );
 }

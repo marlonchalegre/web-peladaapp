@@ -1,36 +1,14 @@
-import { useState, useEffect, useRef, Suspense } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Link as RouterLink,
-  useLocation,
-} from "react-router-dom";
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Box,
-  IconButton,
-  Menu,
-  MenuItem,
-  Tooltip,
-  CircularProgress,
-} from "@mui/material";
-import Brightness4Icon from "@mui/icons-material/Brightness4";
-import Brightness7Icon from "@mui/icons-material/Brightness7";
+import { useEffect, useRef, Suspense } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Box } from "@mui/material";
 import "./App.css";
 import { AuthProvider } from "./app/providers/AuthProvider";
 import { useAuth } from "./app/providers/AuthContext";
-import { useLogout } from "./shared/hooks/useLogout";
-import { useAppTheme } from "./app/providers/ThemeContext";
-import { LanguageSwitcher } from "./shared/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import "dayjs/locale/pt-br";
 import ProtectedRoute from "./app/routing/ProtectedRoute";
-import { SecureAvatar } from "./shared/components/SecureAvatar";
 import {
   initGA,
   logAppVersion,
@@ -47,11 +25,12 @@ import {
 import { getPageTitle } from "./lib/pageTitles";
 import { PWAInstallPrompt } from "./shared/components/PWAInstallPrompt";
 import { PullToRefresh } from "./shared/components/PullToRefresh";
-import { usePWA } from "./app/providers/PWAContext";
 import { PWAProvider } from "./app/providers/PWAProvider";
 import { lazyRetry } from "./shared/utils/lazyRetry";
 import BottomNav from "./shared/components/BottomNav";
-import DesktopHeader from "./shared/components/DesktopHeader";
+import SkipLink from "./shared/components/SkipLink";
+import AppHeader from "./shared/components/AppHeader";
+import { Loading } from "./shared/components/Loading";
 
 // Lazy load pages to reduce initial bundle size
 const LoginPage = lazyRetry(
@@ -77,6 +56,14 @@ const ResetPasswordPage = lazyRetry(
 const HomePage = lazyRetry(
   () => import("./features/home/pages/HomePage"),
   "HomePage",
+);
+const GroupsPage = lazyRetry(
+  () => import("./features/home/pages/GroupsPage"),
+  "GroupsPage",
+);
+const NotFoundPage = lazyRetry(
+  () => import("./shared/pages/NotFoundPage"),
+  "NotFoundPage",
 );
 const OrganizationDetailPage = lazyRetry(
   () => import("./features/organizations/pages/OrganizationDetailPage"),
@@ -139,21 +126,6 @@ const AdminPanelPage = lazyRetry(
   "AdminPanelPage",
 );
 
-function PageLoading() {
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "80vh",
-      }}
-    >
-      <CircularProgress />
-    </Box>
-  );
-}
-
 function AnalyticsTracker() {
   const location = useLocation();
   const currentPathRef = useRef(location.pathname);
@@ -212,91 +184,28 @@ function AnalyticsTracker() {
   return null;
 }
 
-function Footer() {
-  const { t } = useTranslation();
-  const [version, setVersion] = useState(getClientVersion());
-
-  useEffect(() => {
-    if (isDevVersion()) {
-      fetchVersionInfo().then((data) => {
-        if (data?.version) {
-          setVersion(data.version);
-        }
-      });
-    }
-  }, []);
-
-  return (
-    <Box
-      component="footer"
-      sx={{
-        py: 2,
-        px: 2,
-        mt: "auto",
-        backgroundColor: "background.paper",
-        borderTop: 1,
-        borderColor: "divider",
-        textAlign: "center",
-      }}
-    >
-      <Typography
-        variant="body2"
-        sx={{
-          color: "text.secondary",
-        }}
-      >
-        {t("app.version", { version })}
-      </Typography>
-    </Box>
-  );
-}
+/** Screens reached from the bottom navigation, where phones show the brand. */
+const TOP_LEVEL_ROUTES = ["/home", "/groups", "/profile", "/admin"];
+/** Screens that stand on their own even for someone already signed in. */
+const PUBLIC_ROUTES = [
+  "/",
+  "/login",
+  "/register",
+  "/first-access",
+  "/forgot-password",
+  "/reset-password",
+];
 
 function AppLayout() {
-  const { isAuthenticated, user } = useAuth();
-  const location = useLocation();
-  const { mode, toggleTheme } = useAppTheme();
-  const { t } = useTranslation();
-  const { isInstallable, installApp } = usePWA();
-  const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
+  const { isAuthenticated } = useAuth();
+  const { pathname } = useLocation();
 
-  const isRedesignRoute = [
-    "/home",
-    "/profile",
-    "/organizations",
-    "/peladas",
-  ].some((path) => location.pathname.startsWith(path));
-
-  const isMatchRoute = Boolean(
-    location.pathname.match(/^\/peladas\/[^/]+\/matches/),
-  );
-
-  const shouldRenderDesktopHeader =
-    isAuthenticated && isRedesignRoute && !isMatchRoute;
-
-  const showBottomNav =
-    isAuthenticated &&
-    !isMatchRoute &&
-    (location.pathname === "/home" ||
-      location.pathname === "/profile" ||
-      location.pathname.startsWith("/peladas") ||
-      (location.pathname.startsWith("/organizations") &&
-        !location.pathname.includes("/management")));
-
-  const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorElUser(event.currentTarget);
-  };
-
-  const handleCloseUserMenu = () => {
-    setAnchorElUser(null);
-  };
-
-  const logout = useLogout();
-  const handleLogout = () => logout(handleCloseUserMenu);
-
-  const handleInstallApp = () => {
-    handleCloseUserMenu();
-    installApp();
-  };
+  // The live match has its own controls; on phones it takes the whole screen.
+  const isMatchRoute = /^\/peladas\/[^/]+\/matches/.test(pathname);
+  const isPublicRoute =
+    PUBLIC_ROUTES.includes(pathname) || pathname.startsWith("/join/");
+  const showShell = isAuthenticated && !isPublicRoute;
+  const showBottomNav = showShell && !isMatchRoute;
 
   return (
     <>
@@ -309,159 +218,28 @@ function AppLayout() {
           bgcolor: "background.default",
         }}
       >
-        {shouldRenderDesktopHeader && (
-          <Box sx={{ display: { xs: "none", md: "block" } }}>
-            <DesktopHeader />
-          </Box>
-        )}
-        {isAuthenticated && !isRedesignRoute && (
-          <AppBar
-            position="static"
-            color="inherit"
-            elevation={0}
-            sx={{
-              borderBottom: 1,
-              borderColor: "divider",
-              bgcolor: "background.paper",
-            }}
-          >
-            <Toolbar>
-              <Box
-                component={RouterLink}
-                to="/home"
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  textDecoration: "none",
-                  color: "inherit",
-                  flexGrow: 1,
-                }}
-              >
-                <Box
-                  component="img"
-                  src="/logo.png"
-                  alt="Minha Pelada Logo"
-                  sx={{ height: 32, mr: 1.5 }}
-                />
-                <Typography
-                  variant="h6"
-                  component="div"
-                  sx={{
-                    fontWeight: 700,
-                    color: "text.primary",
-                    fontSize: "1.125rem",
-                  }}
-                >
-                  Minha Pelada
-                </Typography>
-              </Box>
-
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <LanguageSwitcher />
-                <IconButton
-                  onClick={toggleTheme}
-                  sx={{ color: "text.secondary" }}
-                >
-                  {mode === "dark" ? <Brightness7Icon /> : <Brightness4Icon />}
-                </IconButton>
-
-                <Tooltip title="Open settings">
-                  <IconButton
-                    onClick={handleOpenUserMenu}
-                    sx={{ p: 0, ml: 1 }}
-                    data-testid="user-settings-button"
-                  >
-                    <SecureAvatar
-                      userId={user?.id}
-                      filename={
-                        user?.avatar_filename ||
-                        ((user as unknown as Record<string, unknown>)?.[
-                          "avatar-filename"
-                        ] as string | undefined)
-                      }
-                      sx={{
-                        bgcolor: "primary.dark",
-                        width: 36,
-                        height: 36,
-                        fontSize: "0.9rem",
-                      }}
-                      fallbackText={user?.name?.charAt(0).toUpperCase() || "U"}
-                    />
-                  </IconButton>
-                </Tooltip>
-                <Menu
-                  sx={{ mt: "45px" }}
-                  id="menu-appbar"
-                  anchorEl={anchorElUser}
-                  anchorOrigin={{
-                    vertical: "top",
-                    horizontal: "right",
-                  }}
-                  keepMounted
-                  transformOrigin={{
-                    vertical: "top",
-                    horizontal: "right",
-                  }}
-                  open={Boolean(anchorElUser)}
-                  onClose={handleCloseUserMenu}
-                >
-                  <MenuItem
-                    component={RouterLink}
-                    to="/profile"
-                    onClick={handleCloseUserMenu}
-                    data-testid="profile-menu-item"
-                  >
-                    <Typography align="center">
-                      {t("navigation.profile")}
-                    </Typography>
-                  </MenuItem>
-
-                  {user?.is_super_admin && (
-                    <MenuItem
-                      component={RouterLink}
-                      to="/admin"
-                      onClick={handleCloseUserMenu}
-                      data-testid="admin-menu-item"
-                    >
-                      <Typography align="center">
-                        {t("navigation.adminPanel") || "Admin Panel"}
-                      </Typography>
-                    </MenuItem>
-                  )}
-
-                  {isInstallable && (
-                    <MenuItem
-                      onClick={handleInstallApp}
-                      data-testid="install-app-menu-item"
-                    >
-                      <Typography align="center">
-                        {t("common.install")}
-                      </Typography>
-                    </MenuItem>
-                  )}
-
-                  <MenuItem
-                    onClick={handleLogout}
-                    data-testid="logout-menu-item"
-                  >
-                    <Typography align="center">{t("auth.logout")}</Typography>
-                  </MenuItem>
-                </Menu>
-              </Box>
-            </Toolbar>
-          </AppBar>
+        {showShell && (
+          <>
+            <SkipLink targetId="main-content" />
+            <AppHeader showOnMobile={TOP_LEVEL_ROUTES.includes(pathname)} />
+          </>
         )}
         <Box
           component="main"
+          id="main-content"
+          tabIndex={-1}
           sx={{
+            outline: 0,
             flexGrow: 1,
             display: "flex",
             flexDirection: "column",
-            pb: showBottomNav ? { xs: "68px", md: 0 } : 0,
+            pb: showBottomNav
+              ? { xs: "calc(64px + env(safe-area-inset-bottom))", md: 0 }
+              : 0,
           }}
         >
           <PullToRefresh>
-            <Suspense fallback={<PageLoading />}>
+            <Suspense fallback={<Loading />}>
               <Routes>
                 {/* Rotas públicas */}
                 <Route path="/" element={<WelcomePage />} />
@@ -477,6 +255,7 @@ function AppLayout() {
                 {/* Rotas protegidas */}
                 <Route element={<ProtectedRoute />}>
                   <Route path="/home" element={<HomePage />} />
+                  <Route path="/groups" element={<GroupsPage />} />
                   <Route
                     path="/join/:token"
                     element={<JoinOrganizationPage />}
@@ -525,11 +304,11 @@ function AppLayout() {
                   <Route path="/profile" element={<UserProfilePage />} />
                   <Route path="/admin" element={<AdminPanelPage />} />
                 </Route>
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           </PullToRefresh>
         </Box>
-        {!isRedesignRoute && <Footer />}
         {showBottomNav && <BottomNav />}
         <PWAInstallPrompt />
       </Box>

@@ -150,8 +150,7 @@ export default function LocationAutocomplete({
               gap: 1.2,
               py: 1,
               px: 1.5,
-              fontSize: "13px",
-              fontFamily: "Archivo, sans-serif",
+              fontSize: "0.875rem",
             }}
           >
             <LocationOnIcon
@@ -161,8 +160,7 @@ export default function LocationAutocomplete({
             <Typography
               variant="body2"
               sx={{
-                fontSize: "13px",
-                fontFamily: "Archivo, sans-serif",
+                fontSize: "0.875rem",
                 color: "text.primary",
                 lineHeight: 1.3,
                 wordBreak: "break-word",

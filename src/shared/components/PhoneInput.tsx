@@ -207,7 +207,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                       component="span"
                       sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                     >
-                      <Typography sx={{ fontSize: "1.2rem" }}>
+                      <Typography sx={{ fontSize: "1.125rem" }}>
                         {country?.flag}
                       </Typography>
                       <Typography
@@ -232,7 +232,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                         width: "100%",
                       }}
                     >
-                      <Typography sx={{ fontSize: "1.2rem" }}>
+                      <Typography sx={{ fontSize: "1.125rem" }}>
                         {country.flag}
                       </Typography>
                       <Typography variant="body2" sx={{ flexGrow: 1 }}>

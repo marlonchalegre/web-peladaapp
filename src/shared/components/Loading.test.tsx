@@ -12,10 +12,9 @@ describe("Loading", () => {
         <Loading />
       </ThemeProvider>,
     );
-    expect(screen.getAllByRole("progressbar")).toHaveLength(2);
-    // Check that it's NOT displaying any text (message)
-    // We can check if any Typography is present or just check the container text content
-    expect(screen.queryByText(/./)).toBeNull();
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-busy", "true");
+    expect(status).toHaveTextContent("common.loading");
   });
 
   it("renders with a message", () => {

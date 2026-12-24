@@ -3,7 +3,7 @@ import { getPageTitle } from "./pageTitles";
 
 describe("getPageTitle", () => {
   it("returns default title for root", () => {
-    expect(getPageTitle("/")).toBe("Minha Pelada");
+    expect(getPageTitle("/")).toBe("Minha Pelada: app de pelada para grupos");
     expect(getPageTitle("")).toBe("Minha Pelada");
   });
 
@@ -32,13 +32,13 @@ describe("getPageTitle", () => {
   it("returns correct title for parameterized organization routes", () => {
     const orgId = "d8c96d3c-494c-4654-8fe8-5bf2b9e6df7b";
     expect(getPageTitle(`/organizations/${orgId}`)).toBe(
-      "Detalhes da Organização | Minha Pelada",
+      "Grupo | Minha Pelada",
     );
     expect(getPageTitle(`/organizations/${orgId}/statistics`)).toBe(
-      "Estatísticas da Organização | Minha Pelada",
+      "Estatísticas do Grupo | Minha Pelada",
     );
     expect(getPageTitle(`/organizations/${orgId}/management`)).toBe(
-      "Gestão da Organização | Minha Pelada",
+      "Gestão do Grupo | Minha Pelada",
     );
   });
 
