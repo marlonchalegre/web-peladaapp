@@ -1,26 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
-import {
-  Container,
-  Paper,
-  Tabs,
-  Tab,
-  Box,
-  Typography,
-  CircularProgress,
-  Snackbar,
-  Alert,
-  useTheme,
-  alpha,
-} from "@mui/material";
-import {
-  Block as BlockIcon,
-  AdminPanelSettings as AdminIcon,
-  SportsSoccer as SportsSoccerIcon,
-} from "@mui/icons-material";
+import { Alert, Container, Snackbar, Tab, Tabs } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../app/providers/AuthContext";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
+import { Loading } from "../../../shared/components/Loading";
+import PageHeader from "../../../shared/components/layout/PageHeader";
 import { useAdminUsers } from "../hooks/useAdminUsers";
 import { useAdminOrganizations } from "../hooks/useAdminOrganizations";
 import { useAdminPeladas } from "../hooks/useAdminPeladas";
@@ -41,7 +25,6 @@ export default function AdminPanelPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
-  const theme = useTheme();
 
   // Redirect if not global admin
   useEffect(() => {
@@ -99,78 +82,24 @@ export default function AdminPanelPage() {
   ]);
 
   if (!currentUser || !currentUser.is_super_admin) {
-    return (
-      <Container sx={{ py: 8, display: "flex", justifyContent: "center" }}>
-        <CircularProgress />
-      </Container>
-    );
+    return <Loading />;
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <BreadcrumbNav
-        items={[{ label: t("navigation.adminPanel", "Painel de Admin") }]}
-      />
-
-      {/* Hero / Gradient Title Section */}
-      <Box
-        sx={{
-          background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-          borderRadius: "16px",
-          p: { xs: 3, md: 5 },
-          mb: 4,
-          boxShadow: `0 4px 20px 0 ${alpha(theme.palette.primary.main, 0.25)}`,
-          color: "primary.contrastText",
-        }}
+    <Container sx={{ pb: { xs: 4, md: 8 } }}>
+      <PageHeader title={t("admin.title")} subtitle={t("admin.subtitle")} />
+      <Tabs
+        value={tabValue}
+        onChange={(_, value) => setTabValue(value)}
+        aria-label={t("admin.title")}
+        variant="scrollable"
+        scrollButtons={false}
+        sx={{ mb: 3, borderBottom: "1px solid", borderColor: "divider" }}
       >
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{ fontWeight: 800, mb: 1, letterSpacing: "-0.02em" }}
-        >
-          {t("admin.title", "Painel do Global Admin")}
-        </Typography>
-        <Typography variant="subtitle1" sx={{ opacity: 0.9 }}>
-          {t(
-            "admin.subtitle",
-            "Gerencie organizações, bloqueie usuários e administre as permissões globais do sistema.",
-          )}
-        </Typography>
-      </Box>
-
-      {/* Tabs Menu */}
-      <Paper
-        sx={{ mb: 4, borderRadius: "12px", overflow: "hidden" }}
-        elevation={0}
-        variant="outlined"
-      >
-        <Tabs
-          value={tabValue}
-          onChange={(_, val) => setTabValue(val)}
-          variant="fullWidth"
-          indicatorColor="primary"
-          textColor="primary"
-        >
-          <Tab
-            label={t("admin.tabs.users", "Usuários")}
-            icon={<AdminIcon sx={{ mr: 1 }} />}
-            iconPosition="start"
-            sx={{ fontWeight: 600, py: 2 }}
-          />
-          <Tab
-            label={t("admin.tabs.organizations", "Organizações")}
-            icon={<BlockIcon sx={{ mr: 1 }} />}
-            iconPosition="start"
-            sx={{ fontWeight: 600, py: 2 }}
-          />
-          <Tab
-            label={t("admin.tabs.peladas", "Peladas")}
-            icon={<SportsSoccerIcon sx={{ mr: 1 }} />}
-            iconPosition="start"
-            sx={{ fontWeight: 600, py: 2 }}
-          />
-        </Tabs>
-      </Paper>
+        <Tab label={t("admin.tabs.users")} />
+        <Tab label={t("admin.tabs.organizations")} />
+        <Tab label={t("admin.tabs.peladas")} />
+      </Tabs>
 
       {/* Users Tab Panel */}
       {tabValue === 0 && (
@@ -319,12 +248,12 @@ export default function AdminPanelPage() {
         open={toastOpen}
         autoHideDuration={4000}
         onClose={() => setToastOpen(false)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
       >
         <Alert
           onClose={() => setToastOpen(false)}
           severity={toastSeverity}
-          sx={{ width: "100%", borderRadius: "8px" }}
+          sx={{ width: "100%" }}
         >
           {toastMessage}
         </Alert>

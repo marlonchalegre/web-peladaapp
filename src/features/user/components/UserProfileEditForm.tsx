@@ -95,29 +95,9 @@ export default function UserProfileEditForm({
       <Box sx={{ display: isEditing ? "block" : "none" }}>
         <Paper
           sx={{
-            p: { xs: 2.5, sm: 4 },
-            borderRadius: "18px",
-            border: "1.5px solid",
-            borderColor: "divider",
+            p: { xs: 2, sm: 3 },
           }}
         >
-          <Box sx={{ px: { xs: 0.5, sm: 0 } }}>
-            <Typography variant="h4" gutterBottom sx={{ fontWeight: 800 }}>
-              {t("user.profile.title")}
-            </Typography>
-            <Typography
-              variant="body2"
-              gutterBottom
-              sx={{
-                color: "text.secondary",
-              }}
-            >
-              {t("user.profile.subtitle")}
-            </Typography>
-          </Box>
-
-          <Divider sx={{ my: 3 }} />
-
           <Box
             sx={{
               mb: 4,
@@ -145,9 +125,9 @@ export default function UserProfileEditForm({
                 sx={{
                   width: 100,
                   height: 100,
-                  fontSize: "2rem",
+                  fontSize: "2.125rem",
                   bgcolor: "primary.main",
-                  border: "2px solid",
+                  border: "1px solid",
                   borderColor: "divider",
                 }}
                 fallbackText={name.charAt(0).toUpperCase()}
@@ -164,13 +144,13 @@ export default function UserProfileEditForm({
               >
                 <IconButton
                   color="primary"
-                  aria-label="upload picture"
+                  aria-label={t("user.profile.button.upload_avatar")}
                   component="label"
                   disabled={loading}
                   sx={{
                     bgcolor: "background.paper",
                     boxShadow: 2,
-                    "&:hover": { bgcolor: "grey.100" },
+                    "&:hover": { bgcolor: "action.hover" },
                   }}
                 >
                   <input
@@ -185,13 +165,13 @@ export default function UserProfileEditForm({
                 {avatarFilename && (
                   <IconButton
                     color="error"
-                    aria-label="delete picture"
+                    aria-label={t("user.profile.button.delete_avatar")}
                     disabled={loading}
                     onClick={onAvatarDelete}
                     sx={{
                       bgcolor: "background.paper",
                       boxShadow: 2,
-                      "&:hover": { bgcolor: "grey.100" },
+                      "&:hover": { bgcolor: "action.hover" },
                     }}
                   >
                     <DeleteIcon />

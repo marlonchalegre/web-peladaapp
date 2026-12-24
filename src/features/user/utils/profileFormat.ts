@@ -15,27 +15,27 @@ export function buildProfileSkillRows(
 ): ProfileSkillRow[] {
   return [
     {
-      label: t("user.characteristics.passing", "PASSE").toUpperCase(),
+      label: t("user.characteristics.passing", "PASSE"),
       value: skills?.passing,
     },
     {
-      label: t("user.characteristics.ball_control", "DOMÍNIO").toUpperCase(),
+      label: t("user.characteristics.ball_control", "DOMÍNIO"),
       value: skills?.ball_control,
     },
     {
-      label: t("user.characteristics.velocity", "VELOCIDADE").toUpperCase(),
+      label: t("user.characteristics.velocity", "VELOCIDADE"),
       value: skills?.velocity,
     },
     {
-      label: t("user.characteristics.shooting", "CHUTE").toUpperCase(),
+      label: t("user.characteristics.shooting", "CHUTE"),
       value: skills?.shooting,
     },
     {
-      label: t("user.characteristics.dribbling", "DRIBLE").toUpperCase(),
+      label: t("user.characteristics.dribbling", "DRIBLE"),
       value: skills?.dribbling,
     },
     {
-      label: t("user.characteristics.defending", "MARCAÇÃO").toUpperCase(),
+      label: t("user.characteristics.defending", "MARCAÇÃO"),
       value: skills?.defending,
     },
   ];
@@ -66,16 +66,9 @@ export interface RecentMatchRow {
 
 export const toRecentMatchRows = (
   peladas: ProfileRecentPelada[] | undefined,
-  t?: TFunction,
-): RecentMatchRow[] => {
-  const goalsLabel = t ? t("common.goals_short", "gols") : "gols";
-  const assistsLabel = t ? t("common.assists_short", "assist.") : "assist.";
-  const notPlayedLabel = t
-    ? t("user.profile.format.didnt_play", "Não jogou")
-    : "Não jogou";
-  const garcomLabel = t ? t("user.profile.format.garcom", "GARÇOM") : "GARÇOM";
-
-  return (peladas ?? []).map((pelada) => {
+  t: TFunction,
+): RecentMatchRow[] =>
+  (peladas ?? []).map((pelada) => {
     const when = pelada.scheduled_at ? new Date(pelada.scheduled_at) : null;
     const date =
       when && !Number.isNaN(when.getTime())
@@ -84,31 +77,30 @@ export const toRecentMatchRows = (
           ).padStart(2, "0")}`
         : "--";
     const line = pelada.user;
-    const championLabel = t
-      ? t(
-          "user.profile.format.champion",
-          `Campeão: ${pelada.champion_team_name}`,
-          {
-            team: pelada.champion_team_name,
-          },
-        )
-      : `Campeão: ${pelada.champion_team_name}`;
-    const placeStr = line?.team_position
-      ? t
-        ? ` · ${t("user.profile.format.place", `${line.team_position}º lugar`, { place: line.team_position })}`
-        : ` · ${line.team_position}º lugar`
-      : "";
 
-    const desc = line
-      ? `${line.goals} ${goalsLabel} · ${line.assists} ${assistsLabel}`
-      : pelada.champion_team_name
-        ? championLabel
-        : notPlayedLabel;
+    let desc = t("user.profile.format.didnt_play", "Não jogou");
+    if (line) {
+      desc = [
+        t("user.profile.format.goals", { count: line.goals }),
+        t("user.profile.format.assists", { count: line.assists }),
+      ].join(" · ");
+    } else if (pelada.champion_team_name) {
+      desc = t("user.profile.format.champion", {
+        team: pelada.champion_team_name,
+      });
+    }
+
+    const place = line?.team_position
+      ? t("user.profile.format.place", { place: line.team_position })
+      : null;
     const sub = line?.team_name
-      ? `${line.team_name}${placeStr}`
+      ? [line.team_name, place].filter(Boolean).join(" · ")
       : pelada.location || "";
-    const badge = line?.is_mvp ? "MVP" : line?.is_garcom ? garcomLabel : null;
-    const score = formatRating(line?.score);
+
+    let badge: string | null = null;
+    if (line?.is_mvp) badge = t("user.profile.format.mvp", "Craque");
+    else if (line?.is_garcom) badge = t("user.profile.format.garcom", "Garçom");
+
     return {
       id: pelada.id,
       date,
@@ -116,10 +108,9 @@ export const toRecentMatchRows = (
       desc,
       sub,
       badge,
-      score,
+      score: formatRating(line?.score),
     };
   });
-};
 
 export function summarizePresence(
   presenceWeeks:
