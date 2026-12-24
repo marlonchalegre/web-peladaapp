@@ -158,7 +158,8 @@ export default function PlayerCard({
                     fontWeight: 900,
                     fontStretch: "64%",
                     lineHeight: 0.85,
-                    pb: 0.75,
+                    // Room for the tail of a decimal comma.
+                    pb: "4cqw",
                   }}
                 >
                   {rating.value}
