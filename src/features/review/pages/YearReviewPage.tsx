@@ -11,7 +11,12 @@ import { loadAvatar } from "../../../shared/share/loadAvatar";
 import { canvasToPng, shareImage } from "../../../shared/share/shareImage";
 import { loadStageFonts } from "../../../shared/share/stage";
 import StoryPlayer from "../components/StoryPlayer";
-import { buildSlides, renderStory, type Slide } from "../slides";
+import {
+  buildSlides,
+  renderStory,
+  type Slide,
+  type SlideContext,
+} from "../slides";
 import { initialsOf } from "../slides/format";
 
 const endpoints = createApi(api);
@@ -19,7 +24,27 @@ const endpoints = createApi(api);
 interface Loaded {
   review: YearReview;
   photo: ImageBitmap | null;
-  partnerPhoto: ImageBitmap | null;
+  photos: SlideContext["photos"];
+}
+
+async function loadPhotos(review: YearReview): Promise<Loaded["photos"]> {
+  if (!review.has_data) return new Map();
+  const { partner, company, results } = review;
+  const files = new Map(
+    [
+      ...(partner ? [partner] : []),
+      ...company.most,
+      ...company.least,
+      ...results.drought_ranking,
+    ].map((person) => [person.user_id, person.avatar_filename]),
+  );
+  return new Map(
+    await Promise.all(
+      [...files].map(
+        async ([id, file]) => [id, await loadAvatar(id, file)] as const,
+      ),
+    ),
+  );
 }
 
 export default function YearReviewPage() {
@@ -46,12 +71,8 @@ export default function YearReviewPage() {
         loadAvatar(userId, avatar),
         loadStageFonts(),
       ]);
-      const partner = review.has_data ? review.partner : null;
-      const partnerPhoto = await loadAvatar(
-        partner?.user_id,
-        partner?.avatar_filename,
-      );
-      if (active) setLoaded({ review, photo, partnerPhoto });
+      const photos = await loadPhotos(review);
+      if (active) setLoaded({ review, photo, photos });
     };
     load().catch(() => {
       if (active) setFailed(true);
@@ -67,15 +88,16 @@ export default function YearReviewPage() {
       loaded?.review.has_data
         ? buildSlides({
             review: loaded.review,
+            userId: userId ?? "",
             name,
             initials: initialsOf(name),
             photo: loaded.photo,
-            partnerPhoto: loaded.partnerPhoto,
+            photos: loaded.photos,
             locale: t("common.locale_code", "pt-BR"),
             t,
           })
         : [],
-    [loaded, name, t],
+    [loaded, userId, name, t],
   );
 
   const close = useCallback(() => navigate("/home"), [navigate]);

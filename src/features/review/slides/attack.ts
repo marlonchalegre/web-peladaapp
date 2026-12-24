@@ -209,7 +209,7 @@ export const partnerSlide: SlideFactory = ({
   name,
   initials,
   photo,
-  partnerPhoto,
+  photos,
   t,
 }) => {
   const { partner } = review;
@@ -243,7 +243,7 @@ export const partnerSlide: SlideFactory = ({
         { x: MARGIN + radius, photo, initials, label: firstName(name) },
         {
           x: STAGE_WIDTH - MARGIN - radius,
-          photo: partnerPhoto,
+          photo: photos.get(partner.user_id) ?? null,
           initials: initialsOf(partner.name),
           label: mate,
         },

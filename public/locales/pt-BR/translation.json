@@ -2023,6 +2023,13 @@
       "given_one": "{{count}} gol de {{name}} com passe seu",
       "given_other": "{{count}} gols de {{name}} com passe seu"
     },
+    "company": {
+      "regulars": "Quem mais caiu no seu time",
+      "strangers": "Quem menos caiu no seu time",
+      "peladas_one": "{{together}} de {{count}} pelada em comum",
+      "peladas_other": "{{together}} de {{count}} peladas em comum",
+      "note": "Das peladas em que os dois foram, quantas vezes no mesmo time"
+    },
     "results": {
       "title": "O placar do seu ano",
       "wins_one": "vitória",
@@ -2035,6 +2042,15 @@
       "titles_other": "{{count}} títulos de pelada",
       "unbeaten_one": "{{count}} partida seguida sem perder",
       "unbeaten_other": "{{count}} partidas seguidas sem perder"
+    },
+    "drought": {
+      "title": "Sua maior seca do ano",
+      "unit_one": "pelada sem título",
+      "unit_other": "peladas seguidas sem título",
+      "ended": "De {{from}} ao título de {{date}}",
+      "ongoing": "Desde {{from}}, e ainda não acabou",
+      "ranking": "As maiores secas do grupo",
+      "place": "{{rank}}º"
     },
     "rivals": {
       "lucky": "No seu time, dá sorte",

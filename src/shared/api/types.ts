@@ -714,6 +714,16 @@ export interface ReviewCompanion {
   count: number;
 }
 
+/** Someone of the group and how often both were on the same team. */
+export interface ReviewMate {
+  user_id: string;
+  name: string;
+  avatar_filename: string | null;
+  /** Peladas on the same team, out of the ones both went to. */
+  together: number;
+  peladas: number;
+}
+
 export type YearReview =
   | { year: number; has_data: false }
   | {
@@ -747,6 +757,22 @@ export type YearReview =
         losses: number;
         titles: number;
         longest_unbeaten: number;
+        /** Peladas in a row without finishing first. */
+        longest_drought: {
+          peladas: number;
+          from: string;
+          to: string;
+          /** Day of the title that ended it, null while it lasts. */
+          ended_at: string | null;
+        } | null;
+        /** Longest droughts of the group; the player is always in it. */
+        drought_ranking: {
+          user_id: string;
+          name: string;
+          avatar_filename: string | null;
+          peladas: number;
+          rank: number;
+        }[];
         nights: {
           pelada_id: string;
           scheduled_at: string;
@@ -761,6 +787,7 @@ export type YearReview =
         received: number;
         goals: number;
       } | null;
+      company: { most: ReviewMate[]; least: ReviewMate[] };
       lucky_teammate: ReviewCompanion | null;
       nemesis: ReviewCompanion | null;
       attendance: {

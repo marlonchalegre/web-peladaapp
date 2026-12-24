@@ -7,10 +7,12 @@ export type FullReview = Extract<YearReview, { has_data: true }>;
 
 export interface SlideContext {
   review: FullReview;
+  userId: string;
   name: string;
   initials: string;
   photo: ImageBitmap | null;
-  partnerPhoto: ImageBitmap | null;
+  /** Photos of the people the review mentions, by user id. */
+  photos: ReadonlyMap<string, ImageBitmap | null>;
   locale: string;
   t: TFunction;
 }

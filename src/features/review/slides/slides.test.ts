@@ -11,10 +11,11 @@ const t = ((key: string, options?: Record<string, unknown>) =>
 const slidesOf = (changes: Partial<FullReview> = {}) => {
   const context: SlideContext = {
     review: { ...fullReview, ...changes },
+    userId: "u1",
     name: "Ana Prado",
     initials: "AP",
     photo: null,
-    partnerPhoto: null,
+    photos: new Map(),
     locale: "pt-BR",
     t,
   };
@@ -33,7 +34,10 @@ describe("buildSlides", () => {
       "attack",
       "night",
       "partner",
+      "regulars",
+      "strangers",
       "results",
+      "drought",
       "rivals",
       "attendance",
       "rating",
@@ -51,6 +55,8 @@ describe("buildSlides", () => {
         best_night: null,
       },
       partner: null,
+      company: { most: fullReview.company.most.slice(0, 2), least: [] },
+      results: { ...fullReview.results, longest_drought: null },
       lucky_teammate: null,
       rating: null,
       attendance: { ...fullReview.attendance, total: 1 },
@@ -75,6 +81,39 @@ describe("buildSlides", () => {
         scoring: { ...fullReview.scoring, goals_rank: 11 },
       }),
     ).not.toContain("review.attack.rank");
+  });
+
+  it("lists who shared the team the most and the least", () => {
+    expect(textOf("regulars")).toContain("Caio Lima, 50%");
+    expect(textOf("regulars")).not.toContain("Duda Reis");
+    expect(textOf("strangers")).toContain(
+      'Duda Reis, 0%, review.company.peladas {"count":22,"together":0}',
+    );
+  });
+
+  it("tells how the drought ended, or that it did not", () => {
+    const drought = fullReview.results.longest_drought!;
+    const during = (changes: Partial<typeof drought>) =>
+      textOf("drought", {
+        results: {
+          ...fullReview.results,
+          longest_drought: { ...drought, ...changes },
+        },
+      });
+    expect(during({})).toContain("review.drought.ended");
+    expect(during({ ended_at: null })).toContain("review.drought.ongoing");
+    expect(during({ peladas: 2 })).toBeUndefined();
+  });
+
+  it("ranks the droughts of the group", () => {
+    expect(textOf("drought")).toContain(
+      'review.drought.place {"rank":3} Ana Prado, 7',
+    );
+    expect(
+      textOf("drought", {
+        results: { ...fullReview.results, drought_ranking: [] },
+      }),
+    ).not.toContain("review.drought.ranking");
   });
 
   it("leaves empty figures out of the summary", () => {

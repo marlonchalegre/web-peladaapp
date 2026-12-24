@@ -2023,6 +2023,13 @@
       "given_one": "{{count}} goal by {{name}} from your pass",
       "given_other": "{{count}} goals by {{name}} from your passes"
     },
+    "company": {
+      "regulars": "Most often on your team",
+      "strangers": "Least often on your team",
+      "peladas_one": "{{together}} of {{count}} pelada in common",
+      "peladas_other": "{{together}} of {{count}} peladas in common",
+      "note": "Out of the peladas you both went to, how often on the same team"
+    },
     "results": {
       "title": "The score of your year",
       "wins_one": "win",
@@ -2035,6 +2042,15 @@
       "titles_other": "{{count}} pelada titles",
       "unbeaten_one": "{{count}} match unbeaten",
       "unbeaten_other": "{{count}} matches in a row unbeaten"
+    },
+    "drought": {
+      "title": "Your longest drought of the year",
+      "unit_one": "pelada without a title",
+      "unit_other": "peladas in a row without a title",
+      "ended": "From {{from}} to the title on {{date}}",
+      "ongoing": "Since {{from}}, and it is not over yet",
+      "ranking": "The longest droughts of the group",
+      "place": "#{{rank}}"
     },
     "rivals": {
       "lucky": "On your team, brings luck",

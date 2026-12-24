@@ -5,7 +5,9 @@ import {
   drawSignature,
 } from "../../../shared/share/stage";
 import { attackSlide, nightSlide, partnerSlide } from "./attack";
+import { regularsSlide, strangersSlide } from "./company";
 import { styleSlide, summarySlide } from "./closing";
+import { droughtSlide } from "./drought";
 import { coverSlide, gamesSlide } from "./opening";
 import { attendanceSlide, ratingSlide } from "./season";
 import { resultsSlide, rivalsSlide } from "./table";
@@ -19,7 +21,10 @@ const CHAPTERS: SlideFactory[] = [
   attackSlide,
   nightSlide,
   partnerSlide,
+  regularsSlide,
+  strangersSlide,
   resultsSlide,
+  droughtSlide,
   rivalsSlide,
   attendanceSlide,
   ratingSlide,
