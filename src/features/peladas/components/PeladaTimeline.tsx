@@ -102,6 +102,8 @@ function groupMatchTimelineEvents(matchEvents: MatchEvent[]): GroupedEvent[] {
   return grouped.sort((a, b) => a.timeMs - b.timeMs);
 }
 
+const EVENT_LEAD_IN_MS = 10_000;
+
 function buildYoutubeTimestampUrl(
   videoId: string,
   sessionTimeMs: number,
@@ -109,7 +111,9 @@ function buildYoutubeTimestampUrl(
 ): string {
   const seconds = Math.max(
     0,
-    Math.floor((sessionTimeMs + (videoOffsetMs ?? 0)) / 1000),
+    Math.floor(
+      (sessionTimeMs + (videoOffsetMs ?? 0) - EVENT_LEAD_IN_MS) / 1000,
+    ),
   );
   return buildYoutubeWatchUrl(videoId, seconds);
 }

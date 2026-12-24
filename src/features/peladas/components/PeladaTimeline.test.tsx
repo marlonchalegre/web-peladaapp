@@ -364,7 +364,7 @@ describe("PeladaTimeline", () => {
     expect(onDeleteEvent).toHaveBeenCalledWith(mockEvents[0]);
   });
 
-  it("renders YouTube links for each event with applied videoOffsetMs", () => {
+  it("renders YouTube links for each event with 10s lead-in and applied videoOffsetMs", () => {
     const mockEvents = [
       {
         id: "g1",
@@ -372,6 +372,14 @@ describe("PeladaTimeline", () => {
         player_id: "p1",
         session_time_ms: 90000,
         match_time_ms: 90000,
+        match_id: "m1",
+      },
+      {
+        id: "g2",
+        event_type: "goal",
+        player_id: "p1",
+        session_time_ms: 5000,
+        match_time_ms: 5000,
         match_id: "m1",
       },
     ] as any[];
@@ -396,7 +404,13 @@ describe("PeladaTimeline", () => {
     const eventLink = screen.getByTestId("youtube-event-g1");
     expect(eventLink).toHaveAttribute(
       "href",
-      "https://www.youtube.com/watch?v=abc12345678&t=120s",
+      "https://www.youtube.com/watch?v=abc12345678&t=110s",
+    );
+
+    const earlyEventLink = screen.getByTestId("youtube-event-g2");
+    expect(earlyEventLink).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/watch?v=abc12345678&t=25s",
     );
   });
 });
