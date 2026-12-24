@@ -172,7 +172,7 @@ export default function DrawJustificationCard({
             mb: 1.75,
             p: 1.25,
             bgcolor: "background.default",
-            borderRadius: "8px",
+            borderRadius: "14px",
             border: "1px solid",
             borderColor: "divider",
           }}

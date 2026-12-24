@@ -115,7 +115,7 @@ function FixedGkSlot({ side, player, onDrop, onRemove }: FixedGkSlotProps) {
         alignItems: "center",
         minHeight: 56,
         pl: 1.5,
-        borderRadius: "8px",
+        borderRadius: "14px",
         border: "1px solid",
         borderColor: "divider",
       }}

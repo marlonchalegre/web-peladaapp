@@ -18,6 +18,8 @@ interface TeamPlayerRowProps {
   /** Admins see who still owes the daily fee. */
   owesFee: boolean;
   isAdmin: boolean;
+  /** On the bench the avatar is the token that flies to a team. */
+  isToken?: boolean;
   onOpenMenu: (event: MouseEvent<HTMLElement>) => void;
   onDragStart: (event: DragEvent<HTMLElement>) => void;
 }
@@ -29,6 +31,7 @@ export default function TeamPlayerRow({
   isSelf,
   owesFee,
   isAdmin,
+  isToken = false,
   onOpenMenu,
   onDragStart,
 }: TeamPlayerRowProps) {
@@ -56,10 +59,15 @@ export default function TeamPlayerRow({
         cursor: isAdmin ? { md: "grab" } : "default",
       }}
     >
-      <SecureAvatar
-        {...getPlayerAvatarProps(player)}
-        sx={{ width: 32, height: 32, fontSize: "0.8125rem" }}
-      />
+      <Box
+        data-flight-id={isToken ? player.id : undefined}
+        sx={{ position: "relative", zIndex: isToken ? 2 : undefined }}
+      >
+        <SecureAvatar
+          {...getPlayerAvatarProps(player)}
+          sx={{ width: 32, height: 32, fontSize: "0.8125rem" }}
+        />
+      </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
           component="span"

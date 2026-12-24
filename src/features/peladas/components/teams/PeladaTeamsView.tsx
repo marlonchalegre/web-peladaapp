@@ -1,4 +1,10 @@
-import { useMemo, useState, type DragEvent, type MouseEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type MouseEvent,
+} from "react";
 import {
   Alert,
   Box,
@@ -25,6 +31,7 @@ import ActionBar from "../../../../shared/components/layout/ActionBar";
 import EmptyState from "../../../../shared/components/layout/EmptyState";
 import PageHeader from "../../../../shared/components/layout/PageHeader";
 import Section from "../../../../shared/components/layout/Section";
+import { useFlight } from "../../../../shared/hooks/useFlight";
 import { useCopyFeedback } from "../../../../shared/hooks/useCopyFeedback";
 import { getWizardNextStepLabel } from "../../utils/formatUtils";
 import {
@@ -146,6 +153,14 @@ export default function PeladaTeamsView({
     copyToClipboard(generateAvailablePlayersText(benchPlayers, scores)),
   );
 
+  const boardRef = useRef<HTMLDivElement>(null);
+  useFlight(
+    boardRef,
+    teams
+      .map(({ id }) => (teamPlayers[id] ?? []).map((player) => player.id))
+      .join("|"),
+  );
+
   const isWizard = isAdmin && pelada.status === "open";
   const playersPerTeam = pelada.players_per_team || 5;
   const numTeams = pelada.num_teams || teams.length || 2;
@@ -223,6 +238,7 @@ export default function PeladaTeamsView({
         !paidPlayerIds.has(player.id)
       }
       isAdmin={isAdmin}
+      isToken={teamId === null}
       onDragStart={(event) => onDragStartPlayer(event, player.id, teamId)}
       onOpenMenu={(event: MouseEvent<HTMLElement>) =>
         setMenuTarget({ anchor: event.currentTarget, player, teamId })
@@ -377,7 +393,15 @@ export default function PeladaTeamsView({
         >
           {isPhone && drawSection}
 
-          <Box sx={{ display: "grid", gap: 3, minWidth: 0 }}>
+          <Box
+            ref={boardRef}
+            sx={{
+              display: "grid",
+              gap: 3,
+              minWidth: 0,
+              "&[data-flying='true'] section > div": { overflow: "visible" },
+            }}
+          >
             <Box component="section">
               <Box
                 sx={{
@@ -432,7 +456,7 @@ export default function PeladaTeamsView({
                         key={team.id}
                         team={team}
                         average={averages[index].avg}
-                        playerCount={players.length}
+                        players={players}
                         playersPerTeam={playersPerTeam}
                         onDrop={
                           isAdmin

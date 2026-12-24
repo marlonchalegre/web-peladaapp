@@ -90,7 +90,7 @@ export function ManageOrgAdminsDialog({
               mb: 3,
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: "8px",
+              borderRadius: "14px",
               bgcolor: "background.paper",
             }}
           >
@@ -169,7 +169,7 @@ export function ManageOrgAdminsDialog({
             sx={{
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: "8px",
+              borderRadius: "14px",
               bgcolor: "background.paper",
               maxHeight: 200,
               overflowY: "auto",

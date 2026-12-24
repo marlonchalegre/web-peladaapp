@@ -529,7 +529,7 @@ export default function PeladaMatchesPage() {
         px: 2,
         py: 1,
         border: 0,
-        borderRadius: "12px",
+        borderRadius: "20px",
         bgcolor: "hero.bg",
         color: "hero.text",
         fontFamily: "inherit",

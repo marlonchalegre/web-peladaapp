@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Box, Typography, type SxProps, type Theme } from "@mui/material";
+import { rise } from "../../utils/motion";
 
 interface SectionProps {
   id?: string;
@@ -33,7 +34,14 @@ export default function Section({
       id={id}
       data-testid={testId}
       sx={[
-        { minWidth: 0, scrollMarginTop: 72 },
+        {
+          minWidth: 0,
+          scrollMarginTop: 72,
+          animation: rise(),
+          "&:nth-of-type(2)": { animationDelay: "70ms" },
+          "&:nth-of-type(3)": { animationDelay: "140ms" },
+          "&:nth-of-type(n+4)": { animationDelay: "210ms" },
+        },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
@@ -47,14 +55,14 @@ export default function Section({
             columnGap: 2,
             rowGap: 1.5,
             minHeight: 36,
-            mb: isPage ? 2 : 1,
+            mb: isPage ? 2 : 1.25,
           }}
         >
           <Box sx={{ minWidth: 0 }}>
             <Typography
               variant={isPage ? "h1" : "h3"}
               component={isPage ? "h1" : "h2"}
-              sx={isPage ? { fontSize: { xs: "1.375rem", md: "1.75rem" } } : {}}
+              sx={isPage ? { fontSize: { xs: "1.75rem", md: "2.25rem" } } : {}}
             >
               {title}
             </Typography>
@@ -70,9 +78,8 @@ export default function Section({
       <Box
         sx={{
           bgcolor: "background.paper",
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: "12px",
+          boxShadow: "var(--shadow-card)",
+          borderRadius: "20px",
           overflow: "hidden",
           p: flush ? 0 : { xs: 2, sm: 2.5 },
         }}

@@ -8,8 +8,9 @@ interface PitchPanelProps {
 }
 
 /**
- * The signature surface: a piece of pitch with its chalk lines. Reserved for
- * the single most important thing on a screen (next game, live score, result).
+ * The signature surface: a pitch lying in perspective under a floodlight.
+ * Reserved for the single most important thing on a screen (next game, live
+ * score, result).
  */
 export default function PitchPanel({
   children,
@@ -24,35 +25,69 @@ export default function PitchPanel({
         {
           position: "relative",
           overflow: "hidden",
-          borderRadius: "12px",
+          isolation: "isolate",
+          borderRadius: "28px",
           bgcolor: "hero.bg",
           color: "hero.text",
-          p: { xs: 2, sm: 3 },
+          p: { xs: 2.5, sm: 4 },
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
+      <PitchGround />
+      <Box sx={{ position: "relative", zIndex: 1 }}>{children}</Box>
+    </Box>
+  );
+}
+
+/** Grass, chalk and light behind the content of a pitch surface. */
+export function PitchGround() {
+  return (
+    <Box
+      aria-hidden="true"
+      sx={{
+        position: "absolute",
+        inset: 0,
+        overflow: "hidden",
+        borderRadius: "inherit",
+        pointerEvents: "none",
+        perspective: "620px",
+        perspectiveOrigin: "50% 0%",
+      }}
+    >
       <Box
-        component="svg"
-        viewBox="0 0 400 240"
-        preserveAspectRatio="xMaxYMid slice"
-        aria-hidden="true"
+        sx={{
+          position: "absolute",
+          left: "-30%",
+          right: "-30%",
+          top: "-12%",
+          height: "150%",
+          transformOrigin: "50% 100%",
+          transform: "rotateX(52deg)",
+          backgroundImage: "var(--pitch-stripes)",
+          maskImage: "linear-gradient(transparent 4%, #000 60%)",
+        }}
+      >
+        <Box
+          component="svg"
+          viewBox="0 0 800 420"
+          preserveAspectRatio="none"
+          sx={{ width: "100%", height: "100%", color: "hero.line" }}
+        >
+          <g fill="none" stroke="currentColor" strokeWidth="3">
+            <path d="M8 8H792V412H8ZM400 8V412M8 100H120V320H8M792 100H680V320H792" />
+            <ellipse cx="400" cy="210" rx="92" ry="92" />
+          </g>
+          <circle cx="400" cy="210" r="6" fill="currentColor" />
+        </Box>
+      </Box>
+      <Box
         sx={{
           position: "absolute",
           inset: 0,
-          width: "100%",
-          height: "100%",
-          color: "hero.line",
-          pointerEvents: "none",
+          backgroundImage: "var(--pitch-glow)",
         }}
-      >
-        <g fill="none" stroke="currentColor" strokeWidth="1.5">
-          <circle cx="372" cy="120" r="70" />
-          <path d="M372 -10V250" />
-        </g>
-        <circle cx="372" cy="120" r="3.5" fill="currentColor" />
-      </Box>
-      <Box sx={{ position: "relative" }}>{children}</Box>
+      />
     </Box>
   );
 }

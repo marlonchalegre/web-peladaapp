@@ -139,7 +139,7 @@ export default function ArrivalOrderDialog({
                   alignItems: "center",
                   gap: 1,
                   p: 1,
-                  borderRadius: "8px",
+                  borderRadius: "14px",
                   border: "1px solid",
                   borderColor: isChecked ? "primary.main" : "divider",
                   bgcolor: isChecked ? "action.selected" : "background.paper",

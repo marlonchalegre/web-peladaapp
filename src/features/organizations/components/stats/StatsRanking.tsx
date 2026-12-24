@@ -6,6 +6,7 @@ import EmptyState from "../../../../shared/components/layout/EmptyState";
 import ChoiceBar from "../../../../shared/components/layout/ChoiceBar";
 import Section from "../../../../shared/components/layout/Section";
 import { SecureAvatar } from "../../../../shared/components/SecureAvatar";
+import { grow } from "../../../../shared/utils/motion";
 import { getInitials } from "../../../../shared/utils/initials";
 import {
   rankByMetric,
@@ -46,6 +47,7 @@ export default function StatsRanking({ stats, userId }: StatsRankingProps) {
     });
 
   const ranking = rankByMetric(stats, metric);
+  const best = Math.max(0, ...ranking.map(({ value }) => value));
   const isMine = (row: RankedPlayer) =>
     Boolean(userId) && String(row.player.user_id) === String(userId);
   const shown = showAll ? ranking : ranking.slice(0, VISIBLE);
@@ -74,15 +76,34 @@ export default function StatsRanking({ stats, userId }: StatsRankingProps) {
         aria-current={own ? "true" : undefined}
         sx={{
           display: "flex",
+          position: "relative",
           alignItems: "center",
           gap: 1.5,
-          minHeight: 64,
+          minHeight: 68,
           px: 2,
           py: 1,
           bgcolor: own ? "action.selected" : "transparent",
           "& + &": { borderTop: "1px solid", borderColor: "divider" },
         }}
       >
+        {best > 0 && (
+          <Box
+            aria-hidden="true"
+            key={metric}
+            sx={{
+              position: "absolute",
+              left: 0,
+              bottom: 0,
+              height: 3,
+              width: `${(row.value / best) * 100}%`,
+              borderRadius: "0 3px 3px 0",
+              bgcolor: row.rank === 1 ? "gold.main" : "primary.main",
+              opacity: row.rank === 1 ? 1 : 0.35,
+              transformOrigin: "0 50%",
+              animation: grow(Math.min(row.rank, 12) * 40),
+            }}
+          />
+        )}
         <Typography
           component="span"
           sx={{
@@ -113,10 +134,10 @@ export default function StatsRanking({ stats, userId }: StatsRankingProps) {
         <Typography
           component="span"
           sx={{
-            fontSize: "1.5rem",
+            fontSize: "1.875rem",
             lineHeight: 1,
-            fontWeight: 800,
-            fontStretch: "75%",
+            fontWeight: 850,
+            fontStretch: "66%",
             fontVariantNumeric: "tabular-nums",
           }}
         >

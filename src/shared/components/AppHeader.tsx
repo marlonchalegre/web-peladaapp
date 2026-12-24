@@ -33,9 +33,8 @@ export default function AppHeader({ showOnMobile = false }: AppHeaderProps) {
         position: { md: "sticky" },
         top: 0,
         zIndex: 1100,
-        bgcolor: { xs: "background.default", md: "background.paper" },
-        borderBottom: { md: "1px solid" },
-        borderColor: { md: "divider" },
+        bgcolor: { xs: "background.default", md: "background.glass" },
+        backdropFilter: { md: "blur(18px) saturate(1.6)" },
         pt: "env(safe-area-inset-top)",
       }}
     >
@@ -76,11 +75,11 @@ export default function AppHeader({ showOnMobile = false }: AppHeaderProps) {
                   fontWeight: isActive ? 700 : 500,
                   color: isActive ? "text.primary" : "text.secondary",
                   textDecoration: "none",
-                  boxShadow: (theme) =>
-                    isActive
-                      ? `inset 0 -3px 0 ${theme.palette.primary.main}`
-                      : "none",
-                  transition: "color .15s ease",
+                  alignSelf: "center",
+                  height: 44,
+                  borderRadius: "999px",
+                  bgcolor: isActive ? "action.selected" : "transparent",
+                  transition: "color .15s ease, background-color .15s ease",
                   "&:hover": { color: "text.primary" },
                   "&:focus-visible": { outlineOffset: "-3px" },
                 }}

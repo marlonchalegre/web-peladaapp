@@ -200,7 +200,7 @@ export default function AddPlayersFromOrgDialog({
               bgcolor: "background.paper",
               border: 1,
               borderColor: "divider",
-              borderRadius: "12px",
+              borderRadius: "20px",
               overflow: "hidden",
               maxHeight: 320,
               overflowY: "auto",

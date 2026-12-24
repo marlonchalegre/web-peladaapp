@@ -168,7 +168,7 @@ export default function PeladaFormatSelector({
                   ? (theme) => `inset 0 0 0 1px ${theme.palette.primary.main}`
                   : "none",
                 bgcolor: "background.paper",
-                borderRadius: "12px",
+                borderRadius: "20px",
                 p: 2,
                 cursor: isCardDisabled ? "not-allowed" : "pointer",
                 opacity: isUnsupported ? 0.55 : 1,
@@ -263,7 +263,7 @@ export default function PeladaFormatSelector({
           sx={{
             mt: 2.5,
             p: 2,
-            borderRadius: "12px",
+            borderRadius: "20px",
             bgcolor: "background.paper",
             border: "1px solid",
             borderColor: "divider",

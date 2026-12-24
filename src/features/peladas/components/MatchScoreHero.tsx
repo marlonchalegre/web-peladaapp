@@ -15,6 +15,7 @@ import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { useTranslation } from "react-i18next";
 import type { Match } from "../../../shared/api/endpoints";
 import PitchPanel from "../../../shared/components/layout/PitchPanel";
+import ScoreFigure from "../../../shared/components/ScoreFigure";
 import {
   heroGhost,
   heroSolid,
@@ -68,8 +69,9 @@ function HeroTeam({ side, name, position, align }: HeroTeamProps) {
         data-testid={`hero-${side}-name`}
         sx={{
           fontWeight: 700,
-          fontSize: { xs: "1rem", sm: "1.25rem" },
-          lineHeight: 1.2,
+          fontSize: { xs: "1.0625rem", sm: "1.5rem" },
+          fontStretch: "108%",
+          lineHeight: 1.15,
           overflowWrap: "anywhere",
         }}
       >
@@ -157,21 +159,13 @@ export default function MatchScoreHero({
   };
 
   const figure = (side: Side, score: number) => (
-    <Typography
-      component="span"
+    <ScoreFigure
+      value={score}
       sx={{
-        fontWeight: 800,
-        fontStretch: "68%",
-        fontSize: { xs: "4rem", sm: "5.5rem" },
-        lineHeight: 0.9,
-        minWidth: "1ch",
-        textAlign: "center",
-        fontVariantNumeric: "tabular-nums",
+        fontSize: { xs: "6.5rem", sm: "9.5rem" },
         color: `${side}.light`,
       }}
-    >
-      {score}
-    </Typography>
+    />
   );
 
   return (
@@ -274,8 +268,8 @@ export default function MatchScoreHero({
             data-testid="match-timer-text"
             sx={{
               fontWeight: 800,
-              fontStretch: "75%",
-              fontSize: "1.75rem",
+              fontStretch: "68%",
+              fontSize: "2.5rem",
               lineHeight: 1,
               fontVariantNumeric: "tabular-nums",
             }}

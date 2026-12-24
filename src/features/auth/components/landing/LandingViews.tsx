@@ -4,72 +4,10 @@ import { useTranslation } from "react-i18next";
 import Section from "../../../../shared/components/layout/Section";
 import StatStrip from "../../../../shared/components/layout/StatStrip";
 import AttendanceRow from "../../../peladas/components/attendance/AttendanceRow";
-import MatchScoreHero from "../../../peladas/components/MatchScoreHero";
 import SessionSummarySection from "../../../peladas/components/SessionSummarySection";
-import TeamPanel from "../../../peladas/components/teams/TeamPanel";
-import TeamPlayerRow from "../../../peladas/components/teams/TeamPlayerRow";
-import {
-  CASH,
-  CONFIRMED,
-  LINEUPS,
-  LIVE_MATCH,
-  PLAYER_STATS,
-  STANDINGS,
-  TEAMS,
-} from "./samples";
+import { CASH, CONFIRMED, PLAYER_STATS, STANDINGS } from "./samples";
 
 const noop = () => undefined;
-
-export function LiveMatchView() {
-  const { t } = useTranslation();
-  return (
-    <Box
-      sx={{
-        bgcolor: "background.default",
-        color: "text.primary",
-        borderRadius: "20px",
-        p: { xs: 1.5, sm: 2 },
-      }}
-    >
-      <MatchScoreHero
-        titleAs="p"
-        match={LIVE_MATCH}
-        homeTeamName={TEAMS[0].name}
-        awayTeamName={TEAMS[1].name}
-        isAdmin
-        isPeladaClosed={false}
-        totalMatches={8}
-        standings={[]}
-        clockLabel="07:42"
-        running
-        onToggleHistory={noop}
-        onToggleRun={noop}
-        onOpenResetConfirm={noop}
-        onEndMatch={noop}
-        updating={false}
-        finished={false}
-        isEditing={false}
-        onToggleEdit={noop}
-        isMirrored={false}
-        onToggleMirror={noop}
-      />
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(2, minmax(0,1fr))",
-          gap: 1.5,
-          mt: 1.5,
-        }}
-      >
-        {(["home", "away"] as const).map((side, index) => (
-          <Button key={side} variant="contained" color={side} size="large">
-            {t("peladas.matches.goal", { team: TEAMS[index].name })}
-          </Button>
-        ))}
-      </Box>
-    </Box>
-  );
-}
 
 export function AttendanceView() {
   return (
@@ -92,44 +30,6 @@ export function AttendanceView() {
         ))}
       </Box>
     </Section>
-  );
-}
-
-export function TeamsView() {
-  return (
-    <Box
-      sx={{
-        display: "grid",
-        gridTemplateColumns: {
-          xs: "minmax(0,1fr)",
-          sm: "repeat(2, minmax(0,1fr))",
-        },
-        gap: 2,
-      }}
-    >
-      {LINEUPS.map(({ team, average, players }) => (
-        <TeamPanel
-          key={team.id}
-          team={team}
-          average={average}
-          playerCount={players.length}
-          playersPerTeam={players.length}
-        >
-          {players.map(({ player, score }) => (
-            <TeamPlayerRow
-              key={player.id}
-              player={player}
-              score={score}
-              isSelf={false}
-              owesFee={false}
-              isAdmin={false}
-              onOpenMenu={noop}
-              onDragStart={noop}
-            />
-          ))}
-        </TeamPanel>
-      ))}
-    </Box>
   );
 }
 

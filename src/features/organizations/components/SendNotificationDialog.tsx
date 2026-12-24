@@ -491,7 +491,7 @@ export default function SendNotificationDialog({
             )
           }
           sx={{
-            borderRadius: "8px",
+            borderRadius: "14px",
             textTransform: "none",
             px: 3,
             boxShadow: `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.3)}`,

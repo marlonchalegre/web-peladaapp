@@ -1,4 +1,4 @@
-import type { Match, Team, User } from "../../../../shared/api/endpoints";
+import type { Team, User } from "../../../../shared/api/endpoints";
 import type { PlayerWithUser } from "../../../peladas/components/teams/types";
 import type { StandingRow } from "../../../peladas/utils/standingsUtils";
 import type { PlayerStatRow } from "../../../peladas/components/PlayerStatsPanel";
@@ -19,27 +19,38 @@ export const TEAMS: Team[] = [
   { id: "blue", pelada_id: "", name: "Time 2" },
 ];
 
-export const LINEUPS = [
-  {
-    team: TEAMS[0],
-    average: 6.8,
-    players: [
-      { player: player("otavio", "Otávio Rocha", "Goalkeeper"), score: 7.1 },
-      { player: player("davi", "Davi Falcão", "Defender"), score: 6.4 },
-      { player: player("murilo", "Murilo Viana", "Midfielder"), score: 7.3 },
-      { player: player("danilo", "Danilo Leal", "Striker"), score: 6.4 },
-    ],
-  },
-  {
-    team: TEAMS[1],
-    average: 6.7,
-    players: [
-      { player: player("bruno", "Bruno Sampaio", "Goalkeeper"), score: 6.6 },
-      { player: player("rafael", "Rafael Macedo", "Defender"), score: 6.9 },
-      { player: player("italo", "Ítalo Teles", "Midfielder"), score: 7.0 },
-      { player: player("wesley", "Wesley Nogueira", "Striker"), score: 6.3 },
-    ],
-  },
+const SQUAD: { player: PlayerWithUser; score: number }[] = [
+  { player: player("otavio", "Otávio Rocha", "Goalkeeper"), score: 7.1 },
+  { player: player("bruno", "Bruno Sampaio", "Goalkeeper"), score: 6.6 },
+  { player: player("davi", "Davi Falcão", "Defender"), score: 6.4 },
+  { player: player("rafael", "Rafael Macedo", "Defender"), score: 6.9 },
+  { player: player("murilo", "Murilo Viana", "Midfielder"), score: 7.3 },
+  { player: player("italo", "Ítalo Teles", "Midfielder"), score: 7.0 },
+  { player: player("caio", "Caio Prates", "Midfielder"), score: 6.2 },
+  { player: player("heitor", "Heitor Luz", "Midfielder"), score: 6.5 },
+  { player: player("danilo", "Danilo Leal", "Striker"), score: 6.4 },
+  { player: player("wesley", "Wesley Nogueira", "Striker"), score: 6.3 },
+];
+
+/** Splits the squad: `first` lists who plays for team one. */
+const split = (first: string[]) =>
+  [true, false].map((wanted) => {
+    const chosen = SQUAD.filter(
+      ({ player: { id } }) => first.includes(id) === wanted,
+    );
+    return {
+      players: chosen.map((entry) => entry.player),
+      average:
+        chosen.reduce((sum, entry) => sum + entry.score, 0) / chosen.length,
+    };
+  });
+
+/** Draws with one of each position a side and averages 0.1 apart or less. */
+export const DRAWS = [
+  split(["otavio", "davi", "murilo", "caio", "danilo"]),
+  split(["bruno", "rafael", "murilo", "caio", "wesley"]),
+  split(["otavio", "rafael", "italo", "caio", "wesley"]),
+  split(["bruno", "davi", "murilo", "italo", "wesley"]),
 ];
 
 export const CONFIRMED: PlayerWithUser[] = [
@@ -50,17 +61,6 @@ export const CONFIRMED: PlayerWithUser[] = [
   player("italo", "Ítalo Teles", "Midfielder", "diarista"),
   player("tales", "Tales Antunes", "Striker", "convidado"),
 ];
-
-export const LIVE_MATCH: Match = {
-  id: "live",
-  pelada_id: "",
-  sequence: 5,
-  status: "running",
-  home_team_id: "orange",
-  away_team_id: "blue",
-  home_score: 2,
-  away_score: 1,
-};
 
 const standing = (
   teamId: string,

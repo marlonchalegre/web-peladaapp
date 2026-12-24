@@ -234,7 +234,7 @@ function AppLayout() {
             display: "flex",
             flexDirection: "column",
             pb: showBottomNav
-              ? { xs: "calc(64px + env(safe-area-inset-bottom))", md: 0 }
+              ? { xs: "calc(92px + env(safe-area-inset-bottom))", md: 0 }
               : 0,
           }}
         >

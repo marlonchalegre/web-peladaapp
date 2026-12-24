@@ -2,7 +2,7 @@ import type { FormEventHandler, ReactNode } from "react";
 import { Alert, Box, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import BrandLogo from "../../../shared/components/BrandLogo";
-import PitchLines from "../../../shared/components/PitchLines";
+import LivePitch from "../../../shared/scene/LivePitch";
 
 interface AuthShellProps {
   title: ReactNode;
@@ -41,22 +41,24 @@ export default function AuthShell({
           position: "relative",
           overflow: "hidden",
           flexDirection: "column",
-          justifyContent: "flex-end",
-          bgcolor: "hero.bg",
+          bgcolor: "pitch.dark",
           color: "hero.text",
           p: 6,
         }}
       >
-        <PitchLines />
+        <LivePitch far={0.4} />
         <Typography
           sx={{
             position: "relative",
-            maxWidth: 460,
-            fontSize: "2.25rem",
-            fontWeight: 800,
-            fontStretch: "112%",
-            letterSpacing: "-0.02em",
-            lineHeight: 1.15,
+            maxWidth: 480,
+            mx: "auto",
+            textAlign: "center",
+            textWrap: "balance",
+            fontSize: "2.5rem",
+            fontWeight: 900,
+            fontStretch: "118%",
+            letterSpacing: "-0.04em",
+            lineHeight: 1,
           }}
         >
           {t("auth.shell.line")}

@@ -75,7 +75,7 @@ export default function OrganizationsList({
                 sx={{
                   width: 40,
                   height: 40,
-                  borderRadius: "8px",
+                  borderRadius: "14px",
                   bgcolor: "primary.light",
                   color: "primary.dark",
                   display: "grid",

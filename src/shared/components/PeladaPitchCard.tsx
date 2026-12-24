@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import type { Pelada } from "../api/endpoints";
 import LocationDisplay from "./LocationDisplay";
 import PitchPanel from "./layout/PitchPanel";
+import SquadSlots from "./SquadSlots";
+import { roll } from "../utils/motion";
 
 interface PeladaPitchCardProps {
   pelada: Pelada;
@@ -29,9 +31,6 @@ export default function PeladaPitchCard({
   const date = pelada.scheduled_at ? new Date(pelada.scheduled_at) : null;
   const confirmedCount = pelada.confirmed_count ?? 0;
   const maxPlayers = pelada.max_players ?? null;
-  const fill = maxPlayers
-    ? Math.min(100, Math.round((confirmedCount / maxPlayers) * 100))
-    : 0;
 
   return (
     <PitchPanel data-testid={testId}>
@@ -65,11 +64,12 @@ export default function PeladaPitchCard({
         <Typography
           component="span"
           sx={{
-            fontSize: { xs: "5rem", md: "6.5rem" },
-            lineHeight: 0.76,
-            fontWeight: 800,
-            fontStretch: "68%",
-            letterSpacing: "-0.02em",
+            fontSize: { xs: "8rem", md: "12rem" },
+            lineHeight: 0.74,
+            fontWeight: 900,
+            fontStretch: "62%",
+            letterSpacing: "-0.03em",
+            animation: roll(60),
           }}
         >
           {date ? date.getDate() : "--"}
@@ -77,8 +77,10 @@ export default function PeladaPitchCard({
         <Box sx={{ minWidth: 0 }}>
           <Typography
             sx={{
-              fontSize: { xs: "1.125rem", md: "1.375rem" },
-              fontWeight: 700,
+              fontSize: { xs: "1.25rem", md: "1.75rem" },
+              fontWeight: 800,
+              fontStretch: "108%",
+              letterSpacing: "-0.02em",
               lineHeight: 1.2,
               "&::first-letter": { textTransform: "uppercase" },
             }}
@@ -108,7 +110,7 @@ export default function PeladaPitchCard({
       <Box sx={{ maxWidth: { md: 460 } }}>
         <Typography
           variant="body2"
-          sx={{ mb: 0.75, fontVariantNumeric: "tabular-nums" }}
+          sx={{ mb: 1, fontSize: "1rem", fontVariantNumeric: "tabular-nums" }}
         >
           <strong>{confirmedCount}</strong>{" "}
           <Box component="span" sx={{ color: "hero.textMuted" }}>
@@ -117,19 +119,7 @@ export default function PeladaPitchCard({
               : t("home.carousel.on_list", "na lista")}
           </Box>
         </Typography>
-        {maxPlayers && (
-          <Box
-            aria-hidden="true"
-            sx={{
-              height: 6,
-              borderRadius: "3px",
-              bgcolor: "hero.control",
-              overflow: "hidden",
-            }}
-          >
-            <Box sx={{ width: `${fill}%`, height: 1, bgcolor: "gold.main" }} />
-          </Box>
-        )}
+        {maxPlayers && <SquadSlots taken={confirmedCount} total={maxPlayers} />}
 
         {children}
       </Box>

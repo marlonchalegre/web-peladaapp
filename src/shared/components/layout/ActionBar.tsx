@@ -36,20 +36,20 @@ export default function ActionBar({
 
   return (
     <>
-      <Box aria-hidden="true" sx={{ height: 76, flexShrink: 0 }} />
+      <Box aria-hidden="true" sx={{ height: 84, flexShrink: 0 }} />
       <Portal>
         <Box
           sx={{
             position: "fixed",
-            left: 0,
-            right: 0,
-            bottom: `calc(${aboveNav ? 64 : 0}px + env(safe-area-inset-bottom))`,
+            left: 12,
+            right: 12,
+            bottom: `calc(${aboveNav ? 86 : 12}px + env(safe-area-inset-bottom))`,
             zIndex: 1040,
-            bgcolor: "background.paper",
-            borderTop: "1px solid",
-            borderColor: "divider",
-            px: 2,
-            py: 1.5,
+            borderRadius: "999px",
+            bgcolor: "background.glass",
+            backdropFilter: "blur(18px) saturate(1.6)",
+            boxShadow: "var(--shadow-float)",
+            p: 1,
             display: "flex",
             alignItems: "center",
             gap: 1,

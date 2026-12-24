@@ -72,7 +72,7 @@ export default function InvitationsList({
             sx={{
               mt: 1.5,
               p: 1.5,
-              borderRadius: "8px",
+              borderRadius: "14px",
               bgcolor: "action.hover",
               overflowWrap: "anywhere",
               fontSize: "0.9375rem",

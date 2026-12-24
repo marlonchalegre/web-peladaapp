@@ -15,7 +15,7 @@ export default function SkipLink({ targetId }: { targetId: string }) {
         zIndex: "tooltip",
         px: 2,
         py: 1.5,
-        borderRadius: "8px",
+        borderRadius: "14px",
         bgcolor: "text.primary",
         color: "background.paper",
         fontWeight: 700,

@@ -1916,15 +1916,11 @@
     "cta": {
       "login": "Entrar",
       "register": "Criar conta grátis",
-      "tour": "Ver as telas"
+      "tour": "Ver como funciona"
     },
     "attendance": {
       "title": "Lista de presença com fila de espera",
       "text": "Mensalista entra primeiro, depois diarista e convidado. Dentro de cada grupo, vale quem respondeu antes."
-    },
-    "teams": {
-      "title": "Times sorteados por posição e nota",
-      "text": "O sorteio aproxima a média dos times e pode manter goleiros fixos. Também dá para montar pela ordem de chegada ou com capitães."
     },
     "result": {
       "title": "Classificação e artilharia no apito final",
@@ -1940,11 +1936,24 @@
       "title": "A próxima pelada do seu grupo começa pela lista"
     },
     "alt": {
-      "live": "Tela da partida ao vivo com placar 2 a 1, cronômetro e botões de gol",
+      "live": "Partida de pelada à noite, com dois times e placar",
       "attendance": "Lista de presença com seis pessoas confirmadas",
-      "teams": "Dois times sorteados com posição e nota de cada pessoa",
       "result": "Resumo da pelada com time campeão, artilheiro e classificação",
       "cash": "Caixa do grupo com valores recebidos, em aberto e pagamentos por pessoa"
+    },
+    "live": {
+      "title": "Marque o gol e o placar muda para todo mundo",
+      "text": "Experimente: toque em um dos botões de gol. Na pelada de verdade você também escolhe quem fez e quem deu o passe.",
+      "reset": "Zerar placar"
+    },
+    "draw": {
+      "title": "Times sorteados por posição e nota",
+      "text": "O sorteio aproxima a média dos times e pode manter goleiros fixos. Também dá para montar pela ordem de chegada ou com capitães.",
+      "action": "Sortear de novo"
     }
+  },
+  "scene": {
+    "pause": "Pausar a partida",
+    "play": "Continuar a partida"
   }
 }

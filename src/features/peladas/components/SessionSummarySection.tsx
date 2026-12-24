@@ -98,9 +98,12 @@ export default function SessionSummarySection({
               </Box>
               <Typography
                 sx={{
-                  fontWeight: 800,
-                  fontSize: { xs: "2rem", md: "2.75rem" },
-                  lineHeight: 1.1,
+                  fontWeight: 900,
+                  fontStretch: "120%",
+                  letterSpacing: "-0.04em",
+                  fontSize: { xs: "2.75rem", md: "4.5rem" },
+                  lineHeight: 1,
+                  my: 0.5,
                   overflowWrap: "anywhere",
                 }}
               >

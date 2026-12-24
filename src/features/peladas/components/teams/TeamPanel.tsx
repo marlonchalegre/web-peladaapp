@@ -3,29 +3,34 @@ import { Box, IconButton, Typography } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import { useTranslation } from "react-i18next";
 import type { Team } from "../../../../shared/api/endpoints";
+import { rise } from "../../../../shared/utils/motion";
 import { formatDecimal } from "../../utils/formatNumber";
+import LineupPitch from "./LineupPitch";
+import type { PlayerWithUser } from "./types";
 
 interface TeamPanelProps {
   team: Team;
   average: number | null;
-  playerCount: number;
+  players: PlayerWithUser[];
   playersPerTeam: number;
   onDelete?: () => void;
   onDrop?: (event: DragEvent<HTMLElement>) => void;
-  children: ReactNode;
+  /** The rows of the list; without them the pitch stands alone. */
+  children?: ReactNode;
 }
 
 /** One team: name, average rating, players and the spots still open. */
 export default function TeamPanel({
   team,
   average,
-  playerCount,
+  players,
   playersPerTeam,
   onDelete,
   onDrop,
   children,
 }: TeamPanelProps) {
   const { t } = useTranslation();
+  const playerCount = players.length;
   const openSpots = Math.max(0, playersPerTeam - playerCount);
 
   return (
@@ -38,10 +43,12 @@ export default function TeamPanel({
       sx={{
         minWidth: 0,
         bgcolor: "background.paper",
-        border: "1px solid",
-        borderColor: "divider",
-        borderRadius: "12px",
+        boxShadow: "var(--shadow-card)",
+        borderRadius: "20px",
         overflow: "hidden",
+        animation: rise(),
+        // Tokens may cross the edge while they fly to their new team.
+        "[data-flying='true'] &": { overflow: "visible" },
       }}
     >
       <Box
@@ -49,7 +56,7 @@ export default function TeamPanel({
           display: "flex",
           alignItems: "center",
           gap: 1,
-          minHeight: 60,
+          minHeight: 72,
           pl: { xs: 1.5, sm: 2 },
           pr: onDelete ? 0.5 : 2,
         }}
@@ -58,7 +65,13 @@ export default function TeamPanel({
           <Typography
             component="h3"
             data-testid="team-card-name"
-            sx={{ fontWeight: 700, fontSize: "1.0625rem", lineHeight: 1.25 }}
+            sx={{
+              fontWeight: 800,
+              fontStretch: "110%",
+              fontSize: "1.25rem",
+              letterSpacing: "-0.02em",
+              lineHeight: 1.2,
+            }}
           >
             {team.name}
           </Typography>
@@ -86,8 +99,8 @@ export default function TeamPanel({
               sx={{
                 display: "block",
                 fontWeight: 800,
-                fontStretch: "75%",
-                fontSize: "1.375rem",
+                fontStretch: "66%",
+                fontSize: "2rem",
                 lineHeight: 1,
               }}
             >
@@ -114,9 +127,20 @@ export default function TeamPanel({
           </IconButton>
         )}
       </Box>
-      <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-        {children}
-      </Box>
+      {playerCount > 0 && <LineupPitch players={players} />}
+      {children && (
+        <Box
+          component="ul"
+          sx={{
+            listStyle: "none",
+            m: 0,
+            p: 0,
+            "& > li:first-of-type": { borderTop: 0 },
+          }}
+        >
+          {children}
+        </Box>
+      )}
     </Box>
   );
 }

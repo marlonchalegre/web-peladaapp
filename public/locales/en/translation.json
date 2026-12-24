@@ -1916,15 +1916,11 @@
     "cta": {
       "login": "Log in",
       "register": "Create free account",
-      "tour": "See the screens"
+      "tour": "See how it works"
     },
     "attendance": {
       "title": "Attendance list with a waitlist",
       "text": "Monthly members come first, then per-game players and guests. Within each group, the first to answer goes first."
-    },
-    "teams": {
-      "title": "Teams drawn by position and rating",
-      "text": "The draw brings team averages close and can keep goalkeepers fixed. You can also use arrival order or captains."
     },
     "result": {
       "title": "Standings and top scorers at the final whistle",
@@ -1940,11 +1936,24 @@
       "title": "Your next game starts with the list"
     },
     "alt": {
-      "live": "Live match screen with a 2 to 1 score, clock and goal buttons",
+      "live": "A night pickup match with two teams and a scoreboard",
       "attendance": "Attendance list with six confirmed players",
-      "teams": "Two drawn teams with each player's position and rating",
       "result": "Summary with the champion team, top scorer and standings",
       "cash": "Group cash book with received and open amounts and payments per person"
+    },
+    "live": {
+      "title": "Record the goal and everyone sees the score",
+      "text": "Try it: tap one of the goal buttons. In a real game you also pick who scored and who assisted.",
+      "reset": "Reset score"
+    },
+    "draw": {
+      "title": "Teams drawn by position and rating",
+      "text": "The draw brings team averages close and can keep goalkeepers fixed. You can also use arrival order or captains.",
+      "action": "Draw again"
     }
+  },
+  "scene": {
+    "pause": "Pause the match",
+    "play": "Resume the match"
   }
 }

@@ -1,9 +1,11 @@
 import { Box, Typography } from "@mui/material";
 import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import { useTranslation } from "react-i18next";
+import Confetti from "../../../../shared/components/Confetti";
 import PitchPanel from "../../../../shared/components/layout/PitchPanel";
 import { SecureAvatar } from "../../../../shared/components/SecureAvatar";
 import type { PlayerResult } from "../../../../shared/api/types";
+import { pop } from "../../../../shared/utils/motion";
 import { getInitials } from "../../../../shared/utils/initials";
 
 export type RatedPlayer = PlayerResult & { average_stars: number };
@@ -34,6 +36,7 @@ export default function ResultsHero({ players }: ResultsHeroProps) {
 
   return (
     <PitchPanel data-testid="results-hero">
+      <Confetti />
       <Typography variant="body2" sx={{ color: "hero.textMuted" }}>
         {t("peladas.voting.results.mvp_title")}
       </Typography>
@@ -42,16 +45,24 @@ export default function ResultsHero({ players }: ResultsHeroProps) {
           userId={winner.user_id || "0"}
           filename={winner.avatar_filename}
           fallbackText={getInitials(winner.name)}
-          sx={{ width: 72, height: 72, fontSize: "1.5rem" }}
+          sx={{
+            width: { xs: 88, md: 120 },
+            height: { xs: 88, md: 120 },
+            fontSize: "2rem",
+            border: "4px solid",
+            borderColor: "gold.main",
+            animation: pop(120),
+          }}
         />
         <Box sx={{ minWidth: 0 }}>
           <Typography
             component="h2"
             sx={{
-              fontSize: { xs: "1.375rem", md: "1.75rem" },
-              fontWeight: 800,
-              fontStretch: "112%",
-              lineHeight: 1.15,
+              fontSize: { xs: "1.75rem", md: "3rem" },
+              fontWeight: 900,
+              fontStretch: "118%",
+              letterSpacing: "-0.03em",
+              lineHeight: 1.05,
             }}
           >
             {winner.name}
@@ -61,9 +72,9 @@ export default function ResultsHero({ players }: ResultsHeroProps) {
           >
             <Typography
               sx={{
-                fontSize: "2rem",
-                fontWeight: 800,
-                fontStretch: "75%",
+                fontSize: "3rem",
+                fontWeight: 900,
+                fontStretch: "64%",
                 lineHeight: 1,
               }}
             >

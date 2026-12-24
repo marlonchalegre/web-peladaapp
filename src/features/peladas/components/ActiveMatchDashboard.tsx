@@ -26,6 +26,7 @@ import MatchEventSheets, {
   type GoalSheetState,
   type OnFieldTeamPlayer,
 } from "./MatchEventSheets";
+import GoalCelebration from "./live/GoalCelebration";
 import MatchHistoryDrawer from "./MatchHistoryDrawer";
 import {
   LiveStandingsCard,
@@ -419,6 +420,13 @@ export default function ActiveMatchDashboard(props: Props) {
 
   return (
     <>
+      <GoalCelebration
+        matchId={match.id}
+        homeScore={match.home_score ?? 0}
+        awayScore={match.away_score ?? 0}
+        homeName={homeTeamName}
+        awayName={awayTeamName}
+      />
       <Box
         sx={{
           display: "grid",

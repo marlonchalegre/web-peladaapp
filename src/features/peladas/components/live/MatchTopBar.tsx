@@ -49,9 +49,7 @@ export default function MatchTopBar({
     <Box
       sx={{
         display: { xs: "contents", md: "block" },
-        bgcolor: "background.paper",
-        borderBottom: "1px solid",
-        borderColor: "divider",
+        bgcolor: "background.glass",
       }}
     >
       <Box
@@ -70,7 +68,7 @@ export default function MatchTopBar({
             display: "flex",
             alignItems: "center",
             gap: 0.5,
-            bgcolor: "background.paper",
+            bgcolor: { xs: "background.glass", md: "transparent" },
             minHeight: 56,
             minWidth: 0,
             px: { xs: 1, md: 0 },
@@ -106,9 +104,8 @@ export default function MatchTopBar({
             position: { xs: "sticky", md: "static" },
             top: 0,
             zIndex: 1050,
-            bgcolor: "background.paper",
-            borderBottom: { xs: "1px solid", md: "none" },
-            borderColor: { xs: "divider" },
+            bgcolor: { xs: "background.glass", md: "transparent" },
+            backdropFilter: { xs: "blur(18px) saturate(1.6)", md: "none" },
           }}
         >
           <Box
@@ -146,14 +143,29 @@ export default function MatchTopBar({
                     fontFamily: "inherit",
                     fontSize: "0.9375rem",
                     fontWeight: selected ? 700 : 500,
-                    color: selected ? "text.primary" : "text.secondary",
+                    position: "relative",
+                    zIndex: 0,
+                    color: selected ? "background.paper" : "text.secondary",
                     whiteSpace: "nowrap",
                     cursor: "pointer",
-                    boxShadow: (theme) =>
-                      selected
-                        ? `inset 0 -3px 0 ${theme.palette.primary.main}`
-                        : "none",
-                    "&:hover": { color: "text.primary" },
+                    transition: "color .25s ease",
+                    "&::before": {
+                      content: '""',
+                      position: "absolute",
+                      zIndex: -1,
+                      insetInline: 0,
+                      top: "50%",
+                      height: 36,
+                      mt: "-18px",
+                      borderRadius: "999px",
+                      bgcolor: "text.primary",
+                      opacity: selected ? 1 : 0,
+                      transform: selected ? "none" : "scale(0.8)",
+                      transition: "opacity .2s ease, transform .35s ease",
+                    },
+                    "&:hover": {
+                      color: selected ? "background.paper" : "text.primary",
+                    },
                     "&:focus-visible": { outlineOffset: "-3px" },
                   }}
                 >

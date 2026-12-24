@@ -65,7 +65,7 @@ export default function LocationDisplay({
           textDecoration: "none",
           color: "inherit",
           cursor: "pointer",
-          borderRadius: "8px",
+          borderRadius: "14px",
           transition: "opacity 0.15s ease",
           "&:hover": {
             opacity: 0.85,

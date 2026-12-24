@@ -3,10 +3,10 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink } from "react-router-dom";
 import type { User, UserProfileDashboard } from "../../../shared/api/endpoints";
-import { SecureAvatar } from "../../../shared/components/SecureAvatar";
 import EmptyState from "../../../shared/components/layout/EmptyState";
 import PitchPanel from "../../../shared/components/layout/PitchPanel";
 import Section from "../../../shared/components/layout/Section";
+import PlayerCard from "./PlayerCard";
 import StatStrip from "../../../shared/components/layout/StatStrip";
 import {
   buildProfileSkillRows,
@@ -87,66 +87,40 @@ export default function UserProfileView({
   return (
     <Stack spacing={{ xs: 3, md: 4 }}>
       <PitchPanel data-testid="profile-hero">
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <SecureAvatar
-            userId={user?.id ?? "0"}
-            filename={avatarFilename}
-            fallbackText={initials}
-            sx={{
-              width: { xs: 64, md: 88 },
-              height: { xs: 64, md: 88 },
-              fontSize: "1.5rem",
-              fontWeight: 700,
-              bgcolor: "hero.control",
-              color: "hero.text",
-            }}
-          />
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant="h2"
-              sx={{
-                fontSize: { xs: "1.5rem", md: "2.125rem" },
-                overflowWrap: "anywhere",
-              }}
-            >
-              {name}
-            </Typography>
-            <Typography sx={{ color: "hero.textMuted", mt: 0.25 }}>
-              @{username}
-              {position &&
-                ` · ${t(`common.positions.${position.toLowerCase()}`)}`}
-            </Typography>
-          </Box>
-        </Box>
-        <Box sx={{ mt: 3, maxWidth: 560 }}>
-          <StatStrip
-            surface="hero"
-            items={[
-              {
-                key: "rating",
-                label: t("user.profile.avg_rating"),
-                value: formatRating(summary?.avg_rating),
-              },
-              {
-                key: "matches",
-                label: t("home.stats.matches_short"),
-                value: summary?.matches_played ?? 0,
-              },
-              {
-                key: "goals",
-                label: t("home.stats.goals_short"),
-                value: summary?.goals ?? 0,
-              },
-              {
-                key: "assists",
-                label: t("home.stats.assists_short"),
-                value: summary?.assists ?? 0,
-              },
-            ]}
-          />
-        </Box>
+        <PlayerCard
+          userId={user?.id ?? "0"}
+          avatarFilename={avatarFilename}
+          initials={initials}
+          name={name}
+          username={username}
+          position={
+            position ? t(`common.positions.${position.toLowerCase()}`) : null
+          }
+          rating={{
+            key: "rating",
+            label: t("user.profile.avg_rating"),
+            value: formatRating(summary?.avg_rating),
+          }}
+          stats={[
+            {
+              key: "matches",
+              label: t("home.stats.matches_short"),
+              value: summary?.matches_played ?? 0,
+            },
+            {
+              key: "goals",
+              label: t("home.stats.goals_short"),
+              value: summary?.goals ?? 0,
+            },
+            {
+              key: "assists",
+              label: t("home.stats.assists_short"),
+              value: summary?.assists ?? 0,
+            },
+          ]}
+        />
         {awards.length > 0 && (
-          <Typography sx={{ mt: 2, fontWeight: 600, fontSize: "0.9375rem" }}>
+          <Typography sx={{ mt: 3, fontWeight: 700, textAlign: "center" }}>
             {awards
               .map((award) => `${award.count}× ${award.label}`)
               .join("  ·  ")}

@@ -17,6 +17,8 @@ declare module "@mui/material/styles" {
       cardHover: string;
       dropdown: string;
       dialog: string;
+      /** Bars that hover over the content: navigation and main action. */
+      float: string;
     };
   }
   interface ThemeOptions {
@@ -26,13 +28,23 @@ declare module "@mui/material/styles" {
       cardHover?: string;
       dropdown?: string;
       dialog?: string;
+      float?: string;
     };
+  }
+  interface TypeBackground {
+    /** Translucent paper for bars that let the content through. */
+    glass: string;
   }
   interface Palette {
     home: Palette["primary"] & { subtleBg: string; subtleText: string };
     away: Palette["primary"] & { subtleBg: string; subtleText: string };
     pitch: Palette["primary"] & { subtle: string };
-    gold: Palette["primary"] & { subtleBg: string; subtleText: string };
+    gold: Palette["primary"] & {
+      subtleBg: string;
+      subtleText: string;
+      /** Metal of the player card. */
+      foil: string;
+    };
     /** Hero surface: deep pitch green in both modes, with chalk-white text. */
     hero: {
       bg: string;
@@ -41,7 +53,15 @@ declare module "@mui/material/styles" {
       textMuted: string;
       control: string;
       controlHover: string;
+      /** Mown stripes, painted on a plane that lies in perspective. */
+      stripes: string;
+      /** Floodlight falling from the top corner. */
+      glow: string;
+      /** Backing for controls that sit on a moving picture. */
+      scrim: string;
     };
+    /** The night match of the public pages; the same in both modes. */
+    scene: { home: string; away: string; ball: string; grass: string };
     brutalist: {
       border: string;
       borderThick: string;
@@ -138,6 +158,7 @@ declare module "@mui/material/styles" {
     gold?: PaletteOptions["primary"] & {
       subtleBg?: string;
       subtleText?: string;
+      foil?: string;
     };
     hero?: {
       bg?: string;
@@ -146,7 +167,11 @@ declare module "@mui/material/styles" {
       textMuted?: string;
       control?: string;
       controlHover?: string;
+      stripes?: string;
+      glow?: string;
+      scrim?: string;
     };
+    scene?: { home: string; away: string; ball: string; grass: string };
     brutalist?: {
       border?: string;
       borderThick?: string;
@@ -210,6 +235,14 @@ declare module "@mui/material/styles" {
   }
 }
 
+/** The night match of the public pages looks the same in both modes. */
+export const SCENE = {
+  home: "#ee6f1f",
+  away: "#2c7fd6",
+  ball: "#ffb31a",
+  grass: "#196c3f",
+};
+
 const INK = "#17181a";
 const CHALK = "#f6f4ee";
 
@@ -259,9 +292,11 @@ const light = {
   fill: "#eeeadf",
   selected: "#eef6f0",
   tableHead: "#fbfaf7",
-  shadowSubtle: "none",
-  shadowCard: "none",
-  shadowHover: "0 6px 20px rgba(23,24,26,0.08)",
+  glass: "rgba(255,255,255,0.86)",
+  shadowSubtle: "0 1px 2px rgba(58,48,24,0.06)",
+  shadowCard: "0 1px 2px rgba(58,48,24,0.05), 0 10px 28px rgba(58,48,24,0.06)",
+  shadowHover: "0 2px 4px rgba(58,48,24,0.06), 0 18px 40px rgba(58,48,24,0.12)",
+  shadowFloat: "0 1px 2px rgba(23,24,26,0.1), 0 14px 36px rgba(23,24,26,0.2)",
   shadowDropdown: "0 12px 32px rgba(23,24,26,0.14)",
   shadowDialog: "0 24px 64px rgba(23,24,26,0.22)",
   hero: "#123c26",
@@ -310,17 +345,23 @@ const dark: typeof light = {
   fill: "#2b2e33",
   selected: "#1f3329",
   tableHead: "#26292d",
+  glass: "rgba(38,41,45,0.86)",
   shadowSubtle: "none",
-  shadowCard: "none",
-  shadowHover: "0 6px 20px rgba(0,0,0,0.35)",
+  shadowCard: "inset 0 1px 0 rgba(255,255,255,0.05)",
+  shadowHover: "0 18px 40px rgba(0,0,0,0.4)",
+  shadowFloat:
+    "inset 0 1px 0 rgba(255,255,255,0.08), 0 14px 36px rgba(0,0,0,0.5)",
   shadowDropdown: "0 12px 32px rgba(0,0,0,0.5)",
   shadowDialog: "0 24px 64px rgba(0,0,0,0.6)",
   hero: "#14382a",
   heroDark: "#0f2a1f",
 };
 
-/** Radius scale: 8 controls, 12 cards, 20 sheets. `sx` numbers multiply 4px. */
-const RADIUS = { unit: 4, control: 8, card: 12, sheet: 20 };
+/**
+ * Radius scale. Things you press are pills, fields are 14, cards 20, the pitch
+ * and the sheets 28. `sx` numbers multiply 4px.
+ */
+export const RADIUS = { unit: 4, control: 14, card: 20, sheet: 28, pill: 999 };
 
 export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
   const c = mode === "dark" ? dark : light;
@@ -331,6 +372,7 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
     cardHover: c.shadowHover,
     dropdown: c.shadowDropdown,
     dialog: c.shadowDialog,
+    float: c.shadowFloat,
   };
 
   const matchEvents = {
@@ -453,13 +495,19 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
           textMuted: "#b9dcc7",
           control: "rgba(255,255,255,0.12)",
           controlHover: "rgba(255,255,255,0.2)",
+          stripes:
+            "repeating-linear-gradient(90deg, rgba(255,255,255,0.055) 0 9%, transparent 9% 18%)",
+          glow: "radial-gradient(90% 120% at 88% -20%, rgba(190,255,205,0.34), rgba(120,220,160,0.08) 45%, transparent 70%)",
+          scrim: "rgba(7,19,13,0.6)",
         },
+        scene: SCENE,
         gold: {
           main: c.gold.main,
           dark: c.gold.dark,
           light: c.gold.light,
           subtleBg: c.gold.subtleBg,
           subtleText: c.gold.subtleText,
+          foil: "radial-gradient(120% 70% at 72% 18%, #fff3c9 0%, #ffd363 34%, #f2a100 68%, #d98a00 100%)",
           contrastText: INK,
         },
         brutalist: {
@@ -497,7 +545,7 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
           },
         },
         text: { primary: c.text, secondary: c.textMuted },
-        background: { default: c.bg, paper: c.paper },
+        background: { default: c.bg, paper: c.paper, glass: c.glass },
         action: { selected: c.selected },
         grey: {
           50: "#fbfaf7",
@@ -519,21 +567,27 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
         // Archivo is a variable font: wide for page titles, condensed for
         // figures (`fontStretch: "75%"`), normal for everything else.
         h1: {
-          fontSize: "1.75rem",
+          fontSize: "2.125rem",
+          lineHeight: 1.05,
+          fontWeight: 850,
+          fontStretch: "118%",
+          letterSpacing: "-0.035em",
+          "@media (min-width:900px)": { fontSize: "3rem" },
+        },
+        h2: {
+          fontSize: "1.5rem",
           lineHeight: 1.15,
           fontWeight: 800,
           fontStretch: "112%",
+          letterSpacing: "-0.025em",
+        },
+        h3: {
+          fontSize: "1.25rem",
+          lineHeight: 1.25,
+          fontWeight: 800,
+          fontStretch: "108%",
           letterSpacing: "-0.02em",
-          "@media (min-width:900px)": { fontSize: "2.125rem" },
         },
-        h2: {
-          fontSize: "1.375rem",
-          lineHeight: 1.2,
-          fontWeight: 750,
-          fontStretch: "106%",
-          letterSpacing: "-0.015em",
-        },
-        h3: { fontSize: "1.125rem", lineHeight: 1.3, fontWeight: 700 },
         h4: { fontSize: "1.375rem", lineHeight: 1.2, fontWeight: 750 },
         h5: { fontSize: "1.125rem", lineHeight: 1.3, fontWeight: 700 },
         h6: { fontSize: "1rem", lineHeight: 1.35, fontWeight: 700 },
@@ -560,6 +614,15 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
       components: {
         MuiCssBaseline: {
           styleOverrides: (theme) => ({
+            // Tokens for plain CSS values, which `sx` cannot look up by name.
+            ":root": {
+              "--shadow-subtle": c.shadowSubtle,
+              "--shadow-card": c.shadowCard,
+              "--shadow-float": c.shadowFloat,
+              "--pitch-stripes": theme.palette.hero.stripes,
+              "--pitch-glow": theme.palette.hero.glow,
+              "--gold-foil": theme.palette.gold.foil,
+            },
             html: { height: "100%", margin: 0, padding: 0, colorScheme: mode },
             body: {
               height: "100%",
@@ -629,9 +692,9 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
             root: { backgroundImage: "none" },
             rounded: { borderRadius: RADIUS.card },
             outlined: { borderColor: c.line },
-            elevation1: { boxShadow: "none", border: `1px solid ${c.line}` },
-            elevation2: { boxShadow: "none", border: `1px solid ${c.line}` },
-            elevation3: { boxShadow: "none", border: `1px solid ${c.line}` },
+            elevation1: { boxShadow: c.shadowCard },
+            elevation2: { boxShadow: c.shadowCard },
+            elevation3: { boxShadow: c.shadowCard },
           },
         },
         MuiCard: { styleOverrides: { root: { borderRadius: RADIUS.card } } },
@@ -689,7 +752,6 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
           styleOverrides: {
             paper: {
               borderRadius: RADIUS.card,
-              border: `1px solid ${c.line}`,
               boxShadow: c.shadowDropdown,
             },
           },
@@ -699,7 +761,6 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
           styleOverrides: {
             paper: {
               borderRadius: RADIUS.card,
-              border: `1px solid ${c.line}`,
               boxShadow: c.shadowDropdown,
             },
           },
@@ -775,14 +836,14 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
           styleOverrides: {
             root: {
               minHeight: 44,
-              borderRadius: RADIUS.control,
-              padding: "8px 18px",
+              borderRadius: RADIUS.pill,
+              padding: "8px 20px",
               fontSize: "0.9375rem",
               lineHeight: 1.2,
               boxShadow: "none",
               transition:
-                "background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease",
-              "&:active": { transform: "translateY(1px)" },
+                "background-color .15s ease, border-color .15s ease, color .15s ease, transform .25s cubic-bezier(0.34, 1.56, 0.64, 1)",
+              "&:active": { transform: "scale(0.96)" },
               "&.Mui-focusVisible": {
                 outline: `2px solid ${c.green.main}`,
                 outlineOffset: 2,
@@ -812,8 +873,10 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
             root: {
               minWidth: 44,
               minHeight: 44,
-              borderRadius: RADIUS.control,
-              transition: "background-color .15s ease, color .15s ease",
+              borderRadius: RADIUS.pill,
+              transition:
+                "background-color .15s ease, color .15s ease, transform .25s cubic-bezier(0.34, 1.56, 0.64, 1)",
+              "&:active": { transform: "scale(0.9)" },
               "&:hover": { backgroundColor: c.fill },
               "&.Mui-focusVisible": {
                 outline: `2px solid ${c.green.main}`,
@@ -830,7 +893,7 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
         MuiChip: {
           styleOverrides: {
             root: {
-              borderRadius: 6,
+              borderRadius: RADIUS.pill,
               fontWeight: 600,
               fontSize: "0.8125rem",
               height: 28,
@@ -876,7 +939,14 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
         MuiTabs: {
           styleOverrides: {
             root: { minHeight: 48 },
-            indicator: { height: 3, borderRadius: "3px 3px 0 0" },
+            // A pill that slides behind the current label.
+            indicator: {
+              height: 36,
+              bottom: 6,
+              borderRadius: RADIUS.pill,
+              backgroundColor: c.text,
+              transition: "all .45s cubic-bezier(0.16, 1, 0.3, 1)",
+            },
           },
         },
         MuiTab: {
@@ -888,6 +958,9 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
               fontSize: "0.9375rem",
               fontWeight: 600,
               textTransform: "none",
+              zIndex: 1,
+              transition: "color .25s ease",
+              "&.Mui-selected": { color: c.paper },
             },
           },
         },
@@ -925,7 +998,7 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
         },
         MuiPaginationItem: {
           styleOverrides: {
-            root: { minWidth: 40, height: 40, borderRadius: RADIUS.control },
+            root: { minWidth: 40, height: 40, borderRadius: RADIUS.pill },
           },
         },
         MuiLink: { defaultProps: { underline: "hover" } },
