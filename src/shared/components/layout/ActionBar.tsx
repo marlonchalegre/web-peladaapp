@@ -8,7 +8,8 @@ interface ActionBarProps {
 }
 
 /**
- * The screen's main action. On phones it stays within thumb reach above the
+ * The screen's main action. It must be the last thing on the page: the room it
+ * reserves on phones is what keeps it from covering the end of the content. On phones it stays within thumb reach above the
  * bottom navigation; from `md` up it is a plain row at the end of the content.
  */
 export default function ActionBar({
@@ -54,6 +55,8 @@ export default function ActionBar({
             alignItems: "center",
             gap: 1,
             "& > .MuiButton-root": { flex: 1, minHeight: 48 },
+            // Text at the edge needs to clear the round corner.
+            "& > .MuiTypography-root:first-of-type": { pl: 2 },
           }}
         >
           {children}

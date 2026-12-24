@@ -943,6 +943,7 @@
       },
       "edit_named": "Edit {{event}}",
       "delete_named": "Delete {{event}}",
+      "match_without_events": "No plays recorded.",
       "match_and_length": "Match {{n}}, length {{length}}"
     },
     "available": {

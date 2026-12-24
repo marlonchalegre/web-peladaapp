@@ -122,6 +122,22 @@ describe("PeladaVotingPage", () => {
     });
   });
 
+  it("keeps the save bar after everything else, so it covers nothing", async () => {
+    setupMocks();
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/voting"]}>
+        <Routes>
+          <Route path="/peladas/:id/voting" element={<PeladaVotingPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const save = await screen.findByTestId("save-votes-button");
+    const last = screen.getByText("peladas.voting.status.confidential_hint");
+    expect(
+      last.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("handles voting submission successfully", async () => {
     setupMocks();
     (api.post as Mock).mockResolvedValue({ votes_cast: 1 });

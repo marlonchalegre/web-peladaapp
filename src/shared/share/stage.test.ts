@@ -6,6 +6,7 @@ import {
   drawBall,
   drawSignature,
   easeOut,
+  fontOf,
   loadStageFonts,
   wrapText,
 } from "./stage";
@@ -41,16 +42,29 @@ function createMockCtx() {
 describe("stage utilities", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("loadStageFonts calls document.fonts.load and handles errors", async () => {
     const load = vi.fn(async () => []);
+    const add = vi.fn();
+    vi.stubGlobal(
+      "FontFace",
+      class {
+        constructor(readonly family: string) {}
+        load = async () => this;
+      },
+    );
     Object.defineProperty(document, "fonts", {
-      value: { load },
+      value: { load, add },
       configurable: true,
     });
     await loadStageFonts();
-    expect(load).toHaveBeenCalledTimes(4);
+    expect(load).toHaveBeenCalledTimes(3);
+    expect(add.mock.calls.map(([face]) => face.family)).toEqual([
+      "Archivo Story Condensed",
+      "Archivo Story Expanded",
+    ]);
 
     Object.defineProperty(document, "fonts", {
       value: {
@@ -139,4 +153,18 @@ describe("stage utilities", () => {
     );
     expect(ctx.fillText).toHaveBeenCalledWith("2026", expect.any(Number), 300);
   });
+});
+
+describe("fontOf", () => {
+  it.each([
+    ["extra-condensed", "Archivo Story Condensed"],
+    ["expanded", "Archivo Story Expanded"],
+  ] as const)(
+    "asks for the file already drawn %s before the variable font",
+    (stretch, family) => {
+      expect(fontOf({ size: 40, weight: 900, stretch })).toBe(
+        `900 ${stretch} 40px "${family}", Archivo, system-ui, sans-serif`,
+      );
+    },
+  );
 });

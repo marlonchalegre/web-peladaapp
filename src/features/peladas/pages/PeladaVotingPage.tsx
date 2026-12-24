@@ -278,7 +278,9 @@ export default function PeladaVotingPage() {
           sx={{
             display: "grid",
             gridTemplateColumns: { md: "minmax(0, 1fr) 340px" },
-            gap: { xs: 3, md: 4 },
+            // The bar follows the votes, however tall the column beside them is.
+            gridTemplateRows: { md: "auto 1fr" },
+            columnGap: 4,
             alignItems: "start",
           }}
         >
@@ -313,6 +315,38 @@ export default function PeladaVotingPage() {
                 </Box>
               )}
             </Section>
+          </Box>
+
+          <Section
+            title={t("peladas.voting.status.title")}
+            sx={{
+              mt: { xs: 3, md: 0 },
+              gridColumn: { md: 2 },
+              gridRow: { md: "1 / span 2" },
+            }}
+          >
+            <Typography sx={{ fontWeight: 700, mb: 1 }}>
+              {t("peladas.voting.status.votes_count", {
+                voted: votingStatus?.total_voted ?? 0,
+                total: votingStatus?.total_eligible ?? 0,
+              })}
+            </Typography>
+            <LinearProgress
+              variant="determinate"
+              value={votingProgress}
+              aria-label={t("peladas.voting.status.title")}
+              sx={{ height: 8, borderRadius: 4, mb: 2 }}
+            />
+            {isAdmin ? (
+              <VoterStatusGroups voters={votingStatus?.voters ?? []} />
+            ) : (
+              <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                {t("peladas.voting.status.confidential_hint")}
+              </Typography>
+            )}
+          </Section>
+
+          <Box sx={{ gridColumn: 1 }}>
             {canVote && playerVotes.length > 0 && (
               <ActionBar>
                 <Typography
@@ -337,28 +371,6 @@ export default function PeladaVotingPage() {
               </ActionBar>
             )}
           </Box>
-
-          <Section title={t("peladas.voting.status.title")}>
-            <Typography sx={{ fontWeight: 700, mb: 1 }}>
-              {t("peladas.voting.status.votes_count", {
-                voted: votingStatus?.total_voted ?? 0,
-                total: votingStatus?.total_eligible ?? 0,
-              })}
-            </Typography>
-            <LinearProgress
-              variant="determinate"
-              value={votingProgress}
-              aria-label={t("peladas.voting.status.title")}
-              sx={{ height: 8, borderRadius: 4, mb: 2 }}
-            />
-            {isAdmin ? (
-              <VoterStatusGroups voters={votingStatus?.voters ?? []} />
-            ) : (
-              <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                {t("peladas.voting.status.confidential_hint")}
-              </Typography>
-            )}
-          </Section>
         </Box>
 
         <Snackbar

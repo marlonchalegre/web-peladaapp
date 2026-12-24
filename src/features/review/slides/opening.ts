@@ -8,6 +8,8 @@ import {
 import { firstName, playingTime } from "./format";
 import { COLORS, type SlideFactory } from "./types";
 
+const BALL = 130;
+
 export const coverSlide: SlideFactory = ({ review, name, t }) => {
   const hello = t("review.cover.hello", { name: firstName(name) });
   const line = t("review.cover.line");
@@ -34,15 +36,29 @@ export const coverSlide: SlideFactory = ({ review, name, t }) => {
         { size: 104, weight: 900, stretch: "expanded", color: "#8fd3a8" },
         0.4,
       );
-      // The year in two rows, as tall as the space that is left.
+      // The year in two rows, as tall as the space that is left and never so
+      // wide that the ball lands on it.
       const top = bottom + 300;
-      const size = Math.min(900, (height - top - 190) / 1.5);
+      const tallest = (height - top - 190) / 1.5;
       const halves = [digits.slice(0, 2), digits.slice(2)];
+      const ballX = STAGE_WIDTH - MARGIN - BALL;
+      const room = ballX - BALL - 30 - MARGIN;
+      const size = Math.min(
+        ...halves.map(
+          (half) =>
+            stage.fit(
+              half,
+              { size: tallest, weight: 900, stretch: "extra-condensed" },
+              room,
+            ).size,
+        ),
+      );
+      const lower = (tallest - size) * 0.75;
       halves.forEach((half, index) => {
         stage.line(
           half,
           MARGIN - 12,
-          top + size * 0.72 * (index + 1) + index * 26,
+          top + lower + size * 0.72 * (index + 1) + index * 26,
           {
             size,
             weight: 900,
@@ -53,14 +69,9 @@ export const coverSlide: SlideFactory = ({ review, name, t }) => {
         );
       });
       const fall = bounce(stage.linear(1.2, 1.4));
-      const rest = height - 330;
-      drawBall(
-        ctx,
-        STAGE_WIDTH - 230,
-        -160 + (rest + 160) * fall,
-        150,
-        fall * 5,
-      );
+      // It comes to rest on the line the year stands on.
+      const rest = top + lower + size * 1.44 + 26 - BALL;
+      drawBall(ctx, ballX, -160 + (rest + 160) * fall, BALL, fall * 5);
     },
   };
 };
@@ -127,25 +138,24 @@ export const gamesSlide: SlideFactory = ({ review, t }) => {
         { size: 100, weight: 900, stretch: "expanded", color: COLORS.ink },
         0.35,
       );
+      const factType = {
+        size: 124,
+        weight: 900,
+        stretch: "extra-condensed",
+        color: COLORS.ink,
+      } as const;
+      const column = Math.max(
+        180,
+        ...facts.map((fact) => stage.measure(String(fact.value), factType)),
+      );
       facts.forEach((fact, index) => {
         const y = height - 250 - (facts.length - 1 - index) * 128;
         const delay = 0.9 + index * 0.18;
         const value = String(stage.count(fact.value, delay));
-        stage.line(
-          value,
-          MARGIN,
-          y,
-          {
-            size: 124,
-            weight: 900,
-            stretch: "extra-condensed",
-            color: COLORS.ink,
-          },
-          delay,
-        );
+        stage.line(value, MARGIN, y, factType, delay);
         stage.line(
           fact.label,
-          MARGIN + 230,
+          MARGIN + column + 50,
           y - 6,
           { size: 54, weight: 700, color: COLORS.ink },
           delay + 0.08,

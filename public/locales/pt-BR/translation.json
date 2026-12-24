@@ -943,6 +943,7 @@
       },
       "edit_named": "Editar {{event}}",
       "delete_named": "Excluir {{event}}",
+      "match_without_events": "Nenhum lance registrado.",
       "match_and_length": "Partida {{n}}, duração {{length}}"
     },
     "available": {

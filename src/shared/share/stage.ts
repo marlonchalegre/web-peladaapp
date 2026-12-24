@@ -1,10 +1,13 @@
+import condensedUrl from "./fonts/archivo-black-condensed.woff2";
+import expandedUrl from "./fonts/archivo-black-expanded.woff2";
+
 /** Width every story is drawn at. The height follows the screen or the export. */
 export const STAGE_WIDTH = 1080;
 export const STORY_HEIGHT = 1920;
 /** Text and figures stay inside this margin. */
 export const MARGIN = 84;
 
-type Stretch = "extra-condensed" | "condensed" | "normal" | "expanded";
+type Stretch = "extra-condensed" | "normal" | "expanded";
 
 export interface Type {
   size: number;
@@ -14,20 +17,44 @@ export interface Type {
   align?: CanvasTextAlign;
 }
 
-const fontOf = ({ size, weight = 600, stretch = "normal" }: Type) =>
-  `${weight} ${stretch} ${size}px Archivo, system-ui, sans-serif`;
+/**
+ * Some versions of Safari ignore the width of a font on a canvas and draw every
+ * figure too wide. These two cuts are files of their own, already at the right
+ * width; Archivo follows them for the letters they do not have.
+ */
+const CUTS: Partial<Record<Stretch, { family: string; url: string }>> = {
+  "extra-condensed": { family: "Archivo Story Condensed", url: condensedUrl },
+  expanded: { family: "Archivo Story Expanded", url: expandedUrl },
+};
+
+export const fontOf = ({ size, weight = 600, stretch = "normal" }: Type) => {
+  const cut = CUTS[stretch];
+  return `${weight} ${stretch} ${size}px ${cut ? `"${cut.family}", ` : ""}Archivo, system-ui, sans-serif`;
+};
+
+let cutsLoading: Promise<unknown> | null = null;
+
+const loadCuts = () => {
+  cutsLoading ??= Promise.allSettled(
+    Object.values(CUTS).map(async ({ family, url }) => {
+      const face = new FontFace(family, `url(${url})`, { weight: "900" });
+      document.fonts.add(await face.load());
+    }),
+  );
+  return cutsLoading;
+};
 
 /** A canvas does not wait for web fonts: load every cut before drawing. */
 export async function loadStageFonts(): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
-  await Promise.all(
-    [
+  await Promise.allSettled([
+    loadCuts(),
+    ...[
       fontOf({ size: 40, weight: 600 }),
       fontOf({ size: 40, weight: 700 }),
-      fontOf({ size: 40, weight: 900, stretch: "expanded" }),
-      fontOf({ size: 40, weight: 900, stretch: "extra-condensed" }),
+      "900 expanded 40px Archivo",
     ].map((font) => document.fonts.load(font)),
-  ).catch(() => undefined);
+  ]);
 }
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));

@@ -294,13 +294,22 @@ export default function PeladaTimeline({
       if (list) list.push(ev);
       else eventsByMatchId.set(ev.match_id, [ev]);
     }
-    return [...matches]
-      .sort((a, b) => a.sequence - b.sequence)
-      .map((match) => ({
-        match,
-        grouped: groupMatchTimelineEvents(eventsByMatchId.get(match.id) ?? []),
-      }))
-      .filter((entry) => entry.grouped.length > 0);
+    return (
+      [...matches]
+        .sort((a, b) => a.sequence - b.sequence)
+        .map((match) => ({
+          match,
+          grouped: groupMatchTimelineEvents(
+            eventsByMatchId.get(match.id) ?? [],
+          ),
+        }))
+        // A goalless match was played too: without it the report skips a number.
+        .filter(
+          ({ match, grouped }) =>
+            grouped.length > 0 ||
+            (match.status || "").toLowerCase() === "finished",
+        )
+    );
   }, [matches, events]);
 
   const handleExportTimeline = async () => {
@@ -466,7 +475,12 @@ export default function PeladaTimeline({
               length: formatMs(match.timer_accumulated_ms || 0),
             })}
           >
-            <Box component="ul" sx={listSx}>
+            {grouped.length === 0 && (
+              <Typography sx={{ px: 2, py: 2, color: "text.secondary" }}>
+                {t("peladas.timeline.match_without_events")}
+              </Typography>
+            )}
+            <Box component="ul" sx={listSx} hidden={grouped.length === 0}>
               {grouped.map((groupedEvent) => {
                 const playerId = (
                   groupedEvent.goalEvent || groupedEvent.standaloneEvent
