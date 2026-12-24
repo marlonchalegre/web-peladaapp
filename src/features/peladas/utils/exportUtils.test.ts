@@ -6,6 +6,9 @@ import {
   generateAnnouncementText,
   generateExportCsv,
   copyToClipboard,
+  downloadFile,
+  openWhatsAppShare,
+  buildPendingReminderWhatsAppMessage,
 } from "./exportUtils";
 
 describe("exportUtils", () => {
@@ -51,5 +54,50 @@ describe("exportUtils", () => {
     const success = await copyToClipboard("test");
     expect(success).toBe(true);
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith("test");
+
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    expect(await copyToClipboard("test")).toBe(false);
+  });
+
+  it("downloadFile creates anchor, triggers click, and cleans up", () => {
+    const createObjectURL = vi.fn(() => "blob:csv");
+    vi.stubGlobal("URL", { createObjectURL });
+    const click = vi.fn();
+    const link = {
+      href: "",
+      download: "",
+      click,
+    } as unknown as HTMLAnchorElement;
+    vi.spyOn(document, "createElement").mockReturnValue(link);
+    vi.spyOn(document.body, "appendChild").mockImplementation(() => link);
+    vi.spyOn(document.body, "removeChild").mockImplementation(() => link);
+
+    downloadFile("teams.csv", "a;b", "text/csv");
+    expect(link.download).toBe("teams.csv");
+    expect(link.href).toBe("blob:csv");
+    expect(click).toHaveBeenCalled();
+
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("openWhatsAppShare and buildPendingReminderWhatsAppMessage format messages", () => {
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    openWhatsAppShare("Hello world!");
+    expect(openSpy).toHaveBeenCalledWith(
+      "https://api.whatsapp.com/send?text=Hello%20world!",
+      "_blank",
+    );
+
+    const t = (_k: string, opts?: Record<string, unknown>) =>
+      String(opts?.defaultValue ?? _k);
+    expect(
+      buildPendingReminderWhatsAppMessage([], 3, "Sábado", 15, t),
+    ).toContain("3 jogadores");
+    expect(
+      buildPendingReminderWhatsAppMessage(["Ana"], 1, "Sábado", 15, t),
+    ).toContain("• Ana");
   });
 });

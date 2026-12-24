@@ -549,4 +549,82 @@ describe("AdminPanelPage", () => {
       expect(mockDeletePeladaAdmin).toHaveBeenCalledWith("pelada-1");
     });
   });
+
+  it("redirects non-super-admin users to /home", async () => {
+    (useAuth as Mock).mockReturnValue({
+      user: { id: "u2", name: "Regular User", is_super_admin: false },
+    });
+
+    render(
+      <MemoryRouter>
+        <AdminPanelPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/home");
+    });
+  });
+
+  it("opens feature flags and send notification dialogs from organizations tab", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AdminPanelPage />
+      </MemoryRouter>,
+    );
+
+    const orgsTab = await screen.findByRole("tab", {
+      name: "admin.tabs.organizations",
+    });
+    await user.click(orgsTab);
+
+    await waitFor(() => {
+      expect(screen.getByText("Cool Organization")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByTestId("send-notification-btn-org-1"));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("refreshes users, organizations, and peladas tabs", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AdminPanelPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("John Doe")).toBeInTheDocument();
+    });
+
+    const refreshUsers = screen.getByRole("button", {
+      name: /refresh|atualizar/i,
+    });
+    await user.click(refreshUsers);
+    expect(mockSearchUsers).toHaveBeenCalledTimes(2);
+
+    await user.click(
+      screen.getByRole("tab", { name: "admin.tabs.organizations" }),
+    );
+    await waitFor(() => {
+      expect(mockListOrganizationsAdmin).toHaveBeenCalled();
+    });
+    const refreshOrgs = screen.getByRole("button", {
+      name: /refresh|atualizar/i,
+    });
+    await user.click(refreshOrgs);
+    expect(mockListOrganizationsAdmin).toHaveBeenCalledTimes(2);
+
+    await user.click(screen.getByRole("tab", { name: "admin.tabs.peladas" }));
+    await waitFor(() => {
+      expect(mockListPeladasAdmin).toHaveBeenCalled();
+    });
+    const refreshPeladas = screen.getByRole("button", {
+      name: /refresh|atualizar/i,
+    });
+    await user.click(refreshPeladas);
+    expect(mockListPeladasAdmin).toHaveBeenCalledTimes(2);
+  });
 });

@@ -43,6 +43,8 @@ const { mockApiClient, mockApi } = vi.hoisted(() => ({
     updateVotingEnabled: vi.fn(),
     getInviteLink: vi.fn(),
     updatePelada: vi.fn(),
+    updateArrivalOrder: vi.fn(),
+    replacePeladaTeamsPlayers: vi.fn(),
     randomizeTeams: vi.fn(),
     addPlayersToPeladaFromOrg: vi.fn(),
     markTransactionPaid: vi.fn(),
@@ -1159,5 +1161,40 @@ describe("usePeladaDetail", () => {
       "player-to-remove",
     );
     expect(mockApi.getPeladaFullDetails).toHaveBeenCalledTimes(2);
+  });
+
+  it("saves arrival order (with optional arrival_fifo draw) and confirms captain draft", async () => {
+    mockApi.updateArrivalOrder.mockResolvedValue({});
+    mockApi.replacePeladaTeamsPlayers.mockResolvedValue({});
+    mockApiClient.post.mockResolvedValue({ success: true });
+
+    const { result } = renderHook(() => usePeladaDetail(peladaId), {
+      wrapper: ({ children }) => <MemoryRouter>{children}</MemoryRouter>,
+    });
+
+    await waitFor(() => expect(result.current.pelada).not.toBeNull());
+
+    await act(async () => {
+      await result.current.handleSaveArrivalOrder(["pl1", "pl2"], true);
+    });
+    expect(mockApi.updateArrivalOrder).toHaveBeenCalledWith("p1", [
+      "pl1",
+      "pl2",
+    ]);
+    expect(mockApiClient.post).toHaveBeenCalledWith(
+      "/api/peladas/p1/teams/randomize",
+      expect.objectContaining({ algorithm: "arrival_fifo" }),
+    );
+
+    await act(async () => {
+      await result.current.handleConfirmCaptainDraft({
+        t1: ["pl1"],
+        t2: ["pl2"],
+      });
+    });
+    expect(mockApi.replacePeladaTeamsPlayers).toHaveBeenCalledWith("p1", {
+      t1: ["pl1"],
+      t2: ["pl2"],
+    });
   });
 });

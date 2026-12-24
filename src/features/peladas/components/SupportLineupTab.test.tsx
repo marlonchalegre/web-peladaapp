@@ -556,4 +556,101 @@ describe("SupportLineupTab", () => {
     expect(avatarTexts).not.toContain("Charlie");
     expect(avatarTexts).not.toContain("David");
   });
+
+  it("handles WhatsApp notification success and error, and action errors", async () => {
+    const onNotifyWhatsApp = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("WhatsApp down"));
+    const onUpdateMatch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("Update failed"));
+    const onRerollMatch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("Reroll failed"));
+
+    render(
+      <ThemeContextProvider>
+        <SupportLineupTab
+          matches={mockMatches}
+          teams={mockTeams}
+          teamPlayers={mockTeamPlayers}
+          orgPlayerIdToUserId={mockOrgPlayerIdToUserId}
+          userIdToName={mockUserIdToName}
+          orgPlayerIdToPlayer={mockOrgPlayerIdToPlayer}
+          attendance={[]}
+          isAdmin={true}
+          onGenerateAll={vi.fn()}
+          onUpdateMatch={onUpdateMatch}
+          onRerollMatch={onRerollMatch}
+          onNotifyWhatsApp={onNotifyWhatsApp}
+        />
+      </ThemeContextProvider>,
+    );
+
+    // Swap failure shows error
+    fireEvent.click(screen.getByTestId("swap-support-roles-1"));
+    expect(await screen.findByText("Update failed")).toBeInTheDocument();
+
+    // Reroll failure shows error
+    fireEvent.click(screen.getByTestId("reroll-support-match-1"));
+    const confirmReroll =
+      screen.queryByTestId("pretty-confirm-button") ||
+      screen.getByText(/common\.confirm|Confirmar|Re-sortear/i);
+    fireEvent.click(confirmReroll);
+    expect(await screen.findByText("Reroll failed")).toBeInTheDocument();
+
+    // Notify WhatsApp success
+    fireEvent.click(screen.getByTestId("notify-whatsapp-support-button"));
+    const confirmNotify = screen
+      .getAllByTestId("pretty-confirm-button")
+      .at(-1)!;
+    fireEvent.click(confirmNotify);
+    await waitFor(() => {
+      expect(onNotifyWhatsApp).toHaveBeenCalledTimes(1);
+    });
+
+    // Notify WhatsApp error
+    fireEvent.click(screen.getByTestId("notify-whatsapp-support-button"));
+    const confirmNotify2 = screen
+      .getAllByTestId("pretty-confirm-button")
+      .at(-1)!;
+    fireEvent.click(confirmNotify2);
+    expect(await screen.findByText("WhatsApp down")).toBeInTheDocument();
+  });
+
+  it("changes camera duty player via select dropdown", async () => {
+    const onUpdateMatch = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ThemeContextProvider>
+        <SupportLineupTab
+          matches={mockMatches}
+          teams={mockTeams}
+          teamPlayers={mockTeamPlayers}
+          orgPlayerIdToUserId={mockOrgPlayerIdToUserId}
+          userIdToName={mockUserIdToName}
+          orgPlayerIdToPlayer={mockOrgPlayerIdToPlayer}
+          attendance={[]}
+          isAdmin={true}
+          onGenerateAll={vi.fn()}
+          onUpdateMatch={onUpdateMatch}
+          onRerollMatch={vi.fn()}
+        />
+      </ThemeContextProvider>,
+    );
+
+    const selects = screen.getAllByRole("combobox");
+    fireEvent.mouseDown(selects[0]);
+    const options = await screen.findAllByRole("option");
+    fireEvent.click(options[options.length - 1]);
+
+    await waitFor(() => {
+      expect(onUpdateMatch).toHaveBeenCalledWith(
+        "match-1",
+        expect.objectContaining({
+          support_camera_player_id: expect.anything(),
+        }),
+      );
+    });
+  });
 });

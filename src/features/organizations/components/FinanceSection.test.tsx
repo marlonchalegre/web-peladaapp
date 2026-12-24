@@ -264,4 +264,130 @@ describe("FinanceSection", () => {
       );
     });
   });
+
+  it("handles API errors on dynamic load and config save", async () => {
+    mockApi.getFinanceSummary.mockRejectedValueOnce(new Error("boom"));
+    render(<FinanceSection orgId={"10"} isAdmin={true} />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("organizations.management.finance.error.load_failed"),
+      ).toBeDefined();
+    });
+
+    mockApi.updateOrganizationFinance.mockRejectedValueOnce(
+      new Error("save-fail"),
+    );
+    fireEvent.click(screen.getByTestId("finance-tab-config"));
+    await waitFor(() => {
+      expect(screen.getByTestId("save-finance-config-button")).toBeDefined();
+    });
+    fireEvent.click(screen.getByTestId("save-finance-config-button"));
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "organizations.management.finance.config.error.save_failed",
+        ),
+      ).toBeDefined();
+    });
+  });
+
+  it("opens add transaction dialog, submits transaction, and reverses transaction", async () => {
+    render(<FinanceSection orgId={"10"} isAdmin={true} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Alice")).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByTestId("finance-tab-transactions"));
+    await waitFor(() => {
+      expect(screen.getByText("Test income")).toBeDefined();
+    });
+
+    // Open Add Transaction dialog
+    const addBtn = screen.getByTestId("add-transaction-button");
+    fireEvent.click(addBtn);
+
+    const amountInput = screen.getByTestId("tx-amount-input");
+    fireEvent.change(amountInput, { target: { value: "50" } });
+    const descInput = screen.getByTestId("tx-description-input");
+    fireEvent.change(descInput, { target: { value: "New ball" } });
+
+    fireEvent.click(screen.getByTestId("confirm-add-transaction-button"));
+    await waitFor(() => {
+      expect(mockApi.addTransaction).toHaveBeenCalled();
+    });
+
+    // Reverse transaction
+    const reverseTxBtn = screen.getByTestId("reverse-transaction-1");
+    fireEvent.click(reverseTxBtn);
+
+    const confirmReverseBtn = await screen.findByRole("button", {
+      name: "common.confirm",
+    });
+    fireEvent.click(confirmReverseBtn);
+
+    await waitFor(() => {
+      expect(mockApi.reverseTransaction).toHaveBeenCalledWith("10", "1");
+    });
+  });
+
+  it("opens MarkPaymentDialog when monthly fine applies and confirms payment with fine", async () => {
+    mockApi.getOrganizationFinance.mockResolvedValueOnce({
+      ...mockFinance,
+      monthly_fine_amount: 15,
+      monthly_cut_off_day: 1,
+    });
+    const now = new Date();
+    const pastYear = now.getFullYear() - 1;
+    mockApi.getMonthlyPayments.mockResolvedValue([
+      {
+        player_id: "102",
+        player_name: "Bob",
+        member_type: "mensalista",
+        year: pastYear,
+        month: 1,
+        paid: false,
+      },
+    ]);
+
+    render(<FinanceSection orgId={"10"} isAdmin={true} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Bob")).toBeDefined();
+    });
+
+    // Switch year to pastYear so calculateMonthlyFine > 0
+    const yearSelect = screen.getByTestId("year-select");
+    fireEvent.mouseDown(yearSelect);
+    const yearOption = await screen.findByRole("option", {
+      name: String(pastYear),
+    });
+    fireEvent.click(yearOption);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("monthly-payment-row-102")).toBeDefined();
+    });
+
+    const bobBtn = screen
+      .getByTestId("monthly-payment-row-102")
+      .querySelector("button")!;
+    fireEvent.click(bobBtn);
+
+    const confirmWithFine = await screen.findByTestId(
+      "confirm-mark-payment-button",
+    );
+    fireEvent.click(confirmWithFine);
+
+    await waitFor(() => {
+      expect(mockApi.markMonthlyPayment).toHaveBeenCalledWith(
+        "10",
+        expect.objectContaining({
+          player_id: "102",
+          paid: true,
+          fine_amount: 15,
+        }),
+      );
+    });
+  });
 });

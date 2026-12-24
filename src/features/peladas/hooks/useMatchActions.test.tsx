@@ -19,6 +19,10 @@ const { mockApi, mockEnqueueAction } = vi.hoisted(() => ({
     startMatchTimer: vi.fn(),
     pauseMatchTimer: vi.fn(),
     resetMatchTimer: vi.fn(),
+    generatePeladaSupportLineup: vi.fn(),
+    updateMatchSupportLineup: vi.fn(),
+    rerollMatchSupportLineup: vi.fn(),
+    sendNotification: vi.fn(),
   },
   mockEnqueueAction: vi.fn(),
 }));
@@ -1009,6 +1013,96 @@ describe("useMatchActions", () => {
         await result.current.executeClosePelada();
       });
       expect(mockApi.closePelada).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("support lineup actions", () => {
+    it("generates, updates, rerolls, and notifies support lineup", async () => {
+      const updatedMatches = [{ id: "m1", support_camera_player_id: "p3" }];
+      mockApi.generatePeladaSupportLineup.mockResolvedValueOnce(updatedMatches);
+      mockApi.updateMatchSupportLineup.mockResolvedValueOnce({
+        id: "m1",
+        support_camera_player_id: "p4",
+      });
+      mockApi.rerollMatchSupportLineup.mockResolvedValueOnce({
+        id: "m1",
+        support_stats_player_id: "p5",
+      });
+      mockApi.sendNotification.mockResolvedValueOnce({});
+
+      const { result } = renderHook(() =>
+        useMatchActions(peladaId, mockDelegates),
+      );
+
+      await act(async () => {
+        await result.current.generateSupportLineup();
+      });
+      expect(mockDelegates.setMatches).toHaveBeenCalledWith(updatedMatches);
+
+      await act(async () => {
+        await result.current.updateSupportLineup("m1", {
+          support_camera_player_id: "p4",
+        });
+      });
+      expect(mockApi.updateMatchSupportLineup).toHaveBeenCalledWith("m1", {
+        support_camera_player_id: "p4",
+      });
+
+      await act(async () => {
+        await result.current.rerollSupportLineup("m1");
+      });
+      expect(mockApi.rerollMatchSupportLineup).toHaveBeenCalledWith("m1");
+
+      await act(async () => {
+        await result.current.notifySupportLineup("org-1");
+      });
+      expect(mockApi.sendNotification).toHaveBeenCalledWith("org-1", {
+        action: "resend",
+        notification_type: "support-lineup",
+        pelada_id: peladaId,
+      });
+    });
+
+    it("sets error and rethrows on support lineup failures", async () => {
+      mockApi.generatePeladaSupportLineup.mockRejectedValueOnce(
+        new Error("Gen err"),
+      );
+      mockApi.updateMatchSupportLineup.mockRejectedValueOnce(
+        new Error("Upd err"),
+      );
+      mockApi.rerollMatchSupportLineup.mockRejectedValueOnce(
+        new Error("Reroll err"),
+      );
+      mockApi.sendNotification.mockRejectedValueOnce(new Error("Notify err"));
+
+      const { result } = renderHook(() =>
+        useMatchActions(peladaId, mockDelegates),
+      );
+
+      await expect(
+        act(async () => {
+          await result.current.generateSupportLineup();
+        }),
+      ).rejects.toThrow("Gen err");
+      expect(mockDelegates.setError).toHaveBeenCalledWith("Gen err");
+
+      await expect(
+        act(async () => {
+          await result.current.updateSupportLineup("m1", {});
+        }),
+      ).rejects.toThrow("Upd err");
+
+      await expect(
+        act(async () => {
+          await result.current.rerollSupportLineup("m1");
+        }),
+      ).rejects.toThrow("Reroll err");
+
+      await expect(
+        act(async () => {
+          await result.current.notifySupportLineup("org-1");
+        }),
+      ).rejects.toThrow("Notify err");
     });
   });
 });

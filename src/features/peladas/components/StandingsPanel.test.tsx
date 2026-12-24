@@ -243,4 +243,31 @@ describe("StandingsPanel", () => {
     expect(screen.getByTestId("champion-trophy-icon")).toBeInTheDocument();
     expect(screen.getByTitle("common.champion")).toBeInTheDocument();
   });
+
+  it("renders knockout bracket above the standings table when knockout matches exist", () => {
+    const matches: Match[] = [
+      {
+        id: "k1",
+        pelada_id: "p1",
+        sequence: 5,
+        home_team_id: "1",
+        away_team_id: "2",
+        home_score: 3,
+        away_score: 1,
+        status: "finished",
+        stage: "final",
+      },
+    ];
+
+    render(
+      <ThemeContextProvider>
+        <StandingsPanel standings={mockStandings} matches={matches} />
+      </ThemeContextProvider>,
+    );
+
+    expect(
+      screen.getByTestId("standings-knockout-bracket"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("peladas.stages.final")).toBeInTheDocument();
+  });
 });

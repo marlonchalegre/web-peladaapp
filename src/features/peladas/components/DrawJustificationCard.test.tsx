@@ -119,6 +119,47 @@ describe("DrawJustificationCard", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders history highlights, fixed goalkeepers, and opens full justification dialog", () => {
+    const onOpenDialog = vi.fn();
+    const historyJustification: DrawChemistryJustification = {
+      ...chemistryJustification,
+      use_history: true,
+      history: {
+        enabled: true,
+        moves: [{ name: "Ana", from: 1, to: 2 }],
+      },
+      teams: [
+        {
+          name: "Time 1",
+          avg: 7.5,
+          champion_pairs: [{ players: ["Ana", "Beto"], times_together: 3 }],
+        } as unknown as DrawChemistryJustification["teams"][number],
+      ],
+    };
+
+    render(
+      <DrawJustificationCard
+        justification={historyJustification}
+        homeGkName="GK1"
+        awayGkName="GK2"
+        onOpenDialog={onOpenDialog}
+      />,
+    );
+
+    expect(
+      screen.getByText("peladas.draw.justification.champion_pair_text"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("peladas.draw.justification.history_moves_text"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("peladas.draw.justification.fixed_gk_text"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("peladas.draw.justification.view_full"));
+    expect(onOpenDialog).toHaveBeenCalledTimes(1);
+  });
+
   it("warns about incomplete teams when a team is below playersPerTeam", () => {
     render(
       <DrawJustificationCard

@@ -69,4 +69,32 @@ describe("ArrivalOrderDialog", () => {
     fireEvent.click(screen.getByTestId("save-arrival-order-button"));
     expect(onSaveOrder).toHaveBeenCalledWith(["p2", "p1"], false);
   });
+
+  it("reorders players with move up and move down buttons", () => {
+    const onSaveOrder = vi.fn();
+    const players = [
+      makePlayer("p1", "Alice", 1),
+      makePlayer("p2", "Bruno", 2),
+      makePlayer("p3", "Carlos", 3),
+    ];
+
+    render(
+      <ArrivalOrderDialog
+        open
+        onClose={vi.fn()}
+        players={players}
+        numTeams={2}
+        playersPerTeam={1}
+        onSaveOrder={onSaveOrder}
+      />,
+    );
+
+    const moveDownBtns = screen.getAllByRole("button", { name: "move down" });
+    fireEvent.click(moveDownBtns[0]); // [p2, p1, p3]
+    const moveUpBtns = screen.getAllByRole("button", { name: "move up" });
+    fireEvent.click(moveUpBtns[2]); // [p2, p3, p1]
+
+    fireEvent.click(screen.getByTestId("save-arrival-order-button"));
+    expect(onSaveOrder).toHaveBeenCalledWith(["p2", "p3", "p1"], false);
+  });
 });

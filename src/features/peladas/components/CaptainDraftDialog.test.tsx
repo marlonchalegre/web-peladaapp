@@ -64,4 +64,36 @@ describe("CaptainDraftDialog", () => {
       t2: ["p2", "p4", "p5"],
     });
   });
+
+  it("supports manual captain toggle, arrival auto-pick, undo, auto-complete, and back", () => {
+    const onConfirmDraft = vi.fn();
+    render(
+      <CaptainDraftDialog
+        open
+        onClose={vi.fn()}
+        teams={teams}
+        players={players}
+        playersPerTeam={3}
+        onConfirmDraft={onConfirmDraft}
+      />,
+    );
+
+    // Toggle captain manually
+    fireEvent.click(screen.getByTestId("captain-candidate-p1"));
+    fireEvent.click(screen.getByTestId("captain-candidate-p1")); // deselect
+    fireEvent.click(screen.getByTestId("auto-pick-captains-arrival"));
+    fireEvent.click(screen.getByTestId("start-snake-draft-button"));
+
+    // Draft one player then undo
+    fireEvent.click(screen.getByTestId("draft-player-p3"));
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+
+    // Auto-complete remaining
+    fireEvent.click(screen.getByRole("button", { name: "Completar" }));
+    expect(screen.queryByTestId("draft-player-p3")).not.toBeInTheDocument();
+
+    // Go back and re-enter
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByTestId("start-snake-draft-button")).toBeInTheDocument();
+  });
 });

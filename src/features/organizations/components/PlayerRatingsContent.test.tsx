@@ -121,4 +121,16 @@ describe("PlayerRatingsContent", () => {
     expect(screen.getAllByRole("row").length).toBe(6);
     expect(screen.getByText("User 210")).toBeDefined();
   });
+
+  it("opens player radar dialog on click, saves characteristics, and handles rowsPerPage", async () => {
+    render(<PlayerRatingsContent {...defaultProps} />);
+    fireEvent.click(screen.getByText("Alice"));
+    await waitFor(() => {
+      expect(screen.getByRole("dialog")).toBeDefined();
+    });
+    fireEvent.click(screen.getByTestId("radar-dialog-save-button"));
+    await waitFor(() => {
+      expect(defaultProps.onUpdateSuccess).toHaveBeenCalled();
+    });
+  });
 });

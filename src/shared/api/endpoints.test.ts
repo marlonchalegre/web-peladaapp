@@ -805,4 +805,147 @@ describe("endpoints", () => {
       );
     });
   });
+
+  describe("Admin, Voting, Feature Flags, and Geo Endpoints", () => {
+    it("calls voting and feature flag endpoints with expected paths", async () => {
+      mockFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        json: async () => ({}),
+      });
+      await api.getVotingInfo("p1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/peladas/p1/voting-info"),
+        expect.anything(),
+      );
+
+      await api.getVotingResults("p1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/peladas/p1/voting-results"),
+        expect.anything(),
+      );
+
+      await api.getVotingStatus("p1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/peladas/p1/voting-status"),
+        expect.anything(),
+      );
+
+      await api.batchCastVotes("p1", { votes: [] } as never);
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/peladas/p1/votes/batch"),
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      await api.getOrgFeatureFlags("o1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/organizations/o1/feature-flags"),
+        expect.anything(),
+      );
+    });
+
+    it("calls admin endpoints and geo search with expected paths and params", async () => {
+      mockFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        json: async () => ({ data: [], total: 0 }),
+      });
+      await api.listOrganizationsAdmin("fc", 2, 15);
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/organizations"),
+        expect.anything(),
+      );
+
+      mockResponse({ id: "o1", is_blocked: true });
+      await api.toggleBlockOrganization("o1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/organizations/o1/toggle-block"),
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      await api.getOrganizationFeatureFlagsAdmin("o1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/organizations/o1/feature-flags"),
+        expect.anything(),
+      );
+
+      await api.updateOrganizationFeatureFlagsAdmin("o1", {
+        finance_control: true,
+      });
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/organizations/o1/feature-flags"),
+        expect.objectContaining({ method: "PUT" }),
+      );
+
+      await api.toggleBlockUser("u1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/users/u1/toggle-block"),
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      await api.toggleOrgCreation("u1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/users/u1/toggle-org-creation"),
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      await api.toggleGlobalAdmin("u1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/users/u1/toggle-global-admin"),
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      await api.listPeladasAdmin(1, 20);
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/peladas"),
+        expect.anything(),
+      );
+
+      await api.deletePeladaAdmin("p1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/admin/peladas/p1"),
+        expect.objectContaining({ method: "DELETE" }),
+      );
+
+      await api.searchLocations("  Sao Paulo  ");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/geo/search?q=Sao+Paulo"),
+        expect.anything(),
+      );
+
+      await api.getChallengerCandidates("m1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/matches/m1/challenger-candidates"),
+        expect.anything(),
+      );
+
+      await api.updateChallengerLineup("m1", { player_ids: ["p1"] });
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/matches/m1/challenger-lineup"),
+        expect.objectContaining({ method: "PUT" }),
+      );
+
+      await api.generatePeladaSupportLineup("p1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/peladas/p1/support-lineup/generate"),
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      await api.updateMatchSupportLineup("m1", {
+        support_camera_player_id: "p2",
+      });
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/matches/m1/support-lineup"),
+        expect.objectContaining({ method: "PUT" }),
+      );
+
+      await api.rerollMatchSupportLineup("m1");
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining("/api/matches/m1/support-lineup/reroll"),
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
+  });
 });

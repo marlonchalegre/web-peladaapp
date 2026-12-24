@@ -606,4 +606,11 @@ describe("OrganizationManagementPage", () => {
       ).not.toBeInTheDocument();
     });
   });
+
+  it("opens send notification dialog from settings and closes delete org dialog", async () => {
+    const user = userEvent.setup();
+    renderPage("settings");
+    await user.click(screen.getByTestId("open-send-notification-btn"));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
 });

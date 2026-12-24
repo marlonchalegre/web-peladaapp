@@ -4,6 +4,7 @@ import {
   canCopyImage,
   canvasToPng,
   copyImage,
+  downloadImage,
   shareImage,
 } from "../../../shared/share/shareImage";
 import ShareCardDialog from "./ShareCardDialog";
@@ -76,5 +77,25 @@ describe("ShareCardDialog", () => {
     fireEvent.click(screen.getByTestId("share-format-sticker"));
     expect(screen.queryByTestId("share-card-copy")).toBeNull();
     expect(screen.getByTestId("share-card-share")).toBeInTheDocument();
+  });
+
+  it("downloads image, shows downloaded toast on fallback share, and shows error toast on failure", async () => {
+    await open();
+    fireEvent.click(screen.getByTestId("share-card-download"));
+    await waitFor(() =>
+      expect(downloadImage).toHaveBeenCalledWith(
+        expect.any(Blob),
+        "minha-pelada-story.png",
+      ),
+    );
+    expect(await screen.findByText("share.downloaded")).toBeInTheDocument();
+
+    (shareImage as Mock).mockResolvedValueOnce("downloaded");
+    fireEvent.click(screen.getByTestId("share-card-share"));
+    expect(await screen.findByText("share.downloaded")).toBeInTheDocument();
+
+    (canvasToPng as Mock).mockRejectedValueOnce(new Error("empty"));
+    fireEvent.click(screen.getByTestId("share-card-share"));
+    expect(await screen.findByText("share.failed")).toBeInTheDocument();
   });
 });

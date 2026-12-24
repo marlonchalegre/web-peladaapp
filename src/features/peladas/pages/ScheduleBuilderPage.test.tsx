@@ -294,4 +294,191 @@ describe("ScheduleBuilderPage", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("redirects non-admin users back to pelada detail", async () => {
+    (api.get as Mock).mockResolvedValue({
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        is_admin: false,
+      },
+      teams: mockFullDetails.teams,
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/build-schedule"]}>
+        <Routes>
+          <Route
+            path="/peladas/:id/build-schedule"
+            element={<ScheduleBuilderPage />}
+          />
+          <Route
+            path="/peladas/:id"
+            element={<div>Redirected Pelada Detail</div>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText("Redirected Pelada Detail"),
+    ).toBeInTheDocument();
+  });
+
+  it("handles winner_stays_on format with waiting teams and saves 1 match", async () => {
+    (api.get as Mock).mockResolvedValue({
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        format: "winner_stays_on",
+      },
+      teams: [
+        { id: "10", name: "Time A" },
+        { id: "11", name: "Time B" },
+        { id: "12", name: "Time C" },
+      ],
+    });
+    (api.post as Mock).mockResolvedValue({});
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/build-schedule"]}>
+        <Routes>
+          <Route
+            path="/peladas/:id/build-schedule"
+            element={<ScheduleBuilderPage />}
+          />
+          <Route
+            path="/peladas/:id/summary"
+            element={<div>Summary Page</div>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Time C")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("wizard-next-to-summary"));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith(
+        "/api/peladas/1/schedule",
+        expect.objectContaining({
+          matches: [{ home: "10", away: "11", stage: "regular" }],
+        }),
+      );
+      expect(screen.getByText("Summary Page")).toBeInTheDocument();
+    });
+  });
+
+  it("shows error when initial load or save fails", async () => {
+    (api.get as Mock).mockRejectedValueOnce(new Error("Network down"));
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/peladas/1/build-schedule"]}>
+        <Routes>
+          <Route
+            path="/peladas/:id/build-schedule"
+            element={<ScheduleBuilderPage />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Network down")).toBeInTheDocument();
+    unmount();
+
+    (api.get as Mock).mockImplementation((path: string) => {
+      if (path === "/api/peladas/1/full-details")
+        return Promise.resolve(mockFullDetails);
+      if (path.includes("/schedule/preview"))
+        return Promise.resolve(mockPreview);
+      return Promise.reject(new Error("Not found"));
+    });
+    (api.post as Mock).mockRejectedValueOnce(new Error("Save failed"));
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/build-schedule"]}>
+        <Routes>
+          <Route
+            path="/peladas/:id/build-schedule"
+            element={<ScheduleBuilderPage />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue("10")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("save-schedule-button"));
+    expect(await screen.findByText("Save failed")).toBeInTheDocument();
+  });
+
+  it("swaps, moves matches up/down, and refetches preview when matchesPerTeam changes", async () => {
+    (api.get as Mock).mockImplementation((path: string) => {
+      if (path === "/api/peladas/1/full-details")
+        return Promise.resolve(mockFullDetails);
+      if (path.includes("/schedule/preview"))
+        return Promise.resolve({
+          matches: [
+            { home: "10", away: "11" },
+            { home: "11", away: "10" },
+          ],
+        });
+      return Promise.reject(new Error("Not found"));
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/build-schedule"]}>
+        <Routes>
+          <Route
+            path="/peladas/:id/build-schedule"
+            element={<ScheduleBuilderPage />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("swap-button-0")).toBeInTheDocument();
+    });
+
+    // Swap match 0 (10 vs 11 -> 11 vs 10)
+    fireEvent.click(screen.getByTestId("swap-button-0"));
+    expect(screen.getAllByDisplayValue("11")).toHaveLength(2);
+
+    // Move match 0 down and match 1 up
+    const downBtns = screen.getAllByRole("button", {
+      name: "peladas.detail.schedule.action.down",
+    });
+    fireEvent.click(downBtns[0]);
+    const upBtns = screen.getAllByRole("button", {
+      name: "peladas.detail.schedule.action.up",
+    });
+    fireEvent.click(upBtns[1]);
+
+    // Update home team of match 0 via select
+    const homeSelect0 = screen
+      .getByTestId("home-select-0")
+      .querySelector('[role="combobox"]')!;
+    fireEvent.mouseDown(homeSelect0);
+    const teamOptions = await screen.findAllByRole("option");
+    fireEvent.click(teamOptions[0]);
+
+    // Change matches per team select
+    const select = screen
+      .getByTestId("matches-per-team-select")
+      .querySelector('[role="combobox"]')!;
+    fireEvent.mouseDown(select);
+    const options = await screen.findAllByRole("option");
+    fireEvent.click(options[2]); // 3 matches per team
+
+    await waitFor(() => {
+      expect(api.get).toHaveBeenCalledWith("/api/peladas/1/schedule/preview", {
+        format: "round_robin",
+        matches_per_team: 3,
+      });
+    });
+  });
 });

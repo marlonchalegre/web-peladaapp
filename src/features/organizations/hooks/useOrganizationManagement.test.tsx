@@ -617,4 +617,69 @@ describe("useOrganizationManagement", () => {
     expect(result.current.invitations).toEqual([]);
     expect(result.current.publicInviteLink).toBeNull();
   });
+
+  it("handles waitlist add, remove, promote, and error propagation", async () => {
+    const waitlistEntry = { player_id: "pl-9", player_name: "New Candidate" };
+    mockApi.joinMonthlyWaitlist.mockResolvedValue({});
+    mockApi.leaveMonthlyWaitlist.mockResolvedValue({});
+    mockApi.promoteMonthlyWaitlistPlayer.mockResolvedValue({});
+    mockApi.listMonthlyWaitlist
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([waitlistEntry])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+
+    const { result } = renderHook(() => useOrganizationManagement(orgId), {
+      wrapper: MemoryRouter,
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(async () => {
+      await result.current.handleAddWaitlistCandidate("pl-9");
+    });
+    expect(mockApi.joinMonthlyWaitlist).toHaveBeenCalledWith(orgId, "pl-9");
+    expect(result.current.waitlist).toEqual([waitlistEntry]);
+
+    await act(async () => {
+      await result.current.handleRemoveWaitlistCandidate("pl-9");
+    });
+    expect(mockApi.leaveMonthlyWaitlist).toHaveBeenCalledWith(orgId, "pl-9");
+    expect(result.current.waitlist).toEqual([]);
+
+    await act(async () => {
+      await result.current.handlePromoteWaitlistCandidate("pl-9");
+    });
+    expect(mockApi.promoteMonthlyWaitlistPlayer).toHaveBeenCalledWith(
+      orgId,
+      "pl-9",
+    );
+
+    // Error propagation
+    mockApi.joinMonthlyWaitlist.mockRejectedValueOnce(
+      new Error("Waitlist full"),
+    );
+    await expect(
+      act(async () => {
+        await result.current.handleAddWaitlistCandidate("pl-10");
+      }),
+    ).rejects.toThrow("Waitlist full");
+
+    mockApi.leaveMonthlyWaitlist.mockRejectedValueOnce(
+      new Error("Leave failed"),
+    );
+    await expect(
+      act(async () => {
+        await result.current.handleRemoveWaitlistCandidate("pl-10");
+      }),
+    ).rejects.toThrow("Leave failed");
+
+    mockApi.promoteMonthlyWaitlistPlayer.mockRejectedValueOnce(
+      new Error("Promote failed"),
+    );
+    await expect(
+      act(async () => {
+        await result.current.handlePromoteWaitlistCandidate("pl-10");
+      }),
+    ).rejects.toThrow("Promote failed");
+  });
 });

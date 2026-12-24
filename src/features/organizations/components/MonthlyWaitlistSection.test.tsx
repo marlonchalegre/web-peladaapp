@@ -166,12 +166,13 @@ describe("MonthlyWaitlistSection", () => {
     });
   });
 
-  it("opens add candidate dialog filtering already added or mensalista players", () => {
+  it("opens add candidate dialog filtering already added or mensalista players and adds candidate", async () => {
+    const onAdd = vi.fn().mockResolvedValue(undefined);
     render(
       <MonthlyWaitlistSection
         waitlist={mockWaitlist}
         players={mockPlayers}
-        onAddCandidate={vi.fn()}
+        onAddCandidate={onAdd}
         onRemoveCandidate={vi.fn()}
         onPromoteCandidate={vi.fn()}
         actionLoading={false}
@@ -181,6 +182,15 @@ describe("MonthlyWaitlistSection", () => {
     fireEvent.click(screen.getByTestId("waitlist-add-button"));
 
     // Eligible player should be Guest 1 (p4) since p1 is mensalista and p2, p3 are already in waitlist
-    expect(screen.getByTestId("waitlist-candidate-select")).toBeInTheDocument();
+    const select = screen
+      .getByTestId("waitlist-candidate-select")
+      .querySelector('[role="combobox"]')!;
+    fireEvent.mouseDown(select);
+    fireEvent.click(await screen.findByText(/Guest 1/));
+
+    fireEvent.click(screen.getByTestId("confirm-add-candidate-btn"));
+    await waitFor(() => {
+      expect(onAdd).toHaveBeenCalledWith("p4");
+    });
   });
 });

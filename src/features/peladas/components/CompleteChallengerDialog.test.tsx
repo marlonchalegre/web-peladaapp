@@ -82,4 +82,58 @@ describe("CompleteChallengerDialog", () => {
     expect(onSaved).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("handles candidate fetch error and save error", async () => {
+    mockGetChallengerCandidates.mockRejectedValueOnce(new Error("Load error"));
+
+    const { unmount } = render(
+      <CompleteChallengerDialog
+        open={true}
+        matchId="m2"
+        teamName="Time 2"
+        playerNameById={{ p6: "Player Six", p7: "Player Seven" }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("Load error")).toBeInTheDocument();
+    unmount();
+
+    mockGetChallengerCandidates.mockResolvedValueOnce({
+      needed: 1,
+      away_team_id: "t2",
+      bench_player_ids: [],
+      selected_player_ids: [],
+      candidates: [
+        {
+          player_id: "p6",
+          consecutive_games: 1,
+          total_games: 1,
+          eligible_by_fairness: true,
+        },
+      ],
+    });
+    mockUpdateChallengerLineup.mockRejectedValueOnce(new Error("Save error"));
+
+    render(
+      <CompleteChallengerDialog
+        open={true}
+        matchId="m3"
+        teamName="Time 3"
+        playerNameById={{ p6: "Player Six" }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("Player Six")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("challenger-candidate-p6"));
+    fireEvent.click(screen.getByTestId("challenger-save-button"));
+    expect(await screen.findByText("Save error")).toBeInTheDocument();
+
+    // Toggling off deselects and disables save button again
+    fireEvent.click(screen.getByTestId("challenger-candidate-p6"));
+    expect(screen.getByTestId("challenger-save-button")).toBeDisabled();
+  });
 });

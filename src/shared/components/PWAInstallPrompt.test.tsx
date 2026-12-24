@@ -1,18 +1,18 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
-  cleanup,
   render,
   screen,
   fireEvent,
   waitFor,
+  act,
 } from "@testing-library/react";
-import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
-import * as analytics from "../../lib/analytics";
-import { resetVersionCacheForTesting } from "../../lib/version";
+import * as versionLib from "../../lib/version";
+import * as analyticsLib from "../../lib/analytics";
 
-let mockNeedRefresh = false;
-const mockUpdateServiceWorker = vi.fn();
 const mockSetNeedRefresh = vi.fn();
+const mockUpdateServiceWorker = vi.fn();
+let mockNeedRefresh = false;
 
 vi.mock("virtual:pwa-register/react", () => ({
   useRegisterSW: () => ({
@@ -21,153 +21,197 @@ vi.mock("virtual:pwa-register/react", () => ({
   }),
 }));
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        "app.new_version_available": "Uma nova versão está disponível!",
-        "common.update": "Atualizar",
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
+const mockSetShowIOSInstructions = vi.fn();
+let mockShowIOSInstructions = false;
 
 vi.mock("../../app/providers/PWAContext", () => ({
   usePWA: () => ({
-    showIOSInstructions: false,
-    setShowIOSInstructions: vi.fn(),
+    showIOSInstructions: mockShowIOSInstructions,
+    setShowIOSInstructions: mockSetShowIOSInstructions,
   }),
 }));
 
 describe("PWAInstallPrompt", () => {
+  const reloadMock = vi.fn();
+  const originalLocation = window.location;
+
   beforeEach(() => {
     vi.clearAllMocks();
-    resetVersionCacheForTesting();
     mockNeedRefresh = false;
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ version: "20260924-1000" }),
-    });
-  });
+    mockShowIOSInstructions = false;
+    localStorage.clear();
 
-  it("logs app_version_update_available when needRefresh is true", async () => {
-    mockNeedRefresh = true;
-    const logUpdateAvailableSpy = vi.spyOn(
-      analytics,
-      "logAppVersionUpdateAvailable",
-    );
-
-    render(<PWAInstallPrompt />);
-
-    await waitFor(() => {
-      expect(logUpdateAvailableSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          newVersion: "20260924-1000",
-        }),
-      );
-    });
-
-    expect(
-      screen.getByText("Uma nova versão está disponível!"),
-    ).toBeInTheDocument();
-  });
-
-  it("logs app_version_update_accepted when user clicks update button", async () => {
-    mockNeedRefresh = true;
-    const logUpdateAcceptedSpy = vi.spyOn(
-      analytics,
-      "logAppVersionUpdateAccepted",
-    );
-
-    render(<PWAInstallPrompt />);
-
-    const updateButton = await screen.findByRole("button", {
-      name: "Atualizar",
-    });
-
-    await waitFor(() => {
-      expect(analytics.logAppVersionUpdateAvailable).toHaveBeenCalledWith(
-        expect.objectContaining({
-          newVersion: "20260924-1000",
-        }),
-      );
-    });
-
-    fireEvent.click(updateButton);
-
-    expect(mockUpdateServiceWorker).toHaveBeenCalledWith(true);
-    expect(logUpdateAcceptedSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        currentVersion: "dev",
-        newVersion: "20260924-1000",
-      }),
-    );
-  });
-
-  it("logs app_version_mismatch when version mismatch is detected", async () => {
-    vi.stubEnv("VITE_APP_VERSION", "20260920-1000");
-    const logMismatchSpy = vi.spyOn(analytics, "logAppVersionMismatch");
-
-    // Mock window.location.reload
-    const originalReload = window.location.reload;
     Object.defineProperty(window, "location", {
-      writable: true,
-      value: { ...window.location, reload: vi.fn(), hostname: "pelada.app" },
+      value: {
+        ...originalLocation,
+        hostname: "minhapelada.app",
+        reload: reloadMock,
+      },
+      configurable: true,
     });
+
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, "location", {
+      value: originalLocation,
+      configurable: true,
+    });
+    vi.restoreAllMocks();
+  });
+
+  it("clears caches, unregisters service workers, and reloads on version mismatch", async () => {
+    const unregister = vi.fn(async () => true);
+    const cacheDelete = vi.fn(async () => true);
+
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        controller: { state: "activated", scriptURL: "/sw.js" },
+        getRegistrations: vi.fn(async () => [{ unregister }]),
+        getRegistration: vi.fn(async () => ({ update: vi.fn() })),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+      configurable: true,
+    });
+
+    Object.defineProperty(window, "caches", {
+      value: {
+        keys: vi.fn(async () => ["workbox-precache-v1"]),
+        delete: cacheDelete,
+      },
+      configurable: true,
+    });
+
+    vi.spyOn(versionLib, "getClientVersion").mockReturnValue("1.0.0");
+    vi.spyOn(versionLib, "fetchVersionInfo").mockResolvedValue({
+      version: "1.1.0",
+      gitHash: "abc123",
+      buildTime: "2026-01-01",
+    });
+    const mismatchSpy = vi
+      .spyOn(analyticsLib, "logAppVersionMismatch")
+      .mockImplementation(() => {});
 
     render(<PWAInstallPrompt />);
 
     await waitFor(() => {
-      expect(logMismatchSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          currentVersion: "20260920-1000",
-          serverVersion: "20260924-1000",
-          reason: "Version Mismatch",
-        }),
-      );
+      expect(mismatchSpy).toHaveBeenCalledWith({
+        currentVersion: "1.0.0",
+        serverVersion: "1.1.0",
+        reason: "Version Mismatch",
+      });
+      expect(unregister).toHaveBeenCalled();
+      expect(cacheDelete).toHaveBeenCalledWith("workbox-precache-v1");
+      expect(reloadMock).toHaveBeenCalled();
     });
-
-    window.location.reload = originalReload;
-    vi.unstubAllEnvs();
   });
 
-  describe("when a service worker takes control", () => {
-    const takeControl = (previous: object | null) => {
-      const worker = Object.assign(new EventTarget(), {
-        controller: previous,
-        getRegistration: vi.fn().mockResolvedValue(undefined),
-        getRegistrations: vi.fn().mockResolvedValue([]),
-      });
-      vi.stubGlobal("navigator", {
-        userAgent: "test",
-        onLine: true,
-        serviceWorker: worker,
-      });
-      const reload = vi.fn();
-      Object.defineProperty(window, "location", {
-        writable: true,
-        value: { ...window.location, reload, hostname: "localhost" },
-      });
-      render(<PWAInstallPrompt />);
-      worker.controller = {};
-      worker.dispatchEvent(new Event("controllerchange"));
-      return { reload, worker };
+  it("renders update snackbar when needRefresh is true and calls updateServiceWorker on click", async () => {
+    mockNeedRefresh = true;
+    vi.spyOn(versionLib, "getClientVersion").mockReturnValue("1.0.0");
+    vi.spyOn(versionLib, "fetchVersionInfo").mockResolvedValue({
+      version: "1.0.0",
+      gitHash: "abc",
+      buildTime: "2026-01-01",
+    });
+    const acceptedSpy = vi
+      .spyOn(analyticsLib, "logAppVersionUpdateAccepted")
+      .mockImplementation(() => {});
+
+    render(<PWAInstallPrompt />);
+
+    const updateBtn = await screen.findByRole("button", {
+      name: "common.update",
+    });
+    fireEvent.click(updateBtn);
+
+    expect(acceptedSpy).toHaveBeenCalled();
+    expect(mockUpdateServiceWorker).toHaveBeenCalledWith(true);
+  });
+
+  it("renders iOS instructions snackbar and dismisses on close", () => {
+    mockShowIOSInstructions = true;
+    vi.spyOn(versionLib, "fetchVersionInfo").mockResolvedValue(null);
+
+    render(<PWAInstallPrompt />);
+
+    expect(screen.getByText("app.ios_install_prompt")).toBeInTheDocument();
+    const closeBtn = screen.getByRole("button", { name: "close" });
+    fireEvent.click(closeBtn);
+    expect(mockSetShowIOSInstructions).toHaveBeenCalledWith(false);
+  });
+
+  it("reloads on serviceWorker controllerchange only when a previous controller existed", () => {
+    let controllerChangeHandler: (() => void) | null = null;
+    const swMock = {
+      controller: null as { state: string; scriptURL: string } | null,
+      addEventListener: vi.fn((event: string, cb: () => void) => {
+        if (event === "controllerchange") controllerChangeHandler = cb;
+      }),
+      removeEventListener: vi.fn(),
+      getRegistration: vi.fn(async () => undefined),
     };
-    afterEach(() => {
-      cleanup();
-      vi.unstubAllGlobals();
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: swMock,
+      configurable: true,
     });
+    vi.spyOn(versionLib, "fetchVersionInfo").mockResolvedValue(null);
+    vi.spyOn(versionLib, "getClientVersion").mockReturnValue("1.0.0");
+    const updatedSpy = vi
+      .spyOn(analyticsLib, "logAppVersionUpdated")
+      .mockImplementation(() => {});
 
-    it("keeps the page on the first visit, so nothing typed is lost", () => {
-      const { reload, worker } = takeControl(null);
-      expect(reload).not.toHaveBeenCalled();
-      worker.dispatchEvent(new Event("controllerchange"));
-      expect(reload).toHaveBeenCalledTimes(1);
+    render(<PWAInstallPrompt />);
+
+    // First controllerchange (first visit install) should NOT reload
+    swMock.controller = { state: "activated", scriptURL: "/sw.js" };
+    act(() => {
+      controllerChangeHandler?.();
     });
+    expect(reloadMock).not.toHaveBeenCalled();
 
-    it("reloads when a new version replaces the running one", () => {
-      expect(takeControl({}).reload).toHaveBeenCalledTimes(1);
+    // Second controllerchange (actual update) SHOULD reload and log
+    act(() => {
+      controllerChangeHandler?.();
+    });
+    expect(updatedSpy).toHaveBeenCalledWith("1.0.0");
+    expect(reloadMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("re-checks version and service worker on window focus after 60s cooldown", async () => {
+    let now = 100_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const updateMock = vi.fn(async () => {});
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        controller: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        getRegistration: vi.fn(async () => ({ update: updateMock })),
+      },
+      configurable: true,
+    });
+    const fetchSpy = vi
+      .spyOn(versionLib, "fetchVersionInfo")
+      .mockResolvedValue({ version: "1.0.0", gitHash: "a", buildTime: "b" });
+    vi.spyOn(versionLib, "getClientVersion").mockReturnValue("1.0.0");
+
+    render(<PWAInstallPrompt />);
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+
+    // Focus within 60s should be throttled
+    fireEvent(window, new Event("focus"));
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    // Focus after 60s should trigger checkVersion + registration.update()
+    now += 61_000;
+    fireEvent(window, new Event("focus"));
+    await waitFor(() => {
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      expect(updateMock).toHaveBeenCalledTimes(1);
     });
   });
 });

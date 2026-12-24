@@ -123,4 +123,60 @@ describe("PeladaSummaryPage", () => {
       expect(screen.getByTestId("start-pelada-button")).toBeDisabled(),
     );
   });
+
+  it("redirects non-admins, starts WSO pelada, and shows load/start errors", async () => {
+    (api.get as Mock).mockResolvedValueOnce({
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        is_admin: false,
+      },
+      teams: [],
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/peladas/1/summary"]}>
+        <Routes>
+          <Route path="/peladas/:id/summary" element={<PeladaSummaryPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/peladas/1");
+    });
+    unmount();
+
+    (api.get as Mock).mockResolvedValueOnce({
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        is_admin: true,
+        has_schedule_plan: false,
+        format: "winner_stays_on",
+        format_config: {},
+      },
+      teams: [
+        { id: "t1", name: "Time 1", players: [] },
+        { id: "t2", name: "Time 2", players: [] },
+      ],
+    });
+    (api.post as Mock).mockRejectedValueOnce(new Error("Start failed"));
+
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/summary"]}>
+        <Routes>
+          <Route path="/peladas/:id/summary" element={<PeladaSummaryPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("start-pelada-button")).not.toBeDisabled(),
+    );
+    fireEvent.click(screen.getByTestId("start-pelada-button"));
+    expect(await screen.findByText("Start failed")).toBeInTheDocument();
+  });
 });

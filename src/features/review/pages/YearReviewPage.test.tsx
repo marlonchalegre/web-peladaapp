@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { api } from "../../../shared/api/client";
@@ -57,5 +57,24 @@ describe("YearReviewPage", () => {
     open("/year-review/abc");
     expect(await screen.findByRole("link")).toHaveAttribute("href", "/home");
     expect(api.get).not.toHaveBeenCalled();
+  });
+
+  it("shares the current slide and navigates home on close", async () => {
+    (api.get as Mock).mockResolvedValue(fullReview);
+    render(
+      <MemoryRouter initialEntries={["/year-review/2026"]}>
+        <Routes>
+          <Route path="/year-review/:year" element={<YearReviewPage />} />
+          <Route path="/home" element={<div>Home Page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByTestId("story-text")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("story-share"));
+    fireEvent.click(screen.getByTestId("story-close"));
+    await waitFor(() => {
+      expect(screen.getByText("Home Page")).toBeInTheDocument();
+    });
   });
 });

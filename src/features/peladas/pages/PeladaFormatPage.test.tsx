@@ -159,4 +159,46 @@ describe("PeladaFormatPage", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/peladas/1");
     });
   });
+
+  it("skips PUT when format and config are unchanged and shows load error on failure", async () => {
+    (api.get as Mock).mockResolvedValueOnce({
+      pelada: {
+        id: "1",
+        organization_id: "101",
+        status: "open",
+        is_admin: true,
+        format: "round_robin",
+        format_config: { matches_per_team: 2 },
+      },
+      teams: [],
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/peladas/1/format"]}>
+        <Routes>
+          <Route path="/peladas/:id/format" element={<PeladaFormatPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("wizard-next-to-teams")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("wizard-next-to-teams"));
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/peladas/1");
+    });
+    expect(api.put).not.toHaveBeenCalled();
+    unmount();
+
+    (api.get as Mock).mockRejectedValueOnce(new Error("Format load failed"));
+    render(
+      <MemoryRouter initialEntries={["/peladas/1/format"]}>
+        <Routes>
+          <Route path="/peladas/:id/format" element={<PeladaFormatPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("Format load failed")).toBeInTheDocument();
+  });
 });

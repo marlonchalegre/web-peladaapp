@@ -82,4 +82,25 @@ describe("WahaConfigSection", () => {
       );
     });
   });
+
+  it("tests connection and handles save/test errors", async () => {
+    mockTestWaha.mockResolvedValueOnce({});
+    render(
+      <WahaConfigSection organization={mockOrganization as Organization} />,
+    );
+
+    const testBtn = screen.getByTestId("waha-test-connection-button");
+    fireEvent.click(testBtn);
+    expect(
+      await screen.findByText("organizations.management.waha.test_success"),
+    ).toBeInTheDocument();
+
+    mockTestWaha.mockRejectedValueOnce(new Error("WAHA unreachable"));
+    fireEvent.click(testBtn);
+    expect(await screen.findByText("WAHA unreachable")).toBeInTheDocument();
+
+    mockUpdateOrganization.mockRejectedValueOnce(new Error("Save failed"));
+    fireEvent.click(screen.getByTestId("waha-save-button"));
+    expect(await screen.findByText("Save failed")).toBeInTheDocument();
+  });
 });

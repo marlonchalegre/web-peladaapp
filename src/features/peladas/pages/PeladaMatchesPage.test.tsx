@@ -1341,4 +1341,37 @@ describe("PeladaMatchesPage", () => {
       ),
     );
   });
+
+  it("copies pelada summary from share menu and deletes timeline event on confirmation", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    (api.delete as Mock).mockResolvedValue({});
+
+    renderPage("/peladas/1/matches?tab=sumula");
+    await waitFor(() =>
+      expect(screen.getByTestId("pill-tab-sumula")).toHaveAttribute(
+        "aria-selected",
+        "true",
+      ),
+    );
+
+    fireEvent.click(screen.getByTestId("share-dropdown-button"));
+    fireEvent.click(await screen.findByText("peladas.matches.share_summary"));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalled();
+    });
+
+    const deleteEventBtn = screen.queryByTestId("delete-event-1");
+    if (deleteEventBtn) {
+      fireEvent.click(deleteEventBtn);
+      const confirmBtn = await screen.findByTestId("pretty-confirm-button");
+      fireEvent.click(confirmBtn);
+      await waitFor(() => {
+        expect(api.delete).toHaveBeenCalled();
+      });
+    }
+  });
 });

@@ -118,4 +118,14 @@ describe("PeladaTeamsView", () => {
     await userEvent.click(screen.getAllByRole("menuitem")[0]);
     expect(props.onMoveToTeam).toHaveBeenCalledWith("b", "t1");
   });
+
+  it("creates a new team with a unique default name and draws teams", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(screen.getByTestId("add-team-button"));
+    expect(props.onCreateTeam).toHaveBeenCalledWith(expect.any(String));
+
+    await user.click(screen.getByTestId("draw-again-button"));
+    expect(props.onRandomizeTeams).toHaveBeenCalled();
+  });
 });

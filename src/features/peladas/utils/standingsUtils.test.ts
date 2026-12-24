@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
+import type { TFunction } from "i18next";
 import {
+  formatGoalDifference,
+  getMatchStageLabel,
+  getMatchWinnerTeamId,
   getStandingPoints,
+  getTopPlayersByStat,
   isAbsoluteTie,
+  isKnockoutStage,
   getMathematicalChampion,
   type StandingRow,
 } from "./standingsUtils";
@@ -595,6 +601,128 @@ describe("standingsUtils", () => {
       expect(getMathematicalChampion(standings, withFinalMatches)?.teamId).toBe(
         "t2",
       );
+    });
+  });
+
+  describe("formatGoalDifference, getTopPlayersByStat, stage and winner helpers", () => {
+    it("formats goal difference with + for positive", () => {
+      expect(formatGoalDifference(3)).toBe("+3");
+      expect(formatGoalDifference(0)).toBe("0");
+      expect(formatGoalDifference(-2)).toBe("-2");
+    });
+
+    it("finds top players by goals or assists including ties", () => {
+      const stats = [
+        { name: "A", goals: 0, assists: 0 },
+        { name: "B", goals: 3, assists: 2 },
+        { name: "C", goals: 3, assists: 5 },
+        { name: "D", goals: 1, assists: 5 },
+      ];
+      expect(getTopPlayersByStat(stats, "goals").map((p) => p.name)).toEqual([
+        "B",
+        "C",
+      ]);
+      expect(getTopPlayersByStat(stats, "assists").map((p) => p.name)).toEqual([
+        "C",
+        "D",
+      ]);
+    });
+
+    it("identifies knockout stages and translates stage labels", () => {
+      const t = ((key: string, def?: string) =>
+        def || key) as unknown as TFunction;
+      expect(isKnockoutStage("regular")).toBe(false);
+      expect(isKnockoutStage("group")).toBe(false);
+      expect(isKnockoutStage("final")).toBe(true);
+
+      expect(getMatchStageLabel(t, "group")).toBe("Fase de Grupos");
+      expect(getMatchStageLabel(t, "semifinal_1")).toBe("Semifinal 1");
+      expect(getMatchStageLabel(t, "semifinal_2")).toBe("Semifinal 2");
+      expect(getMatchStageLabel(t, "third_place")).toBe("3º Lugar");
+      expect(getMatchStageLabel(t, "final")).toBe("Final");
+      expect(getMatchStageLabel(t, "regular")).toBeNull();
+    });
+
+    it("determines match winner team id for finished matches", () => {
+      expect(
+        getMatchWinnerTeamId({
+          status: "scheduled",
+          home_team_id: "h",
+          away_team_id: "a",
+        } as Match),
+      ).toBeNull();
+      expect(
+        getMatchWinnerTeamId({
+          status: "finished",
+          home_team_id: "h",
+          away_team_id: "a",
+          home_score: 2,
+          away_score: 1,
+        } as Match),
+      ).toBe("h");
+      expect(
+        getMatchWinnerTeamId({
+          status: "finished",
+          home_team_id: "h",
+          away_team_id: "a",
+          home_score: 1,
+          away_score: 3,
+        } as Match),
+      ).toBe("a");
+    });
+
+    it("uses O(M+T) fallback when more than 7 unfinished matches remain", () => {
+      const standings: StandingRow[] = [
+        {
+          teamId: "t1",
+          name: "T1",
+          wins: 10,
+          draws: 0,
+          losses: 0,
+          goalsFor: 20,
+          goalsAgainst: 2,
+          goalDifference: 18,
+          points: 30,
+        },
+        {
+          teamId: "t2",
+          name: "T2",
+          wins: 1,
+          draws: 0,
+          losses: 9,
+          goalsFor: 5,
+          goalsAgainst: 20,
+          goalDifference: -15,
+          points: 3,
+        },
+      ];
+      const finished: Match[] = Array.from({ length: 10 }, (_, idx) => ({
+        id: `f-${idx}`,
+        home_team_id: "t1",
+        away_team_id: "t2",
+        home_score: 2,
+        away_score: 0,
+        status: "finished",
+        stage: "regular",
+      })) as Match[];
+      const unfinished: Match[] = Array.from({ length: 8 }, (_, idx) => ({
+        id: `m-${idx}`,
+        home_team_id: "t1",
+        away_team_id: "t2",
+        status: "scheduled",
+        stage: "regular",
+      })) as Match[];
+
+      // t1 has 30 pts from finished matches, t2 has 0 + 8*3 = 24 < 30 -> t1 is champion
+      expect(
+        getMathematicalChampion(standings, [...finished, ...unfinished])
+          ?.teamId,
+      ).toBe("t1");
+
+      // With only 1 finished win for t1 (3 pts), t2 can reach 24 >= 3 -> not yet champion
+      expect(
+        getMathematicalChampion(standings, [finished[0], ...unfinished]),
+      ).toBeNull();
     });
   });
 });

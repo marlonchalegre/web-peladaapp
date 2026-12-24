@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { ThemeProvider } from "@mui/material/styles";
 import { getTheme } from "../../../lib/theme";
@@ -266,5 +266,57 @@ describe("PeladaTimeline", () => {
         screen.getByText("peladas.timeline.export_success"),
       ).toBeInTheDocument();
     });
+  });
+
+  it("renders empty state when there are no events and handles edit/delete callbacks for admin", () => {
+    const onEditEvent = vi.fn();
+    const onDeleteEvent = vi.fn();
+
+    const { rerender } = render(
+      <PeladaTimeline
+        events={[]}
+        userIdToName={userIdToName}
+        orgPlayerIdToUserId={orgPlayerIdToUserId}
+        teamNameById={{ t1: "Time A" }}
+      />,
+      {
+        wrapper: ({ children }) => (
+          <ThemeProvider theme={getTheme("light", "en")}>
+            {children}
+          </ThemeProvider>
+        ),
+      },
+    );
+
+    expect(screen.getByText("peladas.timeline.no_events")).toBeInTheDocument();
+
+    const mockEvents = [
+      {
+        id: "g1",
+        event_type: "goal",
+        player_id: "p1",
+        session_time_ms: 60000,
+        match_time_ms: 30000,
+        match_id: "m1",
+      },
+    ] as any[];
+
+    rerender(
+      <PeladaTimeline
+        events={mockEvents}
+        userIdToName={userIdToName}
+        orgPlayerIdToUserId={orgPlayerIdToUserId}
+        teamNameById={{ t1: "Time A" }}
+        isAdmin={true}
+        onEditClick={onEditEvent}
+        onDeleteClick={onDeleteEvent}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("edit-event-g1"));
+    expect(onEditEvent).toHaveBeenCalledWith(mockEvents[0]);
+
+    fireEvent.click(screen.getByTestId("delete-event-g1"));
+    expect(onDeleteEvent).toHaveBeenCalledWith(mockEvents[0]);
   });
 });

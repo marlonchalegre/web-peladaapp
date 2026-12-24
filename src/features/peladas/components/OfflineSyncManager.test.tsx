@@ -270,4 +270,100 @@ describe("OfflineSyncManager", () => {
 
     unmount();
   });
+
+  it("syncs all queued action types in order when coming online", async () => {
+    vi.spyOn(useNetworkModule, "useNetwork").mockReturnValue(false);
+    vi.spyOn(offlineQueueModule, "getOfflineQueue").mockReturnValue([
+      {
+        id: "a1",
+        type: "UPDATE_EVENT",
+        payload: {
+          matchId: "1",
+          eventId: "e1",
+          playerId: "p1",
+          assistantId: "p2",
+        },
+        timestamp: 1,
+      },
+      {
+        id: "a2",
+        type: "ADD_PLAYER_TO_TEAM",
+        payload: { matchId: "1", teamId: "t1", playerId: "p3" },
+        timestamp: 2,
+      },
+      {
+        id: "a3",
+        type: "REPLACE_PLAYER",
+        payload: {
+          matchId: "1",
+          teamId: "t1",
+          outPlayerId: "p3",
+          inPlayerId: "p4",
+        },
+        timestamp: 3,
+      },
+      {
+        id: "a4",
+        type: "CLOSE_PELADA",
+        payload: { peladaId },
+        timestamp: 4,
+      },
+      {
+        id: "a5",
+        type: "END_MATCH",
+        payload: { matchId: "1", homeScore: 3, awayScore: 2 },
+        timestamp: 5,
+      },
+      {
+        id: "a6",
+        type: "START_PELADA_TIMER",
+        payload: { peladaId },
+        timestamp: 6,
+      },
+      {
+        id: "a7",
+        type: "PAUSE_PELADA_TIMER",
+        payload: { peladaId },
+        timestamp: 7,
+      },
+      {
+        id: "a8",
+        type: "RESET_PELADA_TIMER",
+        payload: { peladaId },
+        timestamp: 8,
+      },
+      {
+        id: "a9",
+        type: "START_MATCH_TIMER",
+        payload: { matchId: "1" },
+        timestamp: 9,
+      },
+    ]);
+
+    const dequeueSpy = vi.spyOn(offlineQueueModule, "dequeueAction");
+    const putSpy = vi.spyOn(api, "put").mockResolvedValue({ data: {} });
+    const postSpy = vi.spyOn(api, "post").mockResolvedValue({ data: {} });
+
+    const { rerender } = render(
+      <OfflineSyncManager
+        peladaId={peladaId}
+        onSyncComplete={mockOnSyncComplete}
+      />,
+    );
+
+    vi.spyOn(useNetworkModule, "useNetwork").mockReturnValue(true);
+    rerender(
+      <OfflineSyncManager
+        peladaId={peladaId}
+        onSyncComplete={mockOnSyncComplete}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(putSpy).toHaveBeenCalled();
+      expect(postSpy).toHaveBeenCalled();
+      expect(dequeueSpy).toHaveBeenCalledTimes(9);
+      expect(mockOnSyncComplete).toHaveBeenCalled();
+    });
+  });
 });

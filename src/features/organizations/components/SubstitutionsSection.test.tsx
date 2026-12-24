@@ -139,4 +139,34 @@ describe("SubstitutionsSection", () => {
     expect(screen.queryByTestId("add-substitution-button")).toBeNull();
     expect(screen.queryByTestId("end-sub-btn-sub-1")).toBeNull();
   });
+
+  it("renders empty state and creates a new substitution via dialog", () => {
+    const onCreateSubstitution = vi.fn();
+    render(
+      <SubstitutionsSection
+        {...defaultProps}
+        substitutions={[]}
+        onCreateSubstitution={onCreateSubstitution}
+      />,
+    );
+
+    expect(
+      screen.getByText("organizations.management.substitutions.empty"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("add-substitution-button"));
+    const selects = screen.getAllByRole("combobox");
+    fireEvent.mouseDown(selects[0]);
+    fireEvent.click(screen.getByText("Rafa Lucena"));
+
+    fireEvent.mouseDown(selects[1]);
+    fireEvent.click(screen.getByText("Alan"));
+
+    fireEvent.click(screen.getByRole("button", { name: "common.confirm" }));
+    expect(onCreateSubstitution).toHaveBeenCalledWith(
+      "p1",
+      "p2",
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    );
+  });
 });

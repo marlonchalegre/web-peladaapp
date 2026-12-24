@@ -1,62 +1,59 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import ReactGA from "react-ga4";
+import { describe, expect, it, vi } from "vitest";
+import { reportWebVitals, sendToAnalytics } from "./vitals";
+import * as analytics from "./analytics";
 
-vi.mock("react-ga4", () => ({
-  default: {
-    event: vi.fn(),
-  },
+const mocks = vi.hoisted(() => ({
+  onCLS: vi.fn(),
+  onINP: vi.fn(),
+  onLCP: vi.fn(),
+  onFCP: vi.fn(),
+  onTTFB: vi.fn(),
 }));
 
-vi.stubEnv("VITE_GOOGLE_ANALYTICS_ID", "G-TEST12345");
+vi.mock("web-vitals", () => mocks);
 
-import { sendToAnalytics } from "./vitals";
+describe("reportWebVitals", () => {
+  it("registers all web-vital observers and forwards metrics to logCustomEvent", () => {
+    const logSpy = vi
+      .spyOn(analytics, "logCustomEvent")
+      .mockImplementation(() => {});
 
-describe("sendToAnalytics", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+    reportWebVitals();
 
-  it("sends metric under consolidated web_vitals event name", () => {
+    expect(mocks.onCLS).toHaveBeenCalledWith(sendToAnalytics);
+    expect(mocks.onINP).toHaveBeenCalledWith(sendToAnalytics);
+    expect(mocks.onLCP).toHaveBeenCalledWith(sendToAnalytics);
+    expect(mocks.onFCP).toHaveBeenCalledWith(sendToAnalytics);
+    expect(mocks.onTTFB).toHaveBeenCalledWith(sendToAnalytics);
+
     sendToAnalytics({
       name: "LCP",
-      value: 2345.67,
-      delta: 120.5,
-      id: "v3-1234",
-      navigationType: "navigate",
-      entries: [],
+      value: 1200.4,
+      id: "v1-1",
+      delta: 1200.4,
       rating: "good",
+      entries: [],
+      navigationType: "navigate",
     });
+    expect(logSpy).toHaveBeenCalledWith(
+      "web_vitals",
+      expect.objectContaining({ metric_name: "LCP", value: 1200 }),
+    );
 
-    expect(ReactGA.event).toHaveBeenCalledWith("web_vitals", {
-      metric_name: "LCP",
-      value: 2346,
-      metric_delta: 121,
-      metric_id: "v3-1234",
-      category: "Web Vitals",
-      label: "LCP",
-      non_interaction: true,
-    });
-  });
-
-  it("multiplies CLS score by 1000 for integer representation", () => {
     sendToAnalytics({
       name: "CLS",
-      value: 0.054,
-      delta: 0.012,
-      id: "v3-5678",
-      navigationType: "navigate",
+      value: 0.123,
+      id: "v1-2",
+      delta: 0.123,
+      rating: "needs-improvement",
       entries: [],
-      rating: "good",
+      navigationType: "navigate",
     });
+    expect(logSpy).toHaveBeenCalledWith(
+      "web_vitals",
+      expect.objectContaining({ metric_name: "CLS", value: 123 }),
+    );
 
-    expect(ReactGA.event).toHaveBeenCalledWith("web_vitals", {
-      metric_name: "CLS",
-      value: 54,
-      metric_delta: 12,
-      metric_id: "v3-5678",
-      category: "Web Vitals",
-      label: "CLS",
-      non_interaction: true,
-    });
+    logSpy.mockRestore();
   });
 });
