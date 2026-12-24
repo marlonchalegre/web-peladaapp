@@ -7,27 +7,26 @@ import {
   type OrganizationInvitation,
   type AttendanceStatus,
 } from "../../../shared/api/endpoints";
-import { useTranslation } from "react-i18next";
+import { useUserOrganizations } from "./useUserOrganizations";
 
 const endpoints = createApi(api);
 
-export type OrganizationWithRole = {
-  id: string;
-  name: string;
-  role: "admin" | "player";
-};
+export type { OrganizationWithRole } from "./useUserOrganizations";
 
 export function useHomeDashboard() {
-  const { user, refreshUser } = useAuth();
-  const { t } = useTranslation();
-
-  const [adminOrgs, setAdminOrgs] = useState<OrganizationWithRole[]>([]);
-  const [memberOrgs, setMemberOrgs] = useState<OrganizationWithRole[]>([]);
+  const { user } = useAuth();
+  const {
+    adminOrgs,
+    memberOrgs,
+    loading,
+    setLoading,
+    error,
+    fetchOrganizations,
+    createOrganization,
+  } = useUserOrganizations();
   const [pendingInvitations, setPendingInvitations] = useState<
     OrganizationInvitation[]
   >([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [peladas, setPeladas] = useState<Pelada[]>([]);
   const [peladasPage, setPeladasPage] = useState(1);
@@ -65,34 +64,6 @@ export function useHomeDashboard() {
     }
   }, [user?.id]);
 
-  const fetchOrganizations = useCallback(async () => {
-    if (!user?.id) return;
-    try {
-      setLoading(true);
-
-      const userOrgs = await endpoints.listUserOrganizations(user.id);
-
-      if (!Array.isArray(userOrgs)) {
-        throw new Error(t("home.error.invalid_format_org_list"));
-      }
-
-      const adminOrgsList = userOrgs.filter((org) => org.role === "admin");
-      const memberOrgsList = userOrgs.filter((org) => org.role === "player");
-
-      setAdminOrgs(adminOrgsList);
-      setMemberOrgs(memberOrgsList);
-
-      // Note: We avoid direct mutation of the 'user' object here.
-      // If admin_orgs needs to stay in sync, it should be updated via AuthContext/refreshUser.
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : t("home.error.load_failed");
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id, t]);
-
   useEffect(() => {
     if (user?.is_blocked) {
       setLoading(false);
@@ -103,6 +74,7 @@ export function useHomeDashboard() {
     fetchPendingInvitations();
   }, [
     user?.is_blocked,
+    setLoading,
     fetchOrganizations,
     fetchPeladas,
     fetchPendingInvitations,
@@ -126,15 +98,6 @@ export function useHomeDashboard() {
       }
     },
     [fetchPendingInvitations, fetchOrganizations],
-  );
-
-  const createOrganization = useCallback(
-    async (name: string) => {
-      await endpoints.createOrganization(name);
-      await refreshUser();
-      fetchOrganizations();
-    },
-    [fetchOrganizations, refreshUser],
   );
 
   const updateAttendance = useCallback(

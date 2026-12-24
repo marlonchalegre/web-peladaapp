@@ -14,15 +14,6 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-const mockNavigate = vi.fn();
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual("react-router-dom");
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
-
 describe("PeladasList", () => {
   const mockPeladas = [
     {
@@ -57,7 +48,7 @@ describe("PeladasList", () => {
     },
   ] as any;
 
-  it("renders correctly and navigates to correct links based on status", () => {
+  it("links each row to the right screen based on status", () => {
     render(
       <MemoryRouter>
         <PeladasList
@@ -71,20 +62,30 @@ describe("PeladasList", () => {
 
     expect(screen.getByText("Org 1")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("pelada-row-1"));
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/1/attendance");
+    expect(screen.getByTestId("pelada-link-1")).toHaveAttribute(
+      "href",
+      "/peladas/1/attendance",
+    );
 
-    fireEvent.click(screen.getByTestId("pelada-row-2"));
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/2/matches");
+    expect(screen.getByTestId("pelada-link-2")).toHaveAttribute(
+      "href",
+      "/peladas/2/matches",
+    );
 
-    fireEvent.click(screen.getByTestId("pelada-row-3"));
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/3/voting");
+    expect(screen.getByTestId("pelada-link-3")).toHaveAttribute(
+      "href",
+      "/peladas/3/voting",
+    );
 
-    fireEvent.click(screen.getByTestId("pelada-row-4"));
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/4/results");
+    expect(screen.getByTestId("pelada-link-4")).toHaveAttribute(
+      "href",
+      "/peladas/4/results",
+    );
 
-    fireEvent.click(screen.getByTestId("pelada-row-5"));
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/5");
+    expect(screen.getByTestId("pelada-link-5")).toHaveAttribute(
+      "href",
+      "/peladas/5",
+    );
   });
 
   it("handles pagination clicks", () => {

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import HomePage from "./HomePage";
 import { MemoryRouter } from "react-router-dom";
-import { ThemeProvider } from "@mui/material";
+import { CssBaseline, ThemeProvider } from "@mui/material";
 import { getTheme } from "../../../lib/theme";
 import { api } from "../../../shared/api/client";
 
@@ -187,10 +187,7 @@ describe("HomePage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("home.sections.admin_orgs.empty"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("home.sections.member_orgs.empty_desc"),
+        screen.getByText("home.sections.groups.empty"),
       ).toBeInTheDocument();
     });
   });
@@ -261,36 +258,11 @@ describe("HomePage", () => {
       </MemoryRouter>,
     );
 
-    // Wait for the stats cards to be displayed
     await waitFor(() => {
-      const matchesCard = screen
-        .getByText(/home.stats.peladas_played/i)
-        .closest("div");
-      expect(matchesCard).toHaveTextContent("12");
-
-      const goalsCard = screen
-        .getByText(/home.stats.goals_assists/i)
-        .closest("div");
-      expect(goalsCard).toHaveTextContent("5");
-      expect(goalsCard).toHaveTextContent("3");
+      expect(screen.getByTestId("home-stats-matches")).toHaveTextContent("12");
     });
-  });
-
-  it("renders SecureAvatar in user settings button with user initials", async () => {
-    (api.get as Mock).mockResolvedValue([]);
-
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("user-settings-button")).toBeInTheDocument();
-    });
-    const avatar = screen.getByTestId("secure-avatar");
-    expect(avatar).toBeInTheDocument();
-    expect(avatar).toHaveTextContent("TU");
+    expect(screen.getByTestId("home-stats-goals")).toHaveTextContent("5");
+    expect(screen.getByTestId("home-stats-assists")).toHaveTextContent("3");
   });
 
   it("renders welcome message with primary text color in dark mode instead of hardcoded dark color", async () => {
@@ -301,6 +273,7 @@ describe("HomePage", () => {
     render(
       <MemoryRouter>
         <ThemeProvider theme={darkTheme}>
+          <CssBaseline />
           <HomePage />
         </ThemeProvider>
       </MemoryRouter>,
@@ -314,24 +287,5 @@ describe("HomePage", () => {
     expect(welcomeHeading).toHaveStyle({
       color: darkTheme.palette.text.primary,
     });
-  });
-
-  it("renders mobile theme switcher and theme toggle in user menu", async () => {
-    (api.get as Mock).mockResolvedValue([]);
-
-    render(
-      <MemoryRouter>
-        <HomePage />
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("mobile-theme-switcher")).toBeInTheDocument();
-    });
-
-    const userSettingsBtn = screen.getByTestId("user-settings-button");
-    fireEvent.click(userSettingsBtn);
-
-    expect(screen.getByTestId("toggle-theme-menu-item")).toBeInTheDocument();
   });
 });

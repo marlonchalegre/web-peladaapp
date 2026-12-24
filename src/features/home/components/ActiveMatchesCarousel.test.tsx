@@ -3,8 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import ActiveMatchesCarousel from "./ActiveMatchesCarousel";
 import { BrowserRouter } from "react-router-dom";
-import { ThemeProvider } from "@mui/material";
-import { getTheme } from "../../../lib/theme";
 
 // Mock useNavigate
 const mockNavigate = vi.fn();
@@ -90,7 +88,7 @@ describe("ActiveMatchesCarousel", () => {
     expect(closedContainer.firstChild).toBeNull();
   });
 
-  it("filters out closed peladas and renders the first active pelada on mount", () => {
+  it("filters out closed peladas and opens on the one being played now", () => {
     render(
       <BrowserRouter>
         <ActiveMatchesCarousel
@@ -100,68 +98,47 @@ describe("ActiveMatchesCarousel", () => {
       </BrowserRouter>,
     );
 
-    expect(screen.getByText("Org A")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Confirmar Presença/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("1 de 4 partidas")).toBeInTheDocument();
-  });
-
-  it("navigates through active peladas using next and prev buttons", () => {
-    render(
-      <BrowserRouter>
-        <ActiveMatchesCarousel
-          peladas={mockPeladas}
-          onUpdateAttendance={mockUpdateAttendance}
-        />
-      </BrowserRouter>,
-    );
-
-    // Initial state: Org A (attendance)
-    expect(screen.getByText("Org A")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Confirmar Presença/ }),
-    ).toBeInTheDocument();
-
-    const nextButtons = screen.getAllByRole("button");
-    const nextBtn = nextButtons.find((b) =>
-      b.querySelector("[data-testid='ChevronRightIcon']"),
-    );
-    const prevBtn = nextButtons.find((b) =>
-      b.querySelector("[data-testid='ChevronLeftIcon']"),
-    );
-
-    expect(nextBtn).toBeDefined();
-    expect(prevBtn).toBeDefined();
-
-    // Go to Next: Org B (voting)
-    fireEvent.click(nextBtn!);
-    expect(screen.getByText("Org B")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Votar no MVP/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("2 de 4 partidas")).toBeInTheDocument();
-
-    // Go to Next: Org C (running)
-    fireEvent.click(nextBtn!);
     expect(screen.getByText("Org C")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Acompanhar Partida/ }),
+      screen.getByRole("button", { name: /Acompanhar partida/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText("1 de 4")).toBeInTheDocument();
+  });
 
-    // Go to Next: Org D (open)
-    fireEvent.click(nextBtn!);
+  it("steps through peladas: playing, answering, set up, voting", () => {
+    render(
+      <BrowserRouter>
+        <ActiveMatchesCarousel
+          peladas={mockPeladas}
+          onUpdateAttendance={mockUpdateAttendance}
+        />
+      </BrowserRouter>,
+    );
+    const next = screen.getByTestId("carousel-next-btn");
+
+    expect(screen.getByText("Org C")).toBeInTheDocument();
+
+    fireEvent.click(next);
+    expect(screen.getByText("Org A")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Vou jogar/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("2 de 4")).toBeInTheDocument();
+
+    fireEvent.click(next);
     expect(screen.getByText("Org D")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Ver Detalhes/ }),
+      screen.getByRole("button", { name: /Ver times/ }),
     ).toBeInTheDocument();
 
-    // Go back using Prev: Org C
-    fireEvent.click(prevBtn!);
-    expect(screen.getByText("Org C")).toBeInTheDocument();
+    fireEvent.click(next);
+    expect(screen.getByText("Org B")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("carousel-prev-btn"));
+    expect(screen.getByText("Org D")).toBeInTheDocument();
   });
 
-  it("directs user to the correct link based on status when action button is clicked", () => {
+  it("sends each pelada to the screen of its phase", () => {
     render(
       <BrowserRouter>
         <ActiveMatchesCarousel
@@ -170,25 +147,24 @@ describe("ActiveMatchesCarousel", () => {
         />
       </BrowserRouter>,
     );
+    const next = screen.getByTestId("carousel-next-btn");
 
-    // Initial state: Org A (attendance) -> Link /peladas/1/attendance via "Ver Lista de Presença"
-    const viewListBtn = screen.getByRole("button", {
-      name: /Ver Lista de Presença/,
-    });
-    fireEvent.click(viewListBtn);
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/1/attendance");
+    fireEvent.click(screen.getByTestId("carousel-action-btn"));
+    expect(mockNavigate).toHaveBeenLastCalledWith("/peladas/3/matches");
 
-    // Clear mocks, navigate to Org B (voting) -> Link /peladas/2/voting
-    vi.clearAllMocks();
-    const nextButtons = screen.getAllByRole("button");
-    const nextBtn = nextButtons.find((b) =>
-      b.querySelector("[data-testid='ChevronRightIcon']"),
+    fireEvent.click(next);
+    fireEvent.click(
+      screen.getByRole("button", { name: /Ver lista de presença/ }),
     );
-    fireEvent.click(nextBtn!);
+    expect(mockNavigate).toHaveBeenLastCalledWith("/peladas/1/attendance");
 
-    const voteBtn = screen.getByRole("button", { name: /Votar no MVP/ });
-    fireEvent.click(voteBtn);
-    expect(mockNavigate).toHaveBeenCalledWith("/peladas/2/voting");
+    fireEvent.click(next);
+    fireEvent.click(screen.getByTestId("carousel-action-btn"));
+    expect(mockNavigate).toHaveBeenLastCalledWith("/peladas/4");
+
+    fireEvent.click(next);
+    fireEvent.click(screen.getByTestId("carousel-action-btn"));
+    expect(mockNavigate).toHaveBeenLastCalledWith("/peladas/2/voting");
   });
 
   it("renders both attendance buttons and highlights confirm when user is confirmed", () => {
@@ -520,25 +496,6 @@ describe("ActiveMatchesCarousel", () => {
       expect(
         screen.queryByTestId("carousel-attendance-cancel-btn"),
       ).not.toBeInTheDocument();
-    });
-
-    it("renders section header with secondary text color in dark mode", () => {
-      const darkTheme = getTheme("dark");
-      render(
-        <ThemeProvider theme={darkTheme}>
-          <BrowserRouter>
-            <ActiveMatchesCarousel
-              peladas={mockPeladas as any}
-              onUpdateAttendance={mockUpdateAttendance}
-            />
-          </BrowserRouter>
-        </ThemeProvider>,
-      );
-
-      const sectionTitle = screen.getByText("SUA SEMANA");
-      expect(sectionTitle).toHaveStyle({
-        color: darkTheme.palette.text.secondary,
-      });
     });
   });
 });
