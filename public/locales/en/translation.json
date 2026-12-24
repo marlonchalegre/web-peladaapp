@@ -1955,5 +1955,174 @@
   "scene": {
     "pause": "Pause the match",
     "play": "Resume the match"
+  },
+  "review": {
+    "title": "{{year}} in review",
+    "loading": "Gathering the plays of {{year}}",
+    "invite": {
+      "title": "Your year in review is here",
+      "description": "Goals, partnerships and the games that made the year"
+    },
+    "error": {
+      "title": "We could not build your review",
+      "description": "Check your connection and try again in a few minutes."
+    },
+    "empty": {
+      "title": "No games here in {{year}}",
+      "description": "The review shows up once a pelada of the year is closed.",
+      "back": "Back to home"
+    },
+    "player": {
+      "position": "Screen {{current}} of {{total}}",
+      "previous": "Previous screen",
+      "next": "Next screen",
+      "play": "Resume",
+      "pause": "Pause",
+      "close": "Close review",
+      "again": "Watch again",
+      "share": "Share"
+    },
+    "cover": {
+      "hello": "Hey, {{name}}.",
+      "line": "Your year on the pitch."
+    },
+    "games": {
+      "title": "You took the pitch in",
+      "peladas_one": "pelada",
+      "peladas_other": "peladas",
+      "matches_one": "match",
+      "matches_other": "matches",
+      "teammates_one": "person on your team",
+      "teammates_other": "people on your team",
+      "hours_one": "hour of play",
+      "hours_other": "hours of play",
+      "minutes_one": "minute of play",
+      "minutes_other": "minutes of play"
+    },
+    "attack": {
+      "title_goals": "You found the net",
+      "title_assists": "Your pass became a goal",
+      "goals_one": "goal",
+      "goals_other": "goals",
+      "assists_one": "assist",
+      "assists_other": "assists",
+      "other": "Plus {{value}} {{unit}}",
+      "rank": "Number {{rank}} of {{players}} people in the group",
+      "decisive_one": "{{count}} win that needed your goals",
+      "decisive_other": "{{count}} wins that needed your goals"
+    },
+    "night": {
+      "title": "Your most inspired day"
+    },
+    "partner": {
+      "title": "Duo of the year",
+      "goals_one": "{{count}} goal together",
+      "goals_other": "{{count}} goals together",
+      "received_one": "{{count}} goal of yours from {{name}}'s pass",
+      "received_other": "{{count}} goals of yours from {{name}}'s passes",
+      "given_one": "{{count}} goal by {{name}} from your pass",
+      "given_other": "{{count}} goals by {{name}} from your passes"
+    },
+    "results": {
+      "title": "The score of your year",
+      "wins_one": "win",
+      "wins_other": "wins",
+      "draws_one": "draw",
+      "draws_other": "draws",
+      "losses_one": "loss",
+      "losses_other": "losses",
+      "titles_one": "{{count}} pelada title",
+      "titles_other": "{{count}} pelada titles",
+      "unbeaten_one": "{{count}} match unbeaten",
+      "unbeaten_other": "{{count}} matches in a row unbeaten"
+    },
+    "rivals": {
+      "lucky": "On your team, brings luck",
+      "nemesis": "On the other side, brings trouble",
+      "wins_one": "{{count}} win in {{matches}} matches together",
+      "wins_other": "{{count}} wins in {{matches}} matches together",
+      "losses_one": "{{count}} loss in {{matches}} meetings",
+      "losses_other": "{{count}} losses in {{matches}} meetings"
+    },
+    "attendance": {
+      "title": "Always on the list",
+      "of": "of the group's {{total}} peladas",
+      "streak_one": "{{count}} pelada without missing one",
+      "streak_other": "{{count}} peladas in a row without missing one"
+    },
+    "rating": {
+      "title": "The rating your group gave you",
+      "best": "{{score}} on {{date}}, the best of the year",
+      "mvp_one": "{{count}} time player of the day",
+      "mvp_other": "{{count}} times player of the day"
+    },
+    "card": {
+      "rating": "avg rating",
+      "assists": "assists"
+    },
+    "style": {
+      "title": "Your style on the pitch",
+      "wall": {
+        "name": "The wall",
+        "reason": "A whole year guarding the goal."
+      },
+      "scorer": {
+        "name": "Goal hunter",
+        "reason": "Among the top scorers of the group."
+      },
+      "playmaker": {
+        "name": "Playmaker",
+        "reason": "Among the most assists in the group."
+      },
+      "lucky_charm": {
+        "name": "Lucky charm",
+        "reason": "A title in at least one of every three peladas."
+      },
+      "decisive": {
+        "name": "Clutch",
+        "reason": "Your goals decided wins all year long."
+      },
+      "ever_present": {
+        "name": "Ever present",
+        "reason": "There was hardly a pelada without you."
+      },
+      "all_rounder": {
+        "name": "All-rounder",
+        "reason": "Scored goals and set them up too."
+      },
+      "sheriff": {
+        "name": "Sheriff",
+        "reason": "You held the defence together."
+      },
+      "engine": {
+        "name": "The engine",
+        "reason": "The game moves because you run."
+      }
+    },
+    "summary": {
+      "title": "{{name}}'s {{year}}",
+      "titles_one": "title",
+      "titles_other": "titles",
+      "rating": "avg rating",
+      "style": "Style",
+      "partner": "Duo of the year",
+      "group": "Group"
+    }
+  },
+  "share": {
+    "share": "Share",
+    "copy": "Copy without background",
+    "download": "Download image",
+    "copied": "Copied. Now paste it in your story.",
+    "downloaded": "Image saved.",
+    "failed": "We could not create the image. Try again.",
+    "card": {
+      "title": "Share card",
+      "format": "Image format",
+      "story": "Full story",
+      "sticker": "No background",
+      "preview": "Card of {{name}}",
+      "hint": "To use it over your own photo: copy it, open a story with the photo and paste."
+    }
   }
 }

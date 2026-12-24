@@ -1955,5 +1955,174 @@
   "scene": {
     "pause": "Pausar a partida",
     "play": "Continuar a partida"
+  },
+  "review": {
+    "title": "Retrospectiva {{year}}",
+    "loading": "Juntando os lances de {{year}}",
+    "invite": {
+      "title": "Sua retrospectiva chegou",
+      "description": "Gols, parcerias e as peladas que marcaram o ano"
+    },
+    "error": {
+      "title": "Não deu para montar a retrospectiva",
+      "description": "Confira a conexão e tente de novo em alguns minutos."
+    },
+    "empty": {
+      "title": "{{year}} ficou sem jogos por aqui",
+      "description": "A retrospectiva aparece quando houver pelada encerrada no ano.",
+      "back": "Voltar ao início"
+    },
+    "player": {
+      "position": "Tela {{current}} de {{total}}",
+      "previous": "Tela anterior",
+      "next": "Próxima tela",
+      "play": "Continuar",
+      "pause": "Pausar",
+      "close": "Fechar retrospectiva",
+      "again": "Ver de novo",
+      "share": "Compartilhar"
+    },
+    "cover": {
+      "hello": "Fala, {{name}}.",
+      "line": "Seu ano em campo."
+    },
+    "games": {
+      "title": "Você entrou em campo em",
+      "peladas_one": "pelada",
+      "peladas_other": "peladas",
+      "matches_one": "partida",
+      "matches_other": "partidas",
+      "teammates_one": "pessoa no seu time",
+      "teammates_other": "pessoas no seu time",
+      "hours_one": "hora de bola rolando",
+      "hours_other": "horas de bola rolando",
+      "minutes_one": "minuto de bola rolando",
+      "minutes_other": "minutos de bola rolando"
+    },
+    "attack": {
+      "title_goals": "A rede balançou",
+      "title_assists": "Seu passe virou gol",
+      "goals_one": "gol",
+      "goals_other": "gols",
+      "assists_one": "assistência",
+      "assists_other": "assistências",
+      "other": "E mais {{value}} {{unit}}",
+      "rank": "{{rank}}º lugar entre {{players}} pessoas do grupo",
+      "decisive_one": "{{count}} vitória que não viria sem seus gols",
+      "decisive_other": "{{count}} vitórias que não viriam sem seus gols"
+    },
+    "night": {
+      "title": "Seu dia mais inspirado"
+    },
+    "partner": {
+      "title": "Dupla do ano",
+      "goals_one": "{{count}} gol juntos",
+      "goals_other": "{{count}} gols juntos",
+      "received_one": "{{count}} gol seu com passe de {{name}}",
+      "received_other": "{{count}} gols seus com passe de {{name}}",
+      "given_one": "{{count}} gol de {{name}} com passe seu",
+      "given_other": "{{count}} gols de {{name}} com passe seu"
+    },
+    "results": {
+      "title": "O placar do seu ano",
+      "wins_one": "vitória",
+      "wins_other": "vitórias",
+      "draws_one": "empate",
+      "draws_other": "empates",
+      "losses_one": "derrota",
+      "losses_other": "derrotas",
+      "titles_one": "{{count}} título de pelada",
+      "titles_other": "{{count}} títulos de pelada",
+      "unbeaten_one": "{{count}} partida seguida sem perder",
+      "unbeaten_other": "{{count}} partidas seguidas sem perder"
+    },
+    "rivals": {
+      "lucky": "No seu time, dá sorte",
+      "nemesis": "Do outro lado, dá trabalho",
+      "wins_one": "{{count}} vitória em {{matches}} partidas juntos",
+      "wins_other": "{{count}} vitórias em {{matches}} partidas juntos",
+      "losses_one": "{{count}} derrota em {{matches}} confrontos",
+      "losses_other": "{{count}} derrotas em {{matches}} confrontos"
+    },
+    "attendance": {
+      "title": "Presença na lista",
+      "of": "das {{total}} peladas do grupo",
+      "streak_one": "{{count}} pelada seguida sem faltar",
+      "streak_other": "{{count}} peladas seguidas sem faltar"
+    },
+    "rating": {
+      "title": "A nota que o grupo te deu",
+      "best": "{{score}} em {{date}}, a maior do ano",
+      "mvp_one": "{{count}} vez craque da pelada",
+      "mvp_other": "{{count}} vezes craque da pelada"
+    },
+    "card": {
+      "rating": "nota média",
+      "assists": "assist."
+    },
+    "style": {
+      "title": "Seu estilo em campo",
+      "wall": {
+        "name": "Paredão",
+        "reason": "Um ano inteiro protegendo o gol."
+      },
+      "scorer": {
+        "name": "Faro de gol",
+        "reason": "Entre quem mais marcou no grupo."
+      },
+      "playmaker": {
+        "name": "Cérebro do time",
+        "reason": "Entre quem mais deu passes para gol no grupo."
+      },
+      "lucky_charm": {
+        "name": "Pé-quente",
+        "reason": "Título em pelo menos uma a cada três peladas."
+      },
+      "decisive": {
+        "name": "Hora H",
+        "reason": "Seus gols decidiram vitórias o ano todo."
+      },
+      "ever_present": {
+        "name": "Presença garantida",
+        "reason": "Quase não houve pelada sem você."
+      },
+      "all_rounder": {
+        "name": "Joga em todas",
+        "reason": "Fez gols e também serviu o time."
+      },
+      "sheriff": {
+        "name": "Xerife",
+        "reason": "Quem segurou a defesa foi você."
+      },
+      "engine": {
+        "name": "Motor do time",
+        "reason": "O jogo anda porque você corre."
+      }
+    },
+    "summary": {
+      "title": "{{year}} de {{name}}",
+      "titles_one": "título",
+      "titles_other": "títulos",
+      "rating": "nota média",
+      "style": "Estilo",
+      "partner": "Dupla do ano",
+      "group": "Grupo"
+    }
+  },
+  "share": {
+    "share": "Compartilhar",
+    "copy": "Copiar sem fundo",
+    "download": "Baixar imagem",
+    "copied": "Copiada. Agora é só colar no story.",
+    "downloaded": "Imagem salva.",
+    "failed": "Não deu para gerar a imagem. Tente de novo.",
+    "card": {
+      "title": "Compartilhar carta",
+      "format": "Formato da imagem",
+      "story": "Story pronto",
+      "sticker": "Sem fundo",
+      "preview": "Carta de {{name}}",
+      "hint": "Para usar sobre uma foto sua: copie, abra o story com a foto e cole."
+    }
   }
 }

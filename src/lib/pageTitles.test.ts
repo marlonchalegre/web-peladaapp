@@ -64,6 +64,12 @@ describe("getPageTitle", () => {
     );
   });
 
+  it("names the year of the review", () => {
+    expect(getPageTitle("/year-review/2026")).toBe(
+      "Retrospectiva 2026 | Minha Pelada",
+    );
+  });
+
   it("returns fallback formatted title for unknown routes", () => {
     expect(getPageTitle("/unknown/section")).toBe(
       "Unknown - Section | Minha Pelada",

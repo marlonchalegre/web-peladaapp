@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { Box, Button, Stack, Typography } from "@mui/material";
+import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink } from "react-router-dom";
 import type { User, UserProfileDashboard } from "../../../shared/api/endpoints";
 import EmptyState from "../../../shared/components/layout/EmptyState";
 import PitchPanel from "../../../shared/components/layout/PitchPanel";
 import Section from "../../../shared/components/layout/Section";
+import ReviewInvite from "../../review/components/ReviewInvite";
 import PlayerCard from "./PlayerCard";
+import ShareCardDialog from "./ShareCardDialog";
 import StatStrip from "../../../shared/components/layout/StatStrip";
 import {
   buildProfileSkillRows,
@@ -47,6 +50,7 @@ export default function UserProfileView({
 }: UserProfileViewProps) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const skills = useMemo(
     () => buildProfileSkillRows(dashboard?.skills, t),
@@ -65,6 +69,47 @@ export default function UserProfileView({
   const { streak } = summarizePresence(presence);
   const summary = dashboard?.summary;
   const visibleMatches = showAll ? matches : matches.slice(0, COLLAPSED_ROWS);
+
+  const positionName = position
+    ? t(`common.positions.${position.toLowerCase()}`)
+    : null;
+  const { rating, stats } = useMemo(
+    () => ({
+      rating: {
+        key: "rating",
+        label: t("user.profile.avg_rating"),
+        value: formatRating(summary?.avg_rating),
+      },
+      stats: [
+        {
+          key: "matches",
+          label: t("home.stats.matches_short"),
+          value: summary?.matches_played ?? 0,
+        },
+        {
+          key: "goals",
+          label: t("home.stats.goals_short"),
+          value: summary?.goals ?? 0,
+        },
+        {
+          key: "assists",
+          label: t("home.stats.assists_short"),
+          value: summary?.assists ?? 0,
+        },
+      ],
+    }),
+    [summary, t],
+  );
+  const card = useMemo(
+    () => ({
+      name,
+      initials,
+      subtitle: [`@${username}`, positionName].filter(Boolean).join(" · "),
+      rating,
+      stats,
+    }),
+    [name, initials, username, positionName, rating, stats],
+  );
 
   const awards = [
     {
@@ -93,32 +138,24 @@ export default function UserProfileView({
           initials={initials}
           name={name}
           username={username}
-          position={
-            position ? t(`common.positions.${position.toLowerCase()}`) : null
-          }
-          rating={{
-            key: "rating",
-            label: t("user.profile.avg_rating"),
-            value: formatRating(summary?.avg_rating),
-          }}
-          stats={[
-            {
-              key: "matches",
-              label: t("home.stats.matches_short"),
-              value: summary?.matches_played ?? 0,
-            },
-            {
-              key: "goals",
-              label: t("home.stats.goals_short"),
-              value: summary?.goals ?? 0,
-            },
-            {
-              key: "assists",
-              label: t("home.stats.assists_short"),
-              value: summary?.assists ?? 0,
-            },
-          ]}
+          position={positionName}
+          rating={rating}
+          stats={stats}
         />
+        <Box sx={{ mt: 2.5, textAlign: "center" }}>
+          <Button
+            startIcon={<IosShareRoundedIcon />}
+            onClick={() => setSharing(true)}
+            data-testid="share-card-open"
+            sx={{
+              color: "hero.text",
+              bgcolor: "hero.control",
+              "&:hover": { bgcolor: "hero.controlHover" },
+            }}
+          >
+            {t("share.card.title")}
+          </Button>
+        </Box>
         {awards.length > 0 && (
           <Typography sx={{ mt: 3, fontWeight: 700, textAlign: "center" }}>
             {awards
@@ -127,6 +164,14 @@ export default function UserProfileView({
           </Typography>
         )}
       </PitchPanel>
+      <ReviewInvite />
+      <ShareCardDialog
+        open={sharing}
+        onClose={() => setSharing(false)}
+        userId={user?.id ?? "0"}
+        avatarFilename={avatarFilename}
+        card={card}
+      />
 
       <Box
         sx={{

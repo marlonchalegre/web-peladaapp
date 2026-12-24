@@ -14,6 +14,8 @@ const PELADA_VOTING_REGEX = /^\/peladas\/[^/]+\/voting$/;
 const PELADA_RESULTS_REGEX = /^\/peladas\/[^/]+\/results$/;
 const PELADA_DETAIL_REGEX = /^\/peladas\/[^/]+$/;
 
+const YEAR_REVIEW_REGEX = /^\/year-review\/(\d{4})$/;
+
 const STATIC_ROUTES: Record<string, string> = {
   "/": `${APP_NAME}: app de pelada para grupos`,
   "": APP_NAME,
@@ -76,6 +78,9 @@ export const getPageTitle = (pathname: string): string => {
       return formatTitle("Detalhes da Pelada");
     }
   }
+
+  const reviewYear = YEAR_REVIEW_REGEX.exec(pathname)?.[1];
+  if (reviewYear) return formatTitle(`Retrospectiva ${reviewYear}`);
 
   const cleanParts = pathname
     .split("/")

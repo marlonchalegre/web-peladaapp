@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { Loading } from "../../../shared/components/Loading";
 import Section from "../../../shared/components/layout/Section";
+import ReviewInvite from "../../review/components/ReviewInvite";
 import StatStrip from "../../../shared/components/layout/StatStrip";
 import { useHomeDashboard } from "../hooks/useHomeDashboard";
 import ActiveMatchesCarousel from "../components/ActiveMatchesCarousel";
@@ -130,6 +131,9 @@ export default function HomePage() {
                 peladas={peladas}
                 onUpdateAttendance={updateAttendance}
               />
+            </Box>
+            <Box sx={{ order: 2, "&:empty": { display: "none" } }}>
+              <ReviewInvite />
             </Box>
             <Box sx={{ order: { xs: 4, md: 3 } }}>
               <PeladasList

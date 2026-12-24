@@ -117,6 +117,10 @@ const UserProfilePage = lazyRetry(
   () => import("./features/user/pages/UserProfilePage"),
   "UserProfilePage",
 );
+const YearReviewPage = lazyRetry(
+  () => import("./features/review/pages/YearReviewPage"),
+  "YearReviewPage",
+);
 const WelcomePage = lazyRetry(
   () => import("./features/auth/pages/WelcomePage"),
   "WelcomePage",
@@ -302,6 +306,10 @@ function AppLayout() {
                     element={<PeladaVotingResultsPage />}
                   />
                   <Route path="/profile" element={<UserProfilePage />} />
+                  <Route
+                    path="/year-review/:year"
+                    element={<YearReviewPage />}
+                  />
                   <Route path="/admin" element={<AdminPanelPage />} />
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />
