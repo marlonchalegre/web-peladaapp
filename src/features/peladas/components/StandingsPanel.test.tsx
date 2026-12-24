@@ -44,20 +44,6 @@ describe("StandingsPanel", () => {
     expect(screen.getByText("+3")).toBeInTheDocument(); // SG
   });
 
-  it("shows champion highlight when showHighlights is true", () => {
-    render(
-      <ThemeContextProvider>
-        <StandingsPanel standings={mockStandings} showHighlights={true} />
-      </ThemeContextProvider>,
-    );
-
-    // Should show common.champion and team name
-    expect(screen.getByText(/common\.champion/i)).toBeInTheDocument();
-    const highlightTeam = screen.getAllByText("Champions")[0];
-    expect(highlightTeam).toBeInTheDocument();
-    expect(screen.getByText("2V 1E 0D")).toBeInTheDocument();
-  });
-
   it("does NOT show champion highlight if no games won/drawn", () => {
     const zeroStandings: StandingRow[] = [
       {
@@ -74,11 +60,11 @@ describe("StandingsPanel", () => {
 
     render(
       <ThemeContextProvider>
-        <StandingsPanel standings={zeroStandings} showHighlights={true} />
+        <StandingsPanel standings={zeroStandings} />
       </ThemeContextProvider>,
     );
 
-    expect(screen.queryByText(/common\.champion/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("champion-trophy-icon")).toBeNull();
   });
 
   it("shows champion trophy icon next to champion team name in standings table when mathematically champion", () => {
@@ -114,11 +100,7 @@ describe("StandingsPanel", () => {
 
     render(
       <ThemeContextProvider>
-        <StandingsPanel
-          standings={mockStandings}
-          matches={inProgressMatches}
-          showHighlights={false}
-        />
+        <StandingsPanel standings={mockStandings} matches={inProgressMatches} />
       </ThemeContextProvider>,
     );
 
@@ -155,14 +137,14 @@ describe("StandingsPanel", () => {
 
     render(
       <ThemeContextProvider>
-        <StandingsPanel standings={tiedStandings} showHighlights={true} />
+        <StandingsPanel standings={tiedStandings} />
       </ThemeContextProvider>,
     );
 
     expect(
       screen.queryByTestId("champion-trophy-icon"),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText(/common\.champion/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("champion-trophy-icon")).toBeNull();
   });
 
   it("shows trophy icon when points are equal but team 1 has better goal difference", () => {
@@ -193,12 +175,12 @@ describe("StandingsPanel", () => {
 
     render(
       <ThemeContextProvider>
-        <StandingsPanel standings={gdTiebreakStandings} showHighlights={true} />
+        <StandingsPanel standings={gdTiebreakStandings} />
       </ThemeContextProvider>,
     );
 
     expect(screen.getByTestId("champion-trophy-icon")).toBeInTheDocument();
-    expect(screen.getByText(/common\.champion/i)).toBeInTheDocument();
+    expect(screen.getByTitle("common.champion")).toBeInTheDocument();
   });
 
   it("shows trophy icon when points and GD are equal but team 1 has higher goals for", () => {
@@ -229,12 +211,12 @@ describe("StandingsPanel", () => {
 
     render(
       <ThemeContextProvider>
-        <StandingsPanel standings={gfTiebreakStandings} showHighlights={true} />
+        <StandingsPanel standings={gfTiebreakStandings} />
       </ThemeContextProvider>,
     );
 
     expect(screen.getByTestId("champion-trophy-icon")).toBeInTheDocument();
-    expect(screen.getByText(/common\.champion/i)).toBeInTheDocument();
+    expect(screen.getByTitle("common.champion")).toBeInTheDocument();
   });
 
   it("handles single team tournament with at least one win", () => {
@@ -254,11 +236,11 @@ describe("StandingsPanel", () => {
 
     render(
       <ThemeContextProvider>
-        <StandingsPanel standings={singleTeam} showHighlights={true} />
+        <StandingsPanel standings={singleTeam} />
       </ThemeContextProvider>,
     );
 
     expect(screen.getByTestId("champion-trophy-icon")).toBeInTheDocument();
-    expect(screen.getByText(/common\.champion/i)).toBeInTheDocument();
+    expect(screen.getByTitle("common.champion")).toBeInTheDocument();
   });
 });

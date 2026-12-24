@@ -2,14 +2,11 @@ import { useState, useMemo, useCallback } from "react";
 import {
   Box,
   Button,
-  Paper,
-  Portal,
-  Stack,
   Typography,
   useMediaQuery,
   useTheme,
-  alpha,
 } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 import { useTranslation } from "react-i18next";
 import type {
   Match,
@@ -19,6 +16,8 @@ import type {
   MatchEvent,
   MatchEventType,
 } from "../../../shared/api/endpoints";
+import ActionBar from "../../../shared/components/layout/ActionBar";
+import Section from "../../../shared/components/layout/Section";
 import MatchScoreHero from "./MatchScoreHero";
 import MatchPlayerCard from "./MatchPlayerCard";
 import PlayerSelectMenu from "./PlayerSelectMenu";
@@ -104,16 +103,8 @@ type Props = {
   matches: Match[];
   onSelectMatch: (id: string) => void;
   teamNameById: Record<string, string>;
-  // Tab navigation
-  activeTab?: number;
-  onNavigateToLive?: () => void;
-  onNavigateToTimeline?: () => void;
-  onNavigateToStandings?: () => void;
   onNavigateToSupportTab?: () => void;
   playerTeamMap?: Record<string, string>;
-  timelineComponent?: React.ReactNode;
-  standingsComponent?: React.ReactNode;
-  supportComponent?: React.ReactNode;
 };
 
 export const MATCH_MIRROR_STORAGE_KEY = "pelada_match_mirror_sides";
@@ -149,20 +140,13 @@ export default function ActiveMatchDashboard(props: Props) {
     matches,
     onSelectMatch,
     teamNameById,
-    activeTab = 0,
-    onNavigateToLive,
-    onNavigateToTimeline,
-    onNavigateToStandings,
     onNavigateToSupportTab,
     playerTeamMap,
-    timelineComponent,
-    standingsComponent,
-    supportComponent,
   } = props;
 
   const { t } = useTranslation();
   const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+  const isPhone = useMediaQuery(theme.breakpoints.down("md"));
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const [goalSheet, setGoalSheet] = useState<GoalSheetState>(null);
@@ -214,9 +198,9 @@ export default function ActiveMatchDashboard(props: Props) {
         orgPlayerIdToPlayer,
         orgPlayerIdToUserId,
         userIdToName,
-        `Player #${pid.slice(0, 6)}`,
+        t("common.positions.player"),
       ),
-    [orgPlayerIdToPlayer, orgPlayerIdToUserId, userIdToName],
+    [orgPlayerIdToPlayer, orgPlayerIdToUserId, userIdToName, t],
   );
 
   const canRecord = isAdmin && !effectiveFinished;
@@ -321,708 +305,194 @@ export default function ActiveMatchDashboard(props: Props) {
 
   /* ---------- sections ---------- */
 
-  const teamSection = (side: "home" | "away") => {
-    const list = side === "home" ? homeList : awayList;
-    const name = side === "home" ? homeTeamName : awayTeamName;
-    const color = side === "home" ? "home.main" : "away.main";
-    return (
-      <Box data-testid={`${side}-team-match-section`} sx={{ minWidth: 0 }}>
-        {isDesktop ? (
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              mb: "8px",
-            }}
-          >
-            <Box
-              sx={{
-                width: 3,
-                height: 14,
-                borderRadius: "2px",
-                bgcolor: color,
-                flexShrink: 0,
-              }}
-            />
-            <Typography
-              sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 800,
-                fontSize: "10px",
-                lineHeight: 1,
-                letterSpacing: "0.14em",
-                color: "text.secondary",
-              }}
-            >
-              {name.toUpperCase()}
-            </Typography>
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              mb: "9px",
-            }}
-          >
-            <Box
-              sx={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                bgcolor: color,
-                flexShrink: 0,
-              }}
-            />
-            <Typography
-              sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 800,
-                fontSize: "10px",
-                lineHeight: 1,
-                letterSpacing: "0.12em",
-                color: color,
-              }}
-            >
-              {name.toUpperCase()}
-            </Typography>
-          </Box>
-        )}
-        <Stack spacing={isDesktop ? "8px" : "7px"}>
-          {list.map((p) => (
-            <MatchPlayerCard
-              key={p.player_id}
-              player={p}
-              playerName={getPlayerName(p.player_id)}
-              playerData={orgPlayerIdToPlayer[p.player_id]}
-              stats={
-                statsMap[p.player_id] || { goals: 0, assists: 0, ownGoals: 0 }
-              }
-              finished={effectiveFinished}
-              isAdmin={isAdmin}
-              variant={isDesktop ? "desktop" : "mobile"}
-              onSubClick={() =>
-                setSelectMenu({
-                  teamId: p.teamId,
-                  forPlayerId: p.player_id,
-                  type: p.isEmpty ? "add" : "replace",
-                })
-              }
-            />
-          ))}
-        </Stack>
-      </Box>
-    );
-  };
+  const nameOf = (side: "home" | "away") =>
+    side === "home" ? homeTeamName : awayTeamName;
 
-  const renderGoalButton = (side: "home" | "away", isMobile = false) => {
-    const isHome = side === "home";
-    const name = isHome ? homeTeamName : awayTeamName;
-    const color = isHome ? "home" : "away";
-
-    return (
-      <Button
-        key={side}
-        onClick={() => setGoalSheet({ side, step: "scorer" })}
-        data-testid={`goal-button-${side}`}
+  const teamSection = (side: "home" | "away") => (
+    <Section
+      flush
+      data-testid={`${side}-team-match-section`}
+      title={
+        <Box
+          component="span"
+          sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}
+        >
+          <Box
+            component="span"
+            sx={{
+              width: 12,
+              height: 12,
+              borderRadius: "4px",
+              bgcolor: `${side}.main`,
+              flexShrink: 0,
+            }}
+          />
+          {nameOf(side)}
+        </Box>
+      }
+    >
+      <Box
+        component="ul"
         sx={{
-          flex: 1,
-          display: "flex",
-          flexDirection: isMobile ? "column" : "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: isMobile ? 0 : "12px",
-          border: 0,
-          borderRadius: "16px",
-          bgcolor: `${color}.main`,
-          color: `${color}.contrastText`,
-          py: isMobile ? "18px" : "17px",
-          pb: isMobile ? "20px" : "17px",
-          cursor: "pointer",
-          boxShadow: (theme) => `0 4px 0 ${theme.palette[color].dark}`,
-          "&:hover": { bgcolor: `${color}.dark` },
-          "&:active": {
-            transform: "translateY(3px)",
-            boxShadow: (theme) => `0 1px 0 ${theme.palette[color].dark}`,
-          },
+          listStyle: "none",
+          m: 0,
+          p: 0,
+          "& > li:first-of-type": { borderTop: 0 },
         }}
       >
-        <Typography
-          component="span"
-          sx={{
-            fontFamily: "'Anton', sans-serif",
-            fontWeight: 400,
-            fontSize: isMobile ? "30px" : "26px",
-            lineHeight: 1,
-            letterSpacing: "0.04em",
-          }}
-        >
-          GOL
-        </Typography>
-        <Typography
-          component="span"
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: isMobile ? "10px" : "11px",
-            lineHeight: 1,
-            letterSpacing: "0.14em",
-            color: `${color}.light`,
-            mt: isMobile ? "6px" : 0,
-          }}
-        >
-          {name.toUpperCase()}
-        </Typography>
-      </Button>
-    );
-  };
-
-  const getSideTeamName = (side: "home" | "away") =>
-    side === "home" ? homeTeamName : awayTeamName;
-  const getSideScore = (side: "home" | "away") =>
-    side === "home" ? match.home_score : match.away_score;
-
-  const bannerFirstTeam = getSideTeamName(leftSide);
-  const bannerFirstScore = getSideScore(leftSide);
-  const bannerSecondTeam = getSideTeamName(rightSide);
-  const bannerSecondScore = getSideScore(rightSide);
-
-  const liveMatchBanner = (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: "10px 14px", sm: "12px 18px" },
-        borderRadius: "14px",
-        border: (theme) => `1.5px solid ${theme.palette.divider}`,
-        bgcolor: "background.paper",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 1.5,
-        boxShadow: (theme) => theme.customShadows?.subtle || "none",
-      }}
-    >
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-        <Box
-          sx={{
-            width: 9,
-            height: 9,
-            borderRadius: "50%",
-            bgcolor:
-              matchTimer.status === "running"
-                ? "success.main"
-                : "text.secondary",
-          }}
-        />
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: { xs: "11px", sm: "12px" },
-            letterSpacing: ".06em",
-            textTransform: "uppercase",
-            color: "text.primary",
-          }}
-        >
-          {t("peladas.matches.current_match", "PARTIDA EM ANDAMENTO")}:{" "}
-          {bannerFirstTeam} ({bannerFirstScore}) × ({bannerSecondScore}){" "}
-          {bannerSecondTeam}
-          {clockLabel ? ` · ${clockLabel}` : ""}
-        </Typography>
-      </Stack>
-
-      {onNavigateToLive && (
-        <Button
-          onClick={onNavigateToLive}
-          variant="outlined"
-          size="small"
-          data-testid="return-to-live-btn"
-          sx={{
-            borderRadius: "9px",
-            borderColor: "primary.main",
-            color: "primary.main",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "11px",
-            letterSpacing: ".04em",
-            px: 1.75,
-            py: "5px",
-            "&:hover": { bgcolor: "action.hover", borderColor: "primary.dark" },
-          }}
-        >
-          ← {t("peladas.matches.back_to_live", "VOLTAR AO JOGO")}
-        </Button>
-      )}
-    </Paper>
+        {(side === "home" ? homeList : awayList).map((p) => (
+          <MatchPlayerCard
+            key={p.player_id}
+            player={p}
+            playerName={getPlayerName(p.player_id)}
+            playerData={orgPlayerIdToPlayer[p.player_id]}
+            stats={
+              statsMap[p.player_id] || { goals: 0, assists: 0, ownGoals: 0 }
+            }
+            finished={effectiveFinished}
+            isAdmin={isAdmin}
+            onSubClick={() =>
+              setSelectMenu({
+                teamId: p.teamId,
+                forPlayerId: p.player_id,
+                type: p.isEmpty ? "add" : "replace",
+              })
+            }
+          />
+        ))}
+      </Box>
+    </Section>
   );
 
-  const tabButtons = (withEnd: boolean) => (
-    <Box
-      data-testid="tab-buttons"
+  const goalButton = (side: "home" | "away") => (
+    <Button
+      variant="contained"
+      color={side}
+      onClick={() => setGoalSheet({ side, step: "scorer" })}
+      data-testid={`goal-button-${side}`}
       sx={{
-        display: "flex",
-        gap: "8px",
-        mt: withEnd ? "18px" : isDesktop ? 0 : "12px",
+        flex: 1,
+        minWidth: 0,
+        minHeight: { xs: 56, md: 60 },
+        flexDirection: "column",
+        lineHeight: 1.2,
+        px: 1,
       }}
     >
-      {activeTab !== 0 && onNavigateToLive ? (
-        <Button
-          onClick={onNavigateToLive}
-          data-testid="go-to-live-button"
-          sx={{
-            flex: 1,
-            border: (theme) => `1.5px solid ${theme.palette.primary.main}`,
-            bgcolor: "primary.main",
-            color: "primary.contrastText",
-            borderRadius: "11px",
-            py: withEnd ? "12px" : "11px",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: withEnd ? "11px" : "10.5px",
-            lineHeight: 1,
-            letterSpacing: "0.05em",
-            "&:hover": { borderColor: "primary.dark", bgcolor: "primary.dark" },
-          }}
-        >
-          {t("peladas.dashboard.live_state.live_button", "AO VIVO")}
-        </Button>
-      ) : onNavigateToStandings ? (
-        <Button
-          onClick={onNavigateToStandings}
-          data-testid="go-to-standings-button"
-          sx={{
-            flex: 1,
-            border: (theme) => `1.5px solid ${theme.palette.divider}`,
-            bgcolor: activeTab === 1 ? "action.selected" : "background.paper",
-            color: activeTab === 1 ? "text.primary" : "text.secondary",
-            borderRadius: "11px",
-            py: withEnd ? "12px" : "11px",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: withEnd ? "11px" : "10.5px",
-            lineHeight: 1,
-            letterSpacing: "0.05em",
-            "&:hover": { borderColor: "text.primary", color: "text.primary" },
-          }}
-        >
-          {t("peladas.dashboard.live_state.table_button", "TABELA")}
-        </Button>
-      ) : null}
-      {activeTab === 2 && onNavigateToStandings ? (
-        <Button
-          onClick={onNavigateToStandings}
-          data-testid="go-to-standings-button"
-          sx={{
-            flex: 1,
-            border: (theme) => `1.5px solid ${theme.palette.divider}`,
-            bgcolor: "background.paper",
-            color: "text.secondary",
-            borderRadius: "11px",
-            py: withEnd ? "12px" : "11px",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: withEnd ? "11px" : "10.5px",
-            lineHeight: 1,
-            letterSpacing: "0.05em",
-            "&:hover": { borderColor: "text.primary", color: "text.primary" },
-          }}
-        >
-          {t("peladas.dashboard.live_state.table_button", "TABELA")}
-        </Button>
-      ) : onNavigateToTimeline ? (
-        <Button
-          onClick={onNavigateToTimeline}
-          data-testid="go-to-timeline-button"
-          sx={{
-            flex: 1,
-            border: (theme) => `1.5px solid ${theme.palette.divider}`,
-            bgcolor: activeTab === 2 ? "action.selected" : "background.paper",
-            color: activeTab === 2 ? "text.primary" : "text.secondary",
-            borderRadius: "11px",
-            py: withEnd ? "12px" : "11px",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: withEnd ? "11px" : "10.5px",
-            lineHeight: 1,
-            letterSpacing: "0.05em",
-            "&:hover": { borderColor: "text.primary", color: "text.primary" },
-          }}
-        >
-          {t("peladas.dashboard.live_state.sumula_button", "SÚMULA")}
-        </Button>
-      ) : null}
-      {withEnd && isAdmin && !effectiveFinished && (
-        <Button
-          onClick={onEndMatch}
-          data-testid="end-match-button"
-          sx={{
-            flex: 1,
-            border: (theme) => `1.5px solid ${theme.palette.secondary.main}`,
-            bgcolor: "background.paper",
-            color: "secondary.main",
-            borderRadius: "11px",
-            py: "12px",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "11px",
-            lineHeight: 1,
-            letterSpacing: "0.05em",
-            "&:hover": {
-              borderColor: "secondary.main",
-              bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.1),
-            },
-          }}
-        >
-          {t("peladas.dashboard.live_state.end_match", "ENCERRAR")}
-        </Button>
-      )}
-    </Box>
+      <Box
+        component="span"
+        sx={{ fontWeight: 800, fontStretch: "75%", fontSize: "1.25rem" }}
+      >
+        {t("peladas.matches.goal", "Gol")}
+      </Box>
+      <Typography
+        component="span"
+        noWrap
+        sx={{ maxWidth: "100%", fontSize: "0.8125rem", fontWeight: 500 }}
+      >
+        {nameOf(side)}
+      </Typography>
+    </Button>
+  );
+
+  const recordActions = canRecord && (
+    <>
+      {goalButton(leftSide)}
+      {goalButton(rightSide)}
+      <Button
+        variant="outlined"
+        color="inherit"
+        startIcon={isPhone ? undefined : <AddIcon />}
+        onClick={() => setEventSheet({ step: "type" })}
+        data-testid="record-event-inline-button"
+        sx={{
+          minHeight: { xs: 56, md: 60 },
+          flex: { xs: "0 0 88px !important", md: "0 0 180px" },
+          px: 1,
+          lineHeight: 1.2,
+        }}
+      >
+        {t("peladas.dashboard.live_state.other_event")}
+      </Button>
+    </>
   );
 
   return (
-    <Box sx={{ bgcolor: "background.default" }}>
-      {isDesktop ? (
-        /* ---------- Desktop / tablet largo (referência 1b) ---------- */
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: "1fr 316px",
-            minHeight: 0,
-          }}
-        >
-          {/* Coluna Esquerda: Placar + 3 botões + Escalações lado a lado */}
-          <Box
-            sx={{
-              padding: "22px 22px 22px 26px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "16px",
-              minHeight: 0,
-              minWidth: 0,
-            }}
-          >
-            {(!activeTab || activeTab === 0) && (
-              <>
-                <MatchScoreHero
-                  match={match}
-                  pelada={pelada}
-                  homeTeamName={homeTeamName}
-                  awayTeamName={awayTeamName}
-                  isAdmin={isAdmin}
-                  totalMatches={matches.length}
-                  standings={standings}
-                  clockLabel={clockLabel}
-                  running={matchTimer.status === "running"}
-                  onToggleHistory={() => setHistoryOpen(true)}
-                  onToggleRun={() => {
-                    if (matchTimer.status === "running") matchTimer.pause?.();
-                    else matchTimer.start?.();
-                  }}
-                  onOpenResetConfirm={onOpenResetConfirm}
-                  onEndMatch={onEndMatch}
-                  updating={updating}
-                  finished={isMatchFinished}
-                  isEditing={isEditing}
-                  onToggleEdit={() => setIsEditing(!isEditing)}
-                  isMirrored={isMirrored}
-                  onToggleMirror={handleToggleMirror}
-                />
-
-                {canRecord && (
-                  <Box sx={{ display: "flex", gap: "14px", flexShrink: 0 }}>
-                    {renderGoalButton(leftSide, false)}
-                    {renderGoalButton(rightSide, false)}
-
-                    <Button
-                      onClick={() => setEventSheet({ step: "type" })}
-                      data-testid="record-event-inline-button"
-                      sx={{
-                        flexShrink: 0,
-                        width: 210,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "5px",
-                        border: (theme) =>
-                          `1.5px solid ${alpha(theme.palette.text.primary, 0.22)}`,
-                        borderRadius: "16px",
-                        bgcolor: "background.paper",
-                        color: "text.primary",
-                        py: "14px",
-                        cursor: "pointer",
-                        boxShadow: (theme) =>
-                          theme.customShadows?.card ||
-                          "0 2px 8px rgba(0,0,0,0.1)",
-                        "&:hover": {
-                          borderColor: "primary.main",
-                          bgcolor: "action.hover",
-                          boxShadow: (theme) =>
-                            theme.customShadows?.cardHover || "none",
-                        },
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontFamily: "Archivo, sans-serif",
-                          fontWeight: 800,
-                          fontSize: "13px",
-                          lineHeight: 1,
-                          letterSpacing: "0.06em",
-                        }}
-                      >
-                        ＋{" "}
-                        {t(
-                          "peladas.dashboard.live_state.other_event",
-                          "OUTRO LANCE",
-                        )}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontFamily: "Archivo, sans-serif",
-                          fontWeight: 600,
-                          fontSize: "9.5px",
-                          lineHeight: 1,
-                          letterSpacing: "0.06em",
-                          color: "text.secondary",
-                        }}
-                      >
-                        DRIBLE · CHUTE · FALTA · DEFESAÇA
-                      </Typography>
-                    </Button>
-                  </Box>
-                )}
-
-                <Box
-                  sx={{
-                    flex: 1,
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: "14px",
-                    minHeight: 0,
-                  }}
-                >
-                  {teamSection(leftSide)}
-                  {teamSection(rightSide)}
-                </Box>
-              </>
+    <>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "minmax(0,1fr)",
+            md: "minmax(0,1fr) 320px",
+          },
+          gap: { xs: 3, md: 4 },
+          alignItems: "start",
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <MatchScoreHero
+            match={match}
+            homeTeamName={homeTeamName}
+            awayTeamName={awayTeamName}
+            isAdmin={isAdmin}
+            isPeladaClosed={["closed", "voting"].includes(
+              (pelada.status || "").toLowerCase(),
             )}
-
-            {activeTab !== 0 && (
-              <>
-                {liveMatchBanner}
-                {activeTab === 1 && standingsComponent}
-                {activeTab === 2 && timelineComponent}
-                {activeTab === 3 && supportComponent}
-              </>
-            )}
-          </Box>
-
-          {/* Coluna Direita */}
-          <Box
-            sx={{
-              borderLeft: (theme) => `1.5px solid ${theme.palette.divider}`,
-              bgcolor: "background.default",
-              p: "22px 22px 22px 20px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "10px",
-              minHeight: 0,
+            totalMatches={matches.length}
+            standings={standings}
+            clockLabel={clockLabel}
+            running={matchTimer.status === "running"}
+            onToggleHistory={() => setHistoryOpen(true)}
+            onToggleRun={() => {
+              if (matchTimer.status === "running") matchTimer.pause?.();
+              else matchTimer.start?.();
             }}
-          >
-            <LiveStandingsCard
-              standings={standings}
-              homeTeamId={match.home_team_id}
-              awayTeamId={match.away_team_id}
-              homeTeamName={homeTeamName}
-              awayTeamName={awayTeamName}
-            />
-            <NextMatchCard
-              nextMatch={nextMatch}
-              teamNameById={teamNameById}
-              isDesktop
-            />
-            <MatchSupportRow
-              match={match}
-              getPlayerName={getPlayerName}
-              isDesktop
-              onNavigateToSupportTab={onNavigateToSupportTab}
-            />
-            {tabButtons(false)}
-          </Box>
-        </Box>
-      ) : (
-        /* ---------- Mobile (referência 1a) ---------- */
-        <Box sx={{ pb: 0 }}>
-          {!activeTab || activeTab === 0 ? (
-            <>
-              <MatchScoreHero
-                match={match}
-                pelada={pelada}
-                homeTeamName={homeTeamName}
-                awayTeamName={awayTeamName}
-                isAdmin={isAdmin}
-                totalMatches={matches.length}
-                standings={standings}
-                clockLabel={clockLabel}
-                running={matchTimer.status === "running"}
-                onToggleHistory={() => setHistoryOpen(true)}
-                onToggleRun={() => {
-                  if (matchTimer.status === "running") matchTimer.pause?.();
-                  else matchTimer.start?.();
-                }}
-                onOpenResetConfirm={onOpenResetConfirm}
-                onEndMatch={onEndMatch}
-                updating={updating}
-                finished={isMatchFinished}
-                isEditing={isEditing}
-                onToggleEdit={() => setIsEditing(!isEditing)}
-                isMirrored={isMirrored}
-                onToggleMirror={handleToggleMirror}
-              />
-
-              <Box sx={{ p: "16px", pb: canRecord ? "190px" : "16px" }}>
-                <NextMatchCard
-                  nextMatch={nextMatch}
-                  teamNameById={teamNameById}
-                  isDesktop={false}
-                />
-                <MatchSupportRow
-                  match={match}
-                  getPlayerName={getPlayerName}
-                  isDesktop={false}
-                  onNavigateToSupportTab={onNavigateToSupportTab}
-                />
-
-                <Box
-                  sx={{
-                    bgcolor: "background.paper",
-                    border: (theme) => `1.5px solid ${theme.palette.divider}`,
-                    borderRadius: "15px",
-                    p: "14px",
-                  }}
-                  data-testid="on-field-card"
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "baseline",
-                      justifyContent: "space-between",
-                      mb: "12px",
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: 800,
-                        fontSize: "10px",
-                        lineHeight: 1,
-                        letterSpacing: "0.16em",
-                        color: "text.secondary",
-                      }}
-                    >
-                      {t("peladas.dashboard.live_state.on_field", "EM CAMPO")}
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontFamily: "Archivo, sans-serif",
-                        fontSize: "10px",
-                        fontWeight: 600,
-                        lineHeight: 1,
-                        color: "text.secondary",
-                      }}
-                    >
-                      {t(
-                        "peladas.dashboard.live_state.swap_hint",
-                        "toque em ⇄ para substituir",
-                      )}
-                    </Typography>
-                  </Box>
-
-                  {teamSection(leftSide)}
-                  <Box sx={{ mt: "16px" }}>{teamSection(rightSide)}</Box>
-                </Box>
-
-                {tabButtons(false)}
-              </Box>
-
-              {canRecord && (
-                <Portal>
-                  <Box
-                    sx={{
-                      position: "fixed",
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      zIndex: 1100,
-                      p: "14px 16px 26px",
-                      background: (theme) =>
-                        `linear-gradient(180deg, ${alpha(theme.palette.background.default, 0)} 0%, ${theme.palette.background.default} 34%)`,
-                    }}
-                    data-testid="live-action-bar"
-                  >
-                    <Button
-                      onClick={() => setEventSheet({ step: "type" })}
-                      data-testid="record-event-inline-button"
-                      sx={{
-                        width: "100%",
-                        mb: "10px",
-                        border: (theme) =>
-                          `1.5px solid ${alpha(theme.palette.text.primary, 0.22)}`,
-                        bgcolor: "background.paper",
-                        color: "text.primary",
-                        borderRadius: "14px",
-                        py: "13px",
-                        fontFamily: "Archivo, sans-serif",
-                        fontWeight: 800,
-                        fontSize: "12px",
-                        lineHeight: 1,
-                        letterSpacing: "0.08em",
-                        cursor: "pointer",
-                        boxShadow: (theme) =>
-                          theme.customShadows?.card ||
-                          "0 2px 8px rgba(0,0,0,0.1)",
-                        "&:hover": {
-                          borderColor: "primary.main",
-                          bgcolor: "action.hover",
-                          boxShadow: (theme) =>
-                            theme.customShadows?.cardHover || "none",
-                        },
-                      }}
-                    >
-                      ＋{" "}
-                      {t(
-                        "peladas.dashboard.live_state.other_event",
-                        "OUTRO LANCE",
-                      )}{" "}
-                      · DRIBLE, CHUTE, FALTA…
-                    </Button>
-                    <Box sx={{ display: "flex", gap: "10px" }}>
-                      {renderGoalButton(leftSide, true)}
-                      {renderGoalButton(rightSide, true)}
-                    </Box>
-                  </Box>
-                </Portal>
-              )}
-            </>
-          ) : (
-            <Box
-              sx={{
-                p: "16px",
-                display: "flex",
-                flexDirection: "column",
-                gap: "14px",
-              }}
-            >
-              {liveMatchBanner}
-              {activeTab === 1 && standingsComponent}
-              {activeTab === 2 && timelineComponent}
-              {activeTab === 3 && supportComponent}
-            </Box>
+            onOpenResetConfirm={onOpenResetConfirm}
+            onEndMatch={onEndMatch}
+            updating={updating}
+            finished={isMatchFinished}
+            isEditing={isEditing}
+            onToggleEdit={() => setIsEditing(!isEditing)}
+            isMirrored={isMirrored}
+            onToggleMirror={handleToggleMirror}
+          />
+          {recordActions && !isPhone && (
+            <Box sx={{ display: "flex", gap: 1.5, mt: 2 }}>{recordActions}</Box>
           )}
+          <Box
+            data-testid="on-field-card"
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "minmax(0,1fr)",
+                sm: "repeat(2, minmax(0,1fr))",
+              },
+              gap: 3,
+              mt: 3,
+            }}
+          >
+            {teamSection(leftSide)}
+            {teamSection(rightSide)}
+          </Box>
         </Box>
+        <Box sx={{ display: "grid", gap: 3, minWidth: 0 }}>
+          <NextMatchCard nextMatch={nextMatch} teamNameById={teamNameById} />
+          <LiveStandingsCard
+            standings={standings}
+            homeTeamId={match.home_team_id}
+            awayTeamId={match.away_team_id}
+          />
+          <MatchSupportRow
+            match={match}
+            getPlayerName={getPlayerName}
+            onNavigateToSupportTab={onNavigateToSupportTab}
+          />
+        </Box>
+      </Box>
+
+      {recordActions && isPhone && (
+        <ActionBar aboveNav={false}>{recordActions}</ActionBar>
       )}
 
       {/* Seletor de Substituição */}
@@ -1074,6 +544,6 @@ export default function ActiveMatchDashboard(props: Props) {
         teamNameById={teamNameById}
         onSelectMatch={onSelectMatch}
       />
-    </Box>
+    </>
   );
 }

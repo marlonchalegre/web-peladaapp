@@ -467,7 +467,7 @@ describe("PeladaMatchesPage", () => {
     fireEvent.click(screen.getByText(/peladas\.panel\.standings\.title/i));
 
     // Click close pelada
-    const closeBtn = screen.getByText("peladas.matches.button.close_pelada");
+    const closeBtn = screen.getByTestId("close-pelada-button");
     fireEvent.click(closeBtn);
 
     // Confirm dialog
@@ -493,7 +493,6 @@ describe("PeladaMatchesPage", () => {
       writable: true,
       configurable: true,
     });
-    window.alert = vi.fn();
 
     renderPage();
     await waitFor(() => screen.getByTestId("share-dropdown-button"));
@@ -505,9 +504,9 @@ describe("PeladaMatchesPage", () => {
     fireEvent.click(screen.getByText("peladas.matches.share_summary"));
     await waitFor(() => {
       expect(mockClipboard.writeText).toHaveBeenCalled();
-      expect(window.alert).toHaveBeenCalledWith(
-        "peladas.matches.summary_copied",
-      );
+      expect(
+        screen.getByText("peladas.matches.summary_copied"),
+      ).toBeInTheDocument();
     });
 
     // Re-open for Announcement
@@ -532,16 +531,14 @@ describe("PeladaMatchesPage", () => {
     expect(
       screen.getByText("peladas.matches.button.close_pelada"),
     ).toBeInTheDocument();
-    expect(
-      screen.getAllByText(/peladas\.panel\.stats\.title/i).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getByTestId("summary-tab-stats")).toBeInTheDocument();
 
     // Timeline
-    fireEvent.click(screen.getByText("peladas.timeline.title"));
-    expect(screen.getByText("peladas.timeline.title")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("pill-tab-sumula"));
+    expect(screen.queryByTestId("active-match-dashboard")).toBeNull();
 
     // Dashboard
-    fireEvent.click(screen.getByText("peladas.matches.dashboard_tab"));
+    fireEvent.click(screen.getByTestId("pill-tab-live"));
     expect(screen.getByTestId("active-match-dashboard")).toBeInTheDocument();
   });
 

@@ -77,7 +77,7 @@ export function getMatchStageLabel(
     case "third_place":
       return t("peladas.stages.third_place", "3º Lugar");
     case "final":
-      return t("peladas.stages.final", "GRANDE FINAL 🏆");
+      return t("peladas.stages.final", "Final");
     default:
       return null;
   }

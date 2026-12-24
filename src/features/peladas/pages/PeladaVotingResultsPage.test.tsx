@@ -2,7 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import PeladaVotingResultsPage from "./PeladaVotingResultsPage";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { ThemeProvider, createTheme } from "@mui/material";
+import { ThemeProvider } from "@mui/material";
+import { getTheme } from "../../../lib/theme";
 import { api, ApiError } from "../../../shared/api/client";
 
 // Mock the API client
@@ -26,7 +27,7 @@ vi.mock("../../../shared/api/client", () => {
   };
 });
 
-const theme = createTheme();
+const theme = getTheme("light", "en");
 
 const renderWithProviders = (id = "1") => {
   return render(
@@ -152,10 +153,10 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
       ).toBeInTheDocument();
     });
 
-    expect(screen.getByText("common.organization")).toBeInTheDocument();
-
-    const orgLink = screen.getByText("common.organization").closest("a");
-    expect(orgLink).toHaveAttribute("href", "/home");
+    expect(screen.getByLabelText("common.back")).toHaveAttribute(
+      "href",
+      "/home",
+    );
 
     expect(screen.getAllByText("Player A").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Player B").length).toBeGreaterThanOrEqual(1);
@@ -166,9 +167,11 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
     );
     expect(noAwardsMessages.length).toBe(2);
 
-    expect(screen.getByText("common.positions.unknown")).toBeInTheDocument();
-    expect(screen.getByText("common.positions.striker")).toBeInTheDocument();
-    expect(screen.getByText("common.positions.goalkeeper")).toBeInTheDocument();
+    expect(screen.getByText(/common\.positions\.unknown/)).toBeInTheDocument();
+    expect(screen.getByText(/common\.positions\.striker/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/common\.positions\.goalkeeper/),
+    ).toBeInTheDocument();
 
     // Voter transparency should NOT be visible for non-admins
     expect(
@@ -232,22 +235,14 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
       "/organizations/org_real_123",
     );
 
-    // Breadcrumb for organization name should be updated
-    await waitFor(() => {
-      expect(screen.getByText("Real Organization Name")).toBeInTheDocument();
-    });
-    expect(
-      screen.getByText("Real Organization Name").closest("a"),
-    ).toHaveAttribute("href", "/organizations/org_real_123");
-
-    // Breadcrumb for pelada detail should be disabled (path undefined, which falls back to '#' and resolves to the current URL)
-    const peladaDetailBreadcrumb = screen
-      .getByText("peladas.detail.title")
-      .closest("a");
-    expect(peladaDetailBreadcrumb).toHaveAttribute(
+    // The bar on top names the group and leads back to it
+    expect(screen.getByLabelText("navigation.back_to")).toHaveAttribute(
       "href",
-      "/peladas/1/results",
+      "/organizations/org_real_123",
     );
+    expect(
+      screen.getAllByText(/Real Organization Name/).length,
+    ).toBeGreaterThan(0);
   });
 
   it("handles restricted view navigation links when organization details fail to load", async () => {
@@ -272,9 +267,8 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
     expect(backButton).toBeInTheDocument();
     expect(backButton.closest("a")).toHaveAttribute("href", "/home");
 
-    // Organization Breadcrumb should default to Organization Name linking to /home (since organization_id is dummy "0")
-    expect(screen.getByText("Organization Name")).toBeInTheDocument();
-    expect(screen.getByText("Organization Name").closest("a")).toHaveAttribute(
+    // Nothing is made up in place of the unknown group
+    expect(screen.getByLabelText("common.back")).toHaveAttribute(
       "href",
       "/home",
     );
@@ -353,9 +347,8 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
 
     expect(screen.getAllByText(/4\.6/).length).toBeGreaterThanOrEqual(1);
     expect(
-      screen.getAllByText("peladas.voting.results.awaiting_min_evaluations")
-        .length,
-    ).toBe(1);
+      screen.getByText("peladas.voting.results.unrated_title"),
+    ).toBeInTheDocument();
     expect(screen.getAllByText("Unrated Player").length).toBe(1);
   });
 
@@ -390,8 +383,8 @@ describe("PeladaVotingResultsPage Restricted Access", () => {
     });
 
     expect(
-      screen.getAllByText("peladas.voting.results.awaiting_min_evaluations")
-        .length,
-    ).toBe(2);
+      screen.getByText("peladas.voting.results.awaiting_min_evaluations"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("results-hero")).toBeNull();
   });
 });

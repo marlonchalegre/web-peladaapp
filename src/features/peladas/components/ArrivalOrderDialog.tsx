@@ -15,7 +15,7 @@ import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "react-i18next";
-import type { PlayerWithUser } from "./TeamsSection";
+import type { PlayerWithUser } from "./teams/types";
 import {
   comparePlayersByArrival,
   formatPlayerPosition,
@@ -139,7 +139,7 @@ export default function ArrivalOrderDialog({
                   alignItems: "center",
                   gap: 1,
                   p: 1,
-                  borderRadius: "10px",
+                  borderRadius: "8px",
                   border: "1px solid",
                   borderColor: isChecked ? "primary.main" : "divider",
                   bgcolor: isChecked ? "action.selected" : "background.paper",
@@ -148,8 +148,8 @@ export default function ArrivalOrderDialog({
                 <Typography
                   sx={{
                     width: 28,
-                    fontWeight: 800,
-                    fontSize: "12px",
+                    fontWeight: 700,
+                    fontSize: "0.8125rem",
                     color: "text.secondary",
                     textAlign: "center",
                   }}
@@ -173,7 +173,7 @@ export default function ArrivalOrderDialog({
                   label={slot.label}
                   color={slot.isBench ? "default" : "primary"}
                   variant={slot.isBench ? "outlined" : "filled"}
-                  sx={{ fontWeight: 700, fontSize: "11px" }}
+                  sx={{ fontWeight: 600, fontSize: "0.75rem" }}
                 />
 
                 {!isChecked && (
@@ -183,7 +183,7 @@ export default function ArrivalOrderDialog({
                     startIcon={<CheckIcon sx={{ fontSize: 15 }} />}
                     onClick={() => handleCheckInTap(pid)}
                     data-testid={`checkin-btn-${pid}`}
-                    sx={{ fontSize: "11px", py: 0.25, px: 1, minWidth: 0 }}
+                    sx={{ fontSize: "0.75rem", py: 0.25, px: 1, minWidth: 0 }}
                   >
                     {t("peladas.teams.arrived", "Chegou")}
                   </Button>

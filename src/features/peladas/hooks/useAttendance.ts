@@ -326,6 +326,7 @@ export function useAttendance(peladaId: string) {
     isAdmin,
     loading,
     error,
+    clearError: () => setError(null),
     updatingPlayers,
     currentPlayerAsPlayer,
     isUpdatingSelf,

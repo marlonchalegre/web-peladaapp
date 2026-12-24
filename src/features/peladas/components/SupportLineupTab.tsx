@@ -1,39 +1,22 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
-  Box,
-  Paper,
-  Typography,
-  Stack,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Select,
-  MenuItem,
-  IconButton,
-  Tooltip,
   Alert,
+  Box,
+  Button,
   CircularProgress,
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  TextField,
+  DialogTitle,
+  IconButton,
   InputAdornment,
-  useTheme,
-  alpha,
+  MenuItem,
+  TextField,
+  Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import VideocamIcon from "@mui/icons-material/Videocam";
-import AssignmentIcon from "@mui/icons-material/Assignment";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import CasinoIcon from "@mui/icons-material/Casino";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
-import GroupIcon from "@mui/icons-material/Group";
 import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
@@ -45,6 +28,8 @@ import type {
   Attendance,
 } from "../../../shared/api/endpoints";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
+import ChoiceBar from "../../../shared/components/layout/ChoiceBar";
+import Section from "../../../shared/components/layout/Section";
 import PrettyConfirmDialog from "../../../shared/components/PrettyConfirmDialog";
 import {
   resolvePlayerName,
@@ -73,24 +58,13 @@ interface Props {
   onNotifyWhatsApp?: () => Promise<void>;
 }
 
-const ACTION_BUTTON_SX = {
-  textTransform: "none",
-  borderRadius: 2,
-  fontWeight: 600,
-  fontSize: "0.8125rem",
-  whiteSpace: "nowrap",
-} as const;
+const AVATAR_SX = { width: 32, height: 32, fontSize: "0.8125rem" } as const;
 
-const TABLE_AVATAR_SX = {
-  width: 28,
-  height: 28,
-  fontSize: "0.75rem",
-} as const;
+type Duty = "camera" | "stats";
 
-const DIALOG_AVATAR_SX = {
-  width: 26,
-  height: 26,
-  fontSize: "0.75rem",
+const DUTY_FIELD = {
+  camera: "support_camera_player_id",
+  stats: "support_stats_player_id",
 } as const;
 
 export default function SupportLineupTab({
@@ -108,7 +82,6 @@ export default function SupportLineupTab({
   onNotifyWhatsApp,
 }: Props) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   const [confirmRerollAllOpen, setConfirmRerollAllOpen] = useState(false);
   const [confirmNotifyOpen, setConfirmNotifyOpen] = useState(false);
@@ -201,9 +174,9 @@ export default function SupportLineupTab({
         orgPlayerIdToPlayer,
         orgPlayerIdToUserId,
         userIdToName,
-        `Player #${playerId.slice(0, 6)}`,
+        t("common.positions.player"),
       ),
-    [orgPlayerIdToPlayer, orgPlayerIdToUserId, userIdToName],
+    [orgPlayerIdToPlayer, orgPlayerIdToUserId, userIdToName, t],
   );
 
   const eligibleRestingByMatchId = useMemo(() => {
@@ -236,8 +209,10 @@ export default function SupportLineupTab({
           match.home_team_id,
           match.away_team_id,
         ]);
-        const restingTeams = teams.filter((t) => !playingTeamIds.has(t.id));
-        const restingTeamIds = new Set(restingTeams.map((t) => t.id));
+        const restingTeams = teams.filter(
+          (team) => !playingTeamIds.has(team.id),
+        );
+        const restingTeamIds = new Set(restingTeams.map((team) => team.id));
 
         const players: Array<{
           id: string;
@@ -292,7 +267,11 @@ export default function SupportLineupTab({
       await onGenerateAll();
       setConfirmRerollAllOpen(false);
     } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : "Erro ao sortear");
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : t("peladas.support_lineup.save_error"),
+      );
     } finally {
       setGeneratingAll(false);
     }
@@ -314,7 +293,9 @@ export default function SupportLineupTab({
       });
     } catch (err: unknown) {
       setActionError(
-        err instanceof Error ? err.message : "Erro ao inverter funções",
+        err instanceof Error
+          ? err.message
+          : t("peladas.support_lineup.save_error"),
       );
     } finally {
       setLoadingMatchId(null);
@@ -327,46 +308,29 @@ export default function SupportLineupTab({
       setActionError(null);
       await onRerollMatch(matchId);
     } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : "Erro ao re-sortear");
-    } finally {
-      setLoadingMatchId(null);
-    }
-  };
-
-  const handleChangeCamera = async (match: Match, newPlayerId: string) => {
-    const nextId = newPlayerId || null;
-    if ((match.support_camera_player_id || null) === nextId) {
-      return;
-    }
-    try {
-      setLoadingMatchId(match.id);
-      setActionError(null);
-      await onUpdateMatch(match.id, {
-        support_camera_player_id: nextId,
-      });
-    } catch (err: unknown) {
       setActionError(
-        err instanceof Error ? err.message : "Erro ao alterar câmera",
+        err instanceof Error
+          ? err.message
+          : t("peladas.support_lineup.save_error"),
       );
     } finally {
       setLoadingMatchId(null);
     }
   };
 
-  const handleChangeStats = async (match: Match, newPlayerId: string) => {
-    const nextId = newPlayerId || null;
-    if ((match.support_stats_player_id || null) === nextId) {
-      return;
-    }
+  const handleChangeDuty = async (match: Match, duty: Duty, value: string) => {
+    const field = DUTY_FIELD[duty];
+    const nextId = value || null;
+    if ((match[field] || null) === nextId) return;
     try {
       setLoadingMatchId(match.id);
       setActionError(null);
-      await onUpdateMatch(match.id, {
-        support_stats_player_id: nextId,
-      });
+      await onUpdateMatch(match.id, { [field]: nextId });
     } catch (err: unknown) {
       setActionError(
-        err instanceof Error ? err.message : "Erro ao alterar súmula",
+        err instanceof Error
+          ? err.message
+          : t("peladas.support_lineup.save_error"),
       );
     } finally {
       setLoadingMatchId(null);
@@ -396,10 +360,7 @@ export default function SupportLineupTab({
       setActionError(
         err instanceof Error
           ? err.message
-          : t(
-              "peladas.support_lineup.notify_error",
-              "Erro ao enviar notificação da escalação de apoio",
-            ),
+          : t("peladas.support_lineup.notify_error"),
       );
     } finally {
       setNotifying(false);
@@ -440,14 +401,11 @@ export default function SupportLineupTab({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<number | "all">("all");
 
-  const handleOpenTransparency = useCallback(
-    (filter: number | "all" = "all") => {
-      setSelectedFilter(filter);
-      setSearchQuery("");
-      setTransparencyDialogOpen(true);
-    },
-    [],
-  );
+  const handleOpenTransparency = () => {
+    setSelectedFilter("all");
+    setSearchQuery("");
+    setTransparencyDialogOpen(true);
+  };
 
   const distributionBuckets = useMemo(() => {
     const map: Record<number, number> = {};
@@ -478,8 +436,87 @@ export default function SupportLineupTab({
     });
   }, [allTeamPlayersList, selectedFilter, searchQuery]);
 
+  const dutyLabel = (duty: Duty) => t(`peladas.support_lineup.${duty}`);
+
+  const dutyField = (match: Match, duty: Duty) => {
+    const playerId = match[DUTY_FIELD[duty]];
+    const name = playerId
+      ? getPlayerName(playerId)
+      : t("peladas.support_lineup.unassigned");
+
+    if (isAdmin) {
+      const resting = eligibleRestingByMatchId.get(match.id) ?? [];
+      const isListed =
+        !playerId || resting.some((player) => player.id === playerId);
+      return (
+        <TextField
+          select
+          fullWidth
+          size="small"
+          label={dutyLabel(duty)}
+          value={playerId || ""}
+          onChange={(event) =>
+            handleChangeDuty(match, duty, event.target.value)
+          }
+          disabled={loadingMatchId === match.id}
+          sx={{ "& .MuiInputBase-root": { minHeight: 44 } }}
+          data-testid={`${duty}-select-${match.sequence}`}
+          slotProps={{
+            inputLabel: { shrink: true },
+            select: { displayEmpty: true, renderValue: () => name },
+          }}
+        >
+          <MenuItem value="">{t("peladas.support_lineup.unassigned")}</MenuItem>
+          {!isListed && <MenuItem value={playerId!}>{name}</MenuItem>}
+          {resting.map((player) => (
+            <MenuItem key={player.id} value={player.id}>
+              {t("peladas.support_lineup.resting_option", {
+                name: player.name,
+                team: player.teamName,
+                count: player.dutyCount,
+              })}
+            </MenuItem>
+          ))}
+        </TextField>
+      );
+    }
+
+    const player = playerId ? orgPlayerIdToPlayer[playerId] : undefined;
+    const teamId = playerId ? playerTeamMap[playerId] : undefined;
+    return (
+      <Box
+        sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}
+      >
+        {playerId && (
+          <SecureAvatar
+            userId={orgPlayerIdToUserId[playerId]}
+            filename={player?.user_avatar_filename}
+            fallbackText={getPlayerInitials(name)}
+            sx={AVATAR_SX}
+          />
+        )}
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontSize: "0.8125rem", color: "text.secondary" }}>
+            {dutyLabel(duty)}
+            {teamId ? `, ${teamNameById[teamId]}` : ""}
+          </Typography>
+          <Typography
+            sx={{
+              fontSize: "0.9375rem",
+              fontWeight: playerId ? 600 : 400,
+              color: playerId ? "text.primary" : "text.secondary",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {name}
+          </Typography>
+        </Box>
+      </Box>
+    );
+  };
+
   return (
-    <Box sx={{ pb: 6 }}>
+    <Box data-testid="support-lineup-tab">
       {actionError && (
         <Alert
           severity="error"
@@ -489,7 +526,6 @@ export default function SupportLineupTab({
           {actionError}
         </Alert>
       )}
-
       {notifySuccess && (
         <Alert
           severity="success"
@@ -497,555 +533,176 @@ export default function SupportLineupTab({
           onClose={() => setNotifySuccess(false)}
           data-testid="notify-support-success-alert"
         >
-          {t(
-            "peladas.support_lineup.notify_success",
-            "Notificação enviada com sucesso para o grupo do WhatsApp!",
-          )}
+          {t("peladas.support_lineup.notify_success")}
         </Alert>
       )}
 
-      {/* Header Card */}
-      <Paper
-        elevation={0}
+      <Typography sx={{ color: "text.secondary", maxWidth: 560 }}>
+        {t("peladas.support_lineup.subtitle")}
+      </Typography>
+      <Box
         sx={{
-          p: 3,
-          mb: 2.5,
-          borderRadius: 3,
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
-        }}
-      >
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          sx={{
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-            gap: 2,
-          }}
-        >
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: "bold", mb: 0.5 }}>
-              {t("peladas.support_lineup.title", "Escalação de Apoio")}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t(
-                "peladas.support_lineup.subtitle",
-                "Dois jogadores que estão descansando gravam a partida e anotam as estatísticas.",
-              )}
-            </Typography>
-          </Box>
-
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
-          >
-            <Button
-              size="small"
-              variant="outlined"
-              color="inherit"
-              startIcon={<GroupIcon fontSize="small" />}
-              onClick={() => handleOpenTransparency("all")}
-              data-testid="view-participation-button"
-              sx={{
-                ...ACTION_BUTTON_SX,
-                borderColor: "divider",
-              }}
-            >
-              {t("peladas.support_lineup.view_participation_button", {
-                count: allTeamPlayersList.length,
-                defaultValue: `Participação (${allTeamPlayersList.length})`,
-              })}
-            </Button>
-
-            {isAdmin && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="primary"
-                startIcon={
-                  generatingAll ? (
-                    <CircularProgress size={14} />
-                  ) : (
-                    <AutorenewIcon fontSize="small" />
-                  )
-                }
-                disabled={generatingAll || matches.length === 0}
-                onClick={() => setConfirmRerollAllOpen(true)}
-                data-testid="reroll-all-support-button"
-                sx={ACTION_BUTTON_SX}
-              >
-                {t(
-                  "peladas.support_lineup.reroll_all_button",
-                  "Re-sortear Escala Completa",
-                )}
-              </Button>
-            )}
-
-            {isAdmin && onNotifyWhatsApp && (
-              <Button
-                size="small"
-                variant="outlined"
-                color="success"
-                startIcon={
-                  notifying ? (
-                    <CircularProgress size={14} color="inherit" />
-                  ) : (
-                    <WhatsAppIcon fontSize="small" />
-                  )
-                }
-                disabled={notifying || !hasSupportAssignments}
-                onClick={() => setConfirmNotifyOpen(true)}
-                data-testid="notify-whatsapp-support-button"
-                sx={ACTION_BUTTON_SX}
-              >
-                {t(
-                  "peladas.support_lineup.notify_whatsapp_button",
-                  "Notificar no WhatsApp",
-                )}
-              </Button>
-            )}
-          </Stack>
-        </Stack>
-      </Paper>
-
-      {/* Sleek Participation Overview Strip */}
-      <Paper
-        elevation={0}
-        sx={{
-          px: 2.5,
-          py: 1.5,
-          mb: 3,
-          borderRadius: 3,
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
-          alignItems: { xs: "flex-start", sm: "center" },
-          justifyContent: "space-between",
-          gap: 1.5,
+          gap: 1,
+          mt: 2,
+          mb: 3,
         }}
       >
-        <Stack
-          direction="row"
-          spacing={1.5}
-          sx={{ alignItems: "center", flexWrap: "wrap" }}
-        >
-          <GroupIcon color="primary" fontSize="small" />
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-            {t(
-              "peladas.support_lineup.duty_summary_title",
-              "Transparência de Participação",
-            )}
-            :
-          </Typography>
-
-          {distributionBuckets.map((bucket) => (
-            <Chip
-              key={bucket.dutyCount}
-              size="small"
-              label={`${bucket.dutyCount}x: ${bucket.playerCount} ${
-                bucket.playerCount === 1 ? "jogador" : "jogadores"
-              }`}
-              variant={bucket.dutyCount > 0 ? "filled" : "outlined"}
-              color={bucket.dutyCount > 0 ? "primary" : "default"}
-              onClick={() => handleOpenTransparency(bucket.dutyCount)}
-              sx={{
-                fontWeight: 600,
-                fontSize: "0.75rem",
-                bgcolor:
-                  bucket.dutyCount > 0
-                    ? alpha(theme.palette.primary.main, 0.1)
-                    : "transparent",
-                color: bucket.dutyCount > 0 ? "primary.main" : "text.secondary",
-                borderColor: "divider",
-                cursor: "pointer",
-                "&:hover": {
-                  bgcolor: alpha(theme.palette.primary.main, 0.18),
-                },
-              }}
-            />
-          ))}
-        </Stack>
-
+        {isAdmin && onNotifyWhatsApp && (
+          <Button
+            variant="contained"
+            startIcon={
+              notifying ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                <WhatsAppIcon />
+              )
+            }
+            disabled={notifying || !hasSupportAssignments}
+            onClick={() => setConfirmNotifyOpen(true)}
+            data-testid="notify-whatsapp-support-button"
+          >
+            {t("peladas.support_lineup.notify_whatsapp_button")}
+          </Button>
+        )}
+        {isAdmin && (
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={
+              generatingAll ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : (
+                <AutorenewIcon />
+              )
+            }
+            disabled={generatingAll || matches.length === 0}
+            onClick={() => setConfirmRerollAllOpen(true)}
+            data-testid="reroll-all-support-button"
+          >
+            {t("peladas.support_lineup.reroll_all_button")}
+          </Button>
+        )}
         <Button
-          size="small"
-          onClick={() => handleOpenTransparency("all")}
-          sx={{
-            textTransform: "none",
-            fontWeight: "bold",
-            fontSize: "0.8rem",
-            whiteSpace: "nowrap",
-          }}
+          variant="outlined"
+          color="inherit"
+          onClick={handleOpenTransparency}
+          data-testid="view-participation-button"
         >
-          {t("peladas.support_lineup.view_details", "Ver lista detalhada")} →
+          {t("peladas.support_lineup.view_participation_button")}
         </Button>
-      </Paper>
+      </Box>
 
-      {/* Matches Schedule Table */}
-      <TableContainer
-        component={Paper}
-        elevation={0}
-        sx={{
-          borderRadius: 3,
-          border: "1px solid",
-          borderColor: "divider",
-          overflowX: "auto",
-        }}
-      >
-        <Table sx={{ minWidth: { xs: 580, sm: "auto" } }}>
-          <TableHead sx={{ bgcolor: "action.hover" }}>
-            <TableRow>
-              <TableCell
-                sx={{ fontWeight: "bold", width: { xs: "60px", sm: "80px" } }}
+      <Section flush>
+        <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          {matches.map((match, index) => {
+            const isLoading = loadingMatchId === match.id;
+            const status =
+              match.status === "running"
+                ? t("peladas.support_lineup.status_live")
+                : match.status === "finished"
+                  ? t("peladas.support_lineup.status_finished")
+                  : null;
+            return (
+              <Box
+                component="li"
+                key={match.id}
+                data-testid={`support-lineup-row-${match.sequence}`}
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "minmax(0,1fr) auto",
+                    md: "220px minmax(0,1fr) auto",
+                  },
+                  gridTemplateAreas: {
+                    xs: '"game actions" "duties duties"',
+                    md: '"game duties actions"',
+                  },
+                  alignItems: "center",
+                  columnGap: 2,
+                  rowGap: 1.5,
+                  px: 2,
+                  py: 2,
+                  borderTop: index ? "1px solid" : 0,
+                  borderColor: "divider",
+                  bgcolor:
+                    match.status === "running"
+                      ? "action.selected"
+                      : "transparent",
+                }}
               >
-                {t("peladas.support_lineup.match_label", "Partida")}
-              </TableCell>
-              <TableCell
-                sx={{ fontWeight: "bold", width: { xs: "120px", sm: "160px" } }}
-              >
-                {t("peladas.support_lineup.matchup_label", "Confronto")}
-              </TableCell>
-              <TableCell
-                sx={{ fontWeight: "bold", width: { xs: "auto", sm: "35%" } }}
-              >
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{ alignItems: "center" }}
-                >
-                  <VideocamIcon fontSize="small" color="primary" />
-                  <span>
-                    {t("peladas.support_lineup.camera", "Câmera / Vídeo")}
-                  </span>
-                </Stack>
-              </TableCell>
-              <TableCell
-                sx={{ fontWeight: "bold", width: { xs: "auto", sm: "35%" } }}
-              >
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{ alignItems: "center" }}
-                >
-                  <AssignmentIcon fontSize="small" color="secondary" />
-                  <span>
-                    {t("peladas.support_lineup.stats", "Súmula / Estatísticas")}
-                  </span>
-                </Stack>
-              </TableCell>
-              {isAdmin && (
-                <TableCell
-                  align="right"
-                  sx={{ fontWeight: "bold", width: "100px" }}
-                >
-                  {t("peladas.support_lineup.actions_label", "Ações")}
-                </TableCell>
-              )}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {matches.map((m) => {
-              const homeName = teamNameById[m.home_team_id] || "Home";
-              const awayName = teamNameById[m.away_team_id] || "Away";
-              const eligibleResting = eligibleRestingByMatchId.get(m.id) ?? [];
-              const isLoading = loadingMatchId === m.id;
-
-              const camUid = m.support_camera_player_id
-                ? orgPlayerIdToUserId[m.support_camera_player_id]
-                : undefined;
-              const camPlayer = m.support_camera_player_id
-                ? orgPlayerIdToPlayer[m.support_camera_player_id]
-                : undefined;
-              const camName = m.support_camera_player_id
-                ? getPlayerName(m.support_camera_player_id)
-                : t("peladas.support_lineup.unassigned", "Não definido");
-              const camTeamId = m.support_camera_player_id
-                ? playerTeamMap[m.support_camera_player_id]
-                : undefined;
-
-              const statsUid = m.support_stats_player_id
-                ? orgPlayerIdToUserId[m.support_stats_player_id]
-                : undefined;
-              const statsPlayer = m.support_stats_player_id
-                ? orgPlayerIdToPlayer[m.support_stats_player_id]
-                : undefined;
-              const statsName = m.support_stats_player_id
-                ? getPlayerName(m.support_stats_player_id)
-                : t("peladas.support_lineup.unassigned", "Não definido");
-              const statsTeamId = m.support_stats_player_id
-                ? playerTeamMap[m.support_stats_player_id]
-                : undefined;
-
-              return (
-                <TableRow
-                  key={m.id}
-                  hover
-                  data-testid={`support-lineup-row-${m.sequence}`}
+                <Box sx={{ gridArea: "game", minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>
+                    {`${teamNameById[match.home_team_id] ?? ""} × ${teamNameById[match.away_team_id] ?? ""}`}
+                  </Typography>
+                  <Typography
+                    sx={{ fontSize: "0.875rem", color: "text.secondary" }}
+                  >
+                    {t("peladas.support_lineup.match_number", {
+                      n: match.sequence,
+                    })}
+                    {status && (
+                      <>
+                        {", "}
+                        <span>{status}</span>
+                      </>
+                    )}
+                  </Typography>
+                </Box>
+                <Box
                   sx={{
-                    bgcolor:
-                      m.status === "running"
-                        ? alpha(theme.palette.primary.main, 0.04)
-                        : "inherit",
+                    gridArea: "duties",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, minmax(0,1fr))",
+                    gap: 1.5,
                   }}
                 >
-                  {/* Sequence & Status */}
-                  <TableCell>
-                    <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
-                      <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-                        #{m.sequence}
-                      </Typography>
-                      {m.status === "running" && (
-                        <Chip
-                          label={t(
-                            "peladas.support_lineup.status_live",
-                            "Ao Vivo",
-                          )}
-                          size="small"
-                          color="primary"
-                          sx={{ fontSize: "0.65rem", height: 20 }}
-                        />
+                  {dutyField(match, "camera")}
+                  {dutyField(match, "stats")}
+                </Box>
+                {isAdmin && (
+                  <Box sx={{ gridArea: "actions", display: "flex", mr: -1.25 }}>
+                    <IconButton
+                      onClick={() => handleSwapRoles(match)}
+                      disabled={isLoading}
+                      aria-label={t("peladas.support_lineup.swap_roles_button")}
+                      data-testid={`swap-support-roles-${match.sequence}`}
+                    >
+                      <SwapHorizIcon />
+                    </IconButton>
+                    <IconButton
+                      onClick={() =>
+                        setMatchToReroll({
+                          id: match.id,
+                          sequence: match.sequence,
+                        })
+                      }
+                      disabled={isLoading}
+                      aria-label={t(
+                        "peladas.support_lineup.reroll_match_button",
                       )}
-                      {m.status === "finished" && (
-                        <Chip
-                          label={t(
-                            "peladas.support_lineup.status_finished",
-                            "Finalizado",
-                          )}
-                          size="small"
-                          color="success"
-                          sx={{ fontSize: "0.65rem", height: 20 }}
-                        />
+                      data-testid={`reroll-support-match-${match.sequence}`}
+                    >
+                      {isLoading ? (
+                        <CircularProgress size={20} />
+                      ) : (
+                        <CasinoIcon />
                       )}
-                    </Stack>
-                  </TableCell>
-
-                  {/* Teams */}
-                  <TableCell>
-                    <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-                      <Box component="span" sx={{ color: "home.main" }}>
-                        {homeName}
-                      </Box>
-                      <Box
-                        component="span"
-                        sx={{
-                          mx: 0.8,
-                          color: "text.disabled",
-                          fontWeight: "normal",
-                        }}
-                      >
-                        vs
-                      </Box>
-                      <Box component="span" sx={{ color: "away.main" }}>
-                        {awayName}
-                      </Box>
-                    </Typography>
-                  </TableCell>
-
-                  {/* Camera Column */}
-                  <TableCell sx={{ width: { xs: "auto", sm: "35%" } }}>
-                    {isAdmin ? (
-                      <Select
-                        fullWidth
-                        size="small"
-                        value={m.support_camera_player_id || ""}
-                        onChange={(e) => handleChangeCamera(m, e.target.value)}
-                        disabled={isLoading}
-                        displayEmpty
-                        data-testid={`camera-select-${m.sequence}`}
-                        sx={{
-                          borderRadius: 2,
-                          fontSize: "0.85rem",
-                        }}
-                      >
-                        <MenuItem value="">
-                          <em>
-                            {t(
-                              "peladas.support_lineup.unassigned",
-                              "Não definido",
-                            )}
-                          </em>
-                        </MenuItem>
-                        {eligibleResting.map((p) => (
-                          <MenuItem key={p.id} value={p.id}>
-                            {p.name} ({p.teamName}) • {p.dutyCount}x
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    ) : (
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{ alignItems: "center" }}
-                      >
-                        {m.support_camera_player_id && (
-                          <SecureAvatar
-                            userId={camUid}
-                            filename={camPlayer?.user_avatar_filename}
-                            fallbackText={getPlayerInitials(camName)}
-                            sx={TABLE_AVATAR_SX}
-                          />
-                        )}
-                        <Box>
-                          <Typography
-                            variant="body2"
-                            sx={{ fontWeight: "medium" }}
-                          >
-                            {camName}
-                          </Typography>
-                          {camTeamId && (
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              {teamNameById[camTeamId]}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Stack>
-                    )}
-                  </TableCell>
-
-                  {/* Stats Column */}
-                  <TableCell sx={{ width: { xs: "auto", sm: "35%" } }}>
-                    {isAdmin ? (
-                      <Select
-                        fullWidth
-                        size="small"
-                        value={m.support_stats_player_id || ""}
-                        onChange={(e) => handleChangeStats(m, e.target.value)}
-                        disabled={isLoading}
-                        displayEmpty
-                        data-testid={`stats-select-${m.sequence}`}
-                        sx={{
-                          borderRadius: 2,
-                          fontSize: "0.85rem",
-                        }}
-                      >
-                        <MenuItem value="">
-                          <em>
-                            {t(
-                              "peladas.support_lineup.unassigned",
-                              "Não definido",
-                            )}
-                          </em>
-                        </MenuItem>
-                        {eligibleResting.map((p) => (
-                          <MenuItem key={p.id} value={p.id}>
-                            {p.name} ({p.teamName}) • {p.dutyCount}x
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    ) : (
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{ alignItems: "center" }}
-                      >
-                        {m.support_stats_player_id && (
-                          <SecureAvatar
-                            userId={statsUid}
-                            filename={statsPlayer?.user_avatar_filename}
-                            fallbackText={getPlayerInitials(statsName)}
-                            sx={TABLE_AVATAR_SX}
-                          />
-                        )}
-                        <Box>
-                          <Typography
-                            variant="body2"
-                            sx={{ fontWeight: "medium" }}
-                          >
-                            {statsName}
-                          </Typography>
-                          {statsTeamId && (
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              {teamNameById[statsTeamId]}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Stack>
-                    )}
-                  </TableCell>
-
-                  {/* Actions Column */}
-                  {isAdmin && (
-                    <TableCell align="right">
-                      <Stack
-                        direction="row"
-                        spacing={0.5}
-                        sx={{ justifyContent: "flex-end" }}
-                      >
-                        <Tooltip
-                          title={t(
-                            "peladas.support_lineup.swap_roles_button",
-                            "Inverter funções (Câmera ⇄ Súmula)",
-                          )}
-                        >
-                          <span>
-                            <IconButton
-                              size="small"
-                              onClick={() => handleSwapRoles(m)}
-                              disabled={isLoading}
-                              data-testid={`swap-support-roles-${m.sequence}`}
-                            >
-                              <SwapHorizIcon fontSize="small" />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-
-                        <Tooltip
-                          title={t(
-                            "peladas.support_lineup.reroll_match_button",
-                            "Re-sortear partida",
-                          )}
-                        >
-                          <span>
-                            <IconButton
-                              size="small"
-                              color="primary"
-                              onClick={() =>
-                                setMatchToReroll({
-                                  id: m.id,
-                                  sequence: m.sequence,
-                                })
-                              }
-                              disabled={isLoading}
-                              data-testid={`reroll-support-match-${m.sequence}`}
-                            >
-                              {isLoading ? (
-                                <CircularProgress size={16} />
-                              ) : (
-                                <CasinoIcon fontSize="small" />
-                              )}
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </Stack>
-                    </TableCell>
-                  )}
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </TableContainer>
+                    </IconButton>
+                  </Box>
+                )}
+              </Box>
+            );
+          })}
+        </Box>
+      </Section>
 
       {/* Confirmation Dialog for Re-roll All */}
       <PrettyConfirmDialog
         open={confirmRerollAllOpen}
-        title={t(
-          "peladas.support_lineup.reroll_all_button",
-          "Re-sortear Escala Completa",
-        )}
-        description={t(
-          "peladas.support_lineup.reroll_all_confirm",
-          "Tem certeza que deseja re-sortear o suporte de todas as partidas?",
-        )}
+        title={t("peladas.support_lineup.reroll_all_button")}
+        description={t("peladas.support_lineup.reroll_all_confirm")}
         onClose={() => setConfirmRerollAllOpen(false)}
         onConfirm={handleRerollAll}
       />
@@ -1053,18 +710,9 @@ export default function SupportLineupTab({
       {/* Confirmation Dialog for WhatsApp Notification */}
       <PrettyConfirmDialog
         open={confirmNotifyOpen}
-        title={t(
-          "peladas.support_lineup.confirm_notify_title",
-          "Notificar Escalação de Apoio?",
-        )}
-        description={t(
-          "peladas.support_lineup.confirm_notify_desc",
-          "Deseja enviar a escala completa de apoio para o grupo do WhatsApp mencionando os jogadores escalados para cada partida?",
-        )}
-        confirmLabel={t(
-          "peladas.support_lineup.confirm_notify_action",
-          "Enviar Notificação",
-        )}
+        title={t("peladas.support_lineup.confirm_notify_title")}
+        description={t("peladas.support_lineup.confirm_notify_desc")}
+        confirmLabel={t("peladas.support_lineup.confirm_notify_action")}
         cancelLabel={t("common.cancel", "Cancelar")}
         onClose={() => setConfirmNotifyOpen(false)}
         onConfirm={handleNotifyWhatsApp}
@@ -1078,14 +726,8 @@ export default function SupportLineupTab({
           "Re-sortear suporte da partida {{sequence}}?",
           { sequence: matchToReroll?.sequence },
         )}
-        description={t(
-          "peladas.support_lineup.confirm_match_reroll_desc",
-          "Deseja re-sortear a dupla de suporte desta partida? Os jogadores atuais serão substituídos por outros jogadores em descanso.",
-        )}
-        confirmLabel={t(
-          "peladas.support_lineup.reroll_match_button",
-          "Re-sortear",
-        )}
+        description={t("peladas.support_lineup.confirm_match_reroll_desc")}
+        confirmLabel={t("peladas.support_lineup.reroll_match_button")}
         onClose={() => setMatchToReroll(null)}
         onConfirm={async () => {
           if (matchToReroll) {
@@ -1096,238 +738,135 @@ export default function SupportLineupTab({
         }}
       />
 
-      {/* Participation Transparency Dialog */}
       <Dialog
         open={transparencyDialogOpen}
         onClose={() => setTransparencyDialogOpen(false)}
         maxWidth="sm"
         fullWidth
-        slotProps={{
-          paper: { sx: { borderRadius: 3 } },
-        }}
       >
-        <DialogTitle sx={{ m: 0, p: 2.5, pb: 1.5 }}>
-          <Stack
-            direction="row"
-            sx={{ justifyContent: "space-between", alignItems: "center" }}
-          >
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <GroupIcon color="primary" />
-              <Typography variant="h6" sx={{ fontWeight: "bold" }}>
-                {t(
-                  "peladas.support_lineup.duty_summary_title",
-                  "Transparência de Participação",
-                )}
-              </Typography>
-            </Stack>
-            <IconButton
-              aria-label="close"
-              onClick={() => setTransparencyDialogOpen(false)}
-              size="small"
-              sx={{ color: "text.secondary" }}
-            >
-              <CloseIcon fontSize="small" />
-            </IconButton>
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            {t(
-              "peladas.support_lineup.duty_summary_subtitle",
-              "Histórico de vezes que cada jogador atuou no suporte",
-            )}
-          </Typography>
-        </DialogTitle>
-
-        <DialogContent sx={{ p: 2.5, pt: 1 }}>
-          <Stack spacing={2}>
-            {/* Search Input */}
-            <TextField
-              fullWidth
-              size="small"
-              placeholder={t(
-                "peladas.support_lineup.search_player_placeholder",
-                "Buscar jogador...",
-              )}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" color="action" />
-                    </InputAdornment>
-                  ),
-                  sx: { borderRadius: 2 },
-                },
-              }}
-            />
-
-            {/* Filter Chips */}
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ overflowX: "auto", pb: 0.5 }}
-            >
-              <Chip
-                label={t("peladas.support_lineup.filter_all", "Todos")}
-                size="small"
-                clickable
-                color={selectedFilter === "all" ? "primary" : "default"}
-                variant={selectedFilter === "all" ? "filled" : "outlined"}
-                onClick={() => setSelectedFilter("all")}
-                sx={{ fontWeight: "bold" }}
-              />
-              {distributionBuckets.map((bucket) => (
-                <Chip
-                  key={bucket.dutyCount}
-                  label={`${bucket.dutyCount}x (${bucket.playerCount})`}
-                  size="small"
-                  clickable
-                  color={
-                    selectedFilter === bucket.dutyCount ? "primary" : "default"
-                  }
-                  variant={
-                    selectedFilter === bucket.dutyCount ? "filled" : "outlined"
-                  }
-                  onClick={() => setSelectedFilter(bucket.dutyCount)}
-                  sx={{ fontWeight: "bold" }}
-                />
-              ))}
-            </Stack>
-
-            {/* Players Table */}
-            <TableContainer
-              component={Paper}
-              elevation={0}
-              sx={{
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 2,
-                maxHeight: 360,
-              }}
-            >
-              <Table size="small" stickyHeader>
-                <TableHead>
-                  <TableRow>
-                    <TableCell sx={{ fontWeight: "bold" }}>
-                      {t("peladas.support_lineup.player_col", "Jogador")}
-                    </TableCell>
-                    <TableCell sx={{ fontWeight: "bold" }}>
-                      {t("peladas.support_lineup.team_col", "Time")}
-                    </TableCell>
-                    <TableCell align="center" sx={{ fontWeight: "bold" }}>
-                      <Tooltip
-                        title={t("peladas.support_lineup.camera", "Câmera")}
-                      >
-                        <span>📹</span>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="center" sx={{ fontWeight: "bold" }}>
-                      <Tooltip
-                        title={t("peladas.support_lineup.stats", "Súmula")}
-                      >
-                        <span>📝</span>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: "bold" }}>
-                      {t("peladas.support_lineup.total_col", "Total")}
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {filteredPlayers.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={5}
-                        align="center"
-                        sx={{ py: 3, color: "text.secondary" }}
-                      >
-                        {t(
-                          "peladas.support_lineup.no_players_found",
-                          "Nenhum jogador encontrado",
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredPlayers.map((player) => {
-                      const uid = orgPlayerIdToUserId[player.id];
-                      const pObj = orgPlayerIdToPlayer[player.id];
-                      return (
-                        <TableRow key={player.id} hover>
-                          <TableCell>
-                            <Stack
-                              direction="row"
-                              spacing={1}
-                              sx={{ alignItems: "center" }}
-                            >
-                              <SecureAvatar
-                                userId={uid}
-                                filename={pObj?.user_avatar_filename}
-                                fallbackText={getPlayerInitials(player.name)}
-                                sx={DIALOG_AVATAR_SX}
-                              />
-                              <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 600 }}
-                              >
-                                {player.name}
-                              </Typography>
-                            </Stack>
-                          </TableCell>
-                          <TableCell>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                              sx={{ fontWeight: 500 }}
-                            >
-                              {player.teamName}
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="center">
-                            <Typography variant="body2">
-                              {player.stats.camera}
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="center">
-                            <Typography variant="body2">
-                              {player.stats.stats}
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="right">
-                            <Chip
-                              size="small"
-                              label={`${player.stats.total}x`}
-                              color={
-                                player.stats.total > 0 ? "primary" : "default"
-                              }
-                              variant={
-                                player.stats.total > 0 ? "filled" : "outlined"
-                              }
-                              sx={{
-                                fontWeight: "bold",
-                                height: 22,
-                                fontSize: "0.7rem",
-                              }}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ px: 2.5, py: 1.5 }}>
-          <Button
+        <DialogTitle
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          {t("peladas.support_lineup.duty_summary_title")}
+          <IconButton
+            aria-label={t("common.close")}
             onClick={() => setTransparencyDialogOpen(false)}
-            variant="contained"
-            size="small"
-            sx={{ textTransform: "none", borderRadius: 2 }}
+            sx={{ mr: -1 }}
           >
-            {t("common.close", "Fechar")}
-          </Button>
-        </DialogActions>
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            fullWidth
+            placeholder={t("peladas.support_lineup.search_player_placeholder")}
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            sx={{ mb: 1.5 }}
+            slotProps={{
+              htmlInput: {
+                "aria-label": t(
+                  "peladas.support_lineup.search_player_placeholder",
+                ),
+              },
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+          <ChoiceBar
+            label={t("peladas.support_lineup.duty_summary_subtitle")}
+            value={String(selectedFilter)}
+            onChange={(key) =>
+              setSelectedFilter(key === "all" ? "all" : Number(key))
+            }
+            options={[
+              { key: "all", label: t("peladas.support_lineup.filter_all") },
+              ...distributionBuckets.map((bucket) => ({
+                key: String(bucket.dutyCount),
+                label: t("peladas.support_lineup.filter_times", {
+                  times: bucket.dutyCount,
+                  players: bucket.playerCount,
+                }),
+              })),
+            ]}
+          />
+          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, mt: 1 }}>
+            {filteredPlayers.map((player) => (
+              <Box
+                component="li"
+                key={player.id}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.25,
+                  minHeight: 56,
+                  borderTop: "1px solid",
+                  borderColor: "divider",
+                }}
+              >
+                <SecureAvatar
+                  userId={orgPlayerIdToUserId[player.id]}
+                  filename={
+                    orgPlayerIdToPlayer[player.id]?.user_avatar_filename
+                  }
+                  fallbackText={getPlayerInitials(player.name)}
+                  sx={AVATAR_SX}
+                />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography
+                    sx={{
+                      fontSize: "0.9375rem",
+                      fontWeight: 600,
+                      lineHeight: 1.3,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {player.name}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontSize: "0.8125rem",
+                      lineHeight: 1.3,
+                      color: "text.secondary",
+                    }}
+                  >
+                    {player.teamName}
+                  </Typography>
+                </Box>
+                <Typography
+                  sx={{
+                    fontSize: "0.875rem",
+                    textAlign: "right",
+                    color: player.stats.total
+                      ? "text.primary"
+                      : "text.secondary",
+                  }}
+                >
+                  {t("peladas.support_lineup.duty_counts", {
+                    camera: player.stats.camera,
+                    stats: player.stats.stats,
+                  })}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+          {filteredPlayers.length === 0 && (
+            <Typography
+              sx={{ py: 3, textAlign: "center", color: "text.secondary" }}
+            >
+              {t("peladas.support_lineup.no_players_found")}
+            </Typography>
+          )}
+        </DialogContent>
       </Dialog>
     </Box>
   );

@@ -62,7 +62,7 @@ describe("ScheduleBuilderPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByText("peladas.detail.button.build_schedule").length,
+        screen.getAllByText("peladas.wizard.next_schedule").length,
       ).toBeGreaterThan(0);
       expect(
         screen.getByText("peladas.detail.schedule.planned_matches"),
@@ -98,7 +98,7 @@ describe("ScheduleBuilderPage", () => {
     });
   });
 
-  it("removes matches from the schedule table", async () => {
+  it("removes matches from the schedule", async () => {
     (api.get as Mock).mockImplementation((path: string) => {
       if (path === "/api/peladas/1/full-details")
         return Promise.resolve(mockFullDetails);
@@ -124,18 +124,15 @@ describe("ScheduleBuilderPage", () => {
     );
 
     await waitFor(() => {
-      const rows = screen.getAllByRole("row");
-      // Header + 2 data rows
-      expect(rows.length).toBe(3);
+      expect(screen.getAllByTestId("DeleteOutlinedIcon")).toHaveLength(2);
     });
 
     // Remove match (last one)
-    const deleteButtons = screen.getAllByTestId("DeleteIcon");
+    const deleteButtons = screen.getAllByTestId("DeleteOutlinedIcon");
     fireEvent.click(deleteButtons[1].parentElement!);
 
     await waitFor(() => {
-      const rows = screen.getAllByRole("row");
-      expect(rows.length).toBe(2);
+      expect(screen.getAllByTestId("DeleteOutlinedIcon")).toHaveLength(1);
     });
   });
 

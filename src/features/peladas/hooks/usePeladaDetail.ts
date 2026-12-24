@@ -502,10 +502,13 @@ export function usePeladaDetail(peladaId: string) {
     [withProcessingLock, peladaId, fetchPeladaData, t],
   );
 
-  const handleMarkPaid = async (playerId: string, amount: number) => {
+  const handleMarkPaid = async (playerId: string) => {
     if (!pelada) return;
     try {
       setProcessing(true);
+      const { diarista_price: amount } = await endpoints.getOrganizationFinance(
+        pelada.organization_id,
+      );
       const peladaDate = pelada.scheduled_at
         ? new Date(pelada.scheduled_at).toLocaleDateString(
             i18n?.language || "pt-BR",

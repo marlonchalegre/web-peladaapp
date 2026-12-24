@@ -100,7 +100,7 @@ function PlayerQuickSelectChip({
         <SecureAvatar
           userId={player.userId}
           filename={player.avatarFilename}
-          sx={{ width: 22, height: 22, fontSize: "0.75rem" }}
+          sx={{ width: 22, height: 22, fontSize: "0.8125rem" }}
         />
       }
       label={player.name}
@@ -136,7 +136,7 @@ function renderPlayerMenuItem(p: FormattedPlayerOption, testIdPrefix: string) {
         <SecureAvatar
           userId={p.userId}
           filename={p.avatarFilename}
-          sx={{ width: 28, height: 28, fontSize: "0.8rem" }}
+          sx={{ width: 28, height: 28, fontSize: "0.875rem" }}
         />
         <Typography
           variant="body2"
@@ -157,7 +157,7 @@ function renderPlayerMenuItem(p: FormattedPlayerOption, testIdPrefix: string) {
             size="small"
             variant={p.isGoalkeeper ? "filled" : "outlined"}
             color={p.isGoalkeeper ? "warning" : "default"}
-            sx={{ height: 20, fontSize: "0.65rem", fontWeight: "bold" }}
+            sx={{ height: 20, fontSize: "0.75rem", fontWeight: "bold" }}
           />
         )}
       </Box>
@@ -380,8 +380,8 @@ export default function EditTimelineEventDialog({
       ? t("common.goal")
       : t("common.player");
 
-  const teamGroupTitle = `⭐️ ${t("peladas.timeline.team_members", "Membros da Equipe")} (${teamName})`;
-  const benchGroupTitle = `👥 ${t("peladas.timeline.bench_and_others", "Banco e Outros Jogadores")}`;
+  const teamGroupTitle = `${t("peladas.timeline.team_members", "Membros da Equipe")} (${teamName})`;
+  const benchGroupTitle = `${t("peladas.timeline.bench_and_others", "Banco e Outros Jogadores")}`;
 
   return (
     <Dialog
@@ -390,16 +390,12 @@ export default function EditTimelineEventDialog({
       fullWidth
       maxWidth="sm"
       data-testid="edit-event-dialog"
-      slotProps={{ paper: { sx: { borderRadius: 3 } } }}
     >
       <DialogTitle component="div" sx={{ pb: 1 }}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
           {getEventIcon()}
           <Box sx={{ flexGrow: 1 }}>
-            <Typography
-              variant="h6"
-              sx={{ fontWeight: "bold", lineHeight: 1.2 }}
-            >
+            <Typography variant="h6" sx={{ fontWeight: 750, lineHeight: 1.2 }}>
               {getEventTitle()}
             </Typography>
             {match && (
@@ -422,7 +418,7 @@ export default function EditTimelineEventDialog({
               label={`${formatMs(event?.match_time_ms)} / ${formatMs(event?.session_time_ms)}`}
               size="small"
               variant="outlined"
-              sx={{ fontWeight: "medium", fontSize: "0.75rem" }}
+              sx={{ fontWeight: "medium", fontSize: "0.8125rem" }}
             />
           </Box>
         </Stack>
@@ -454,7 +450,7 @@ export default function EditTimelineEventDialog({
                   mb: 0.75,
                 }}
               >
-                ⭐️ {t("peladas.timeline.quick_select", "Seleção rápida")} (
+                {t("peladas.timeline.quick_select", "Seleção rápida")} (
                 {teamName}):
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
@@ -518,7 +514,7 @@ export default function EditTimelineEventDialog({
                   mb: 0.75,
                 }}
               >
-                ⭐️ {t("peladas.timeline.quick_select", "Seleção rápida")}:
+                {t("peladas.timeline.quick_select", "Seleção rápida")}:
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
                 <Chip

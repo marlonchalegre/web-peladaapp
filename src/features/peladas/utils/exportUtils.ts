@@ -217,7 +217,7 @@ export function buildPendingReminderWhatsAppMessage(
   playerNames: string[],
   pendingCount: number,
   weekday: string,
-  dayNumber: number,
+  dayNumber: number | string,
   t: (key: string, options?: Record<string, unknown>) => string,
 ): string {
   if (playerNames.length > 0) {

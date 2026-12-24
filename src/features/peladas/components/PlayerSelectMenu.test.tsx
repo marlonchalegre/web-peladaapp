@@ -58,10 +58,10 @@ describe("PlayerSelectMenu", () => {
     expect(screen.getByText("Bob")).toBeInTheDocument();
     expect(screen.getByText("Charlie")).toBeInTheDocument();
 
-    // Check position mapping uppercase labels
-    expect(screen.getByText("COMMON.POSITIONS.GOALKEEPER")).toBeInTheDocument();
-    expect(screen.getByText("COMMON.POSITIONS.DEFENDER")).toBeInTheDocument();
-    expect(screen.getByText("COMMON.POSITIONS.PLAYER")).toBeInTheDocument();
+    // Check position mapping labels
+    expect(screen.getByText("common.positions.goalkeeper")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.defender")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.player")).toBeInTheDocument();
   });
 
   it("filters items when typing in search input", () => {

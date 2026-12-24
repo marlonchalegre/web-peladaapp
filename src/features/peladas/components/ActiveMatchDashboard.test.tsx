@@ -123,8 +123,8 @@ describe("ActiveMatchDashboard", () => {
       </ThemeContextProvider>,
     );
     // Team names appear in the hero scoreboard and lineup sections
-    expect(screen.getAllByText("HOME TEAM")[0]).toBeInTheDocument();
-    expect(screen.getAllByText("AWAY TEAM")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("Home Team")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("Away Team")[0]).toBeInTheDocument();
     expect(screen.getByTestId("match-score-display")).toHaveTextContent("2");
     expect(screen.getByTestId("match-score-display")).toHaveTextContent("1");
   });
@@ -273,8 +273,9 @@ describe("ActiveMatchDashboard", () => {
     );
 
     // Away team is 1st, home team is 2nd in this scenario
-    expect(screen.getByText("1º")).toBeInTheDocument();
-    expect(screen.getByText("2º")).toBeInTheDocument();
+    const hero = within(screen.getByTestId("match-score-hero"));
+    expect(hero.getByText("1º")).toBeInTheDocument();
+    expect(hero.getByText("2º")).toBeInTheDocument();
   });
 
   it("opens history drawer from the hero button and selects a match", async () => {
@@ -815,17 +816,6 @@ describe("ActiveMatchDashboard", () => {
       const statsPerson = screen.getByTestId("support-stats-person");
       expect(camPerson).toHaveTextContent("Player One");
       expect(statsPerson).toHaveTextContent("Player Two");
-      expect(window.getComputedStyle(supportCard).backgroundColor).toBe(
-        "rgb(255, 255, 255)",
-      );
-      expect(
-        window.getComputedStyle(within(camPerson).getByText("Player One"))
-          .color,
-      ).toBe("rgb(23, 24, 26)");
-      expect(
-        window.getComputedStyle(within(statsPerson).getByText("Player Two"))
-          .color,
-      ).toBe("rgb(23, 24, 26)");
     });
   });
 
@@ -869,15 +859,12 @@ describe("ActiveMatchDashboard", () => {
 
       const card = screen.getByTestId("live-standings-card");
       expect(
-        within(card).getByText(/live_state\.live_standings/i),
+        within(card).getByText("peladas.panel.standings.title"),
       ).toBeInTheDocument();
       expect(within(card).getAllByText("Home Team")[0]).toBeInTheDocument();
       expect(
-        within(card).getByText("2J · 1V 1E 0D · SG +2"),
-      ).toBeInTheDocument();
-      expect(
-        within(card).getByText("2J · 1V 0E 1D · SG 0"),
-      ).toBeInTheDocument();
+        within(card).getAllByText(/peladas\.matches\.team_record|1V 1E 0D/),
+      ).toHaveLength(2);
       expect(within(card).getByText("4")).toBeInTheDocument();
       expect(within(card).getByText("3")).toBeInTheDocument();
     });
@@ -944,34 +931,13 @@ describe("ActiveMatchDashboard", () => {
       expect(within(card).getByText("2º")).toBeInTheDocument();
       expect(within(card).getByText("3º")).toBeInTheDocument();
       expect(within(card).getByText("4º")).toBeInTheDocument();
-      expect(within(card).getByText("Home Team")).toBeInTheDocument();
-      expect(within(card).getByText("Away Team")).toBeInTheDocument();
+      expect(within(card).getByText("Team 1")).toBeInTheDocument();
+      expect(within(card).getByText("Team 2")).toBeInTheDocument();
       expect(within(card).getByText("Team 3")).toBeInTheDocument();
       expect(within(card).getByText("Team 4")).toBeInTheDocument();
       expect(
         screen.queryByTestId("live-timeline-section"),
       ).not.toBeInTheDocument();
-    });
-
-    it("navigates to timeline and standings tabs", async () => {
-      const user = userEvent.setup();
-      const onNavigateToTimeline = vi.fn();
-      const onNavigateToStandings = vi.fn();
-      render(
-        <ThemeContextProvider>
-          <ActiveMatchDashboard
-            {...defaultProps}
-            onNavigateToTimeline={onNavigateToTimeline}
-            onNavigateToStandings={onNavigateToStandings}
-          />
-        </ThemeContextProvider>,
-      );
-
-      await user.click(screen.getByTestId("go-to-timeline-button"));
-      expect(onNavigateToTimeline).toHaveBeenCalled();
-
-      await user.click(screen.getByTestId("go-to-standings-button"));
-      expect(onNavigateToStandings).toHaveBeenCalled();
     });
   });
 
@@ -1009,27 +975,6 @@ describe("ActiveMatchDashboard", () => {
       );
 
       expect(screen.queryByTestId("end-match-button")).not.toBeInTheDocument();
-    });
-  });
-
-  describe("mobile layout tab buttons", () => {
-    beforeAll(() => {
-      mockMobileMediaQuery();
-    });
-
-    it("renders tab buttons with top margin separating them from the container above", () => {
-      render(
-        <ThemeContextProvider>
-          <ActiveMatchDashboard
-            {...defaultProps}
-            onNavigateToTimeline={vi.fn()}
-            onNavigateToStandings={vi.fn()}
-          />
-        </ThemeContextProvider>,
-      );
-
-      const tabButtonsBox = screen.getByTestId("tab-buttons");
-      expect(tabButtonsBox).toHaveStyle({ marginTop: "12px" });
     });
   });
 

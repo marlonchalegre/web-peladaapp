@@ -42,14 +42,14 @@ describe("DrawJustificationCard", () => {
     vi.clearAllMocks();
   });
 
-  it("renders the classic chip when there is no justification", () => {
+  it("names no algorithm when there is no justification", () => {
     render(<DrawJustificationCard justification={null} />);
     expect(
       screen.getByText("peladas.draw.justification.title"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("peladas.draw.justification.chip_classic"),
-    ).toBeInTheDocument();
+      screen.queryByText(/peladas\.detail\.draw\.algorithm/),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText("peladas.draw.justification.view_full"),
     ).not.toBeInTheDocument();
@@ -62,7 +62,7 @@ describe("DrawJustificationCard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the gemini chip and chemistry metrics", () => {
+  it("renders the gemini method and chemistry metrics", () => {
     render(
       <DrawJustificationCard
         justification={chemistryJustification}
@@ -73,7 +73,7 @@ describe("DrawJustificationCard", () => {
       />,
     );
     expect(
-      screen.getByText("peladas.draw.justification.chip_gemini"),
+      screen.getByText("peladas.detail.draw.algorithm.gemini.name"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("peladas.draw.justification.squad_mean"),
@@ -97,10 +97,10 @@ describe("DrawJustificationCard", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the GPT chip and tactical metrics", () => {
+  it("renders the GPT method and tactical metrics", () => {
     render(<DrawJustificationCard justification={tacticalJustification} />);
     expect(
-      screen.getByText("peladas.draw.justification.chip_gpt"),
+      screen.getByText("peladas.detail.draw.algorithm.gpt.name"),
     ).toBeInTheDocument();
     expect(screen.getByText("7,10")).toBeInTheDocument();
     expect(screen.getByText("0,320")).toBeInTheDocument();

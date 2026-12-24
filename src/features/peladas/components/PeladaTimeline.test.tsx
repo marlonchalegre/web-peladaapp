@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
+import { ThemeProvider } from "@mui/material/styles";
+import { getTheme } from "../../../lib/theme";
 import PeladaTimeline from "./PeladaTimeline";
 
 // Mock i18next
@@ -77,7 +79,9 @@ describe("PeladaTimeline", () => {
     // Check Player names
     expect(screen.getByText(/common.goal: User One/)).toBeInTheDocument();
     expect(screen.getByText(/common.own_goal: User Two/)).toBeInTheDocument();
-    expect(screen.getByText(/common.assist: Player p3/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/common.assist: common.positions.player/),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(/common.some_other_type: User One/),
     ).toBeInTheDocument();
@@ -213,10 +217,6 @@ describe("PeladaTimeline", () => {
       configurable: true,
     });
 
-    // Mock alert
-    const originalAlert = window.alert;
-    window.alert = vi.fn();
-
     render(
       <PeladaTimeline
         events={mockEvents}
@@ -226,6 +226,13 @@ describe("PeladaTimeline", () => {
         matches={mockMatches}
         orgPlayerIdToTeamId={{ p1: "t1" }}
       />,
+      {
+        wrapper: ({ children }) => (
+          <ThemeProvider theme={getTheme("light", "en")}>
+            {children}
+          </ThemeProvider>
+        ),
+      },
     );
 
     const exportButton = screen.getByRole("button", {
@@ -255,12 +262,9 @@ describe("PeladaTimeline", () => {
     expect(copiedText).toContain("User One");
 
     await waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(
-        "peladas.timeline.export_success",
-      );
+      expect(
+        screen.getByText("peladas.timeline.export_success"),
+      ).toBeInTheDocument();
     });
-
-    // Restore alert
-    window.alert = originalAlert;
   });
 });

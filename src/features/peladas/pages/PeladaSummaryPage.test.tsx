@@ -23,11 +23,13 @@ vi.mock("../../../shared/api/client", () => ({
   },
 }));
 
-const mockT = (key: string, defaultVal?: string) => defaultVal || key;
+const mockT = (key: string, defaultVal?: unknown) =>
+  typeof defaultVal === "string" ? defaultVal : key;
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: mockT,
+    i18n: { language: "pt-BR" },
   }),
 }));
 
@@ -81,7 +83,7 @@ describe("PeladaSummaryPage", () => {
     expect(
       screen.getByText("Campeonato: Fase de Grupos + Final"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Time 1 vs Time 2")).toBeInTheDocument();
+    expect(screen.getByText("Time 1 × Time 2")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("start-pelada-button"));
 

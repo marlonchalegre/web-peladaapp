@@ -6,14 +6,13 @@ import {
   useCallback,
   type DragEvent,
 } from "react";
-import { Container, Alert, Box, useTheme, useMediaQuery } from "@mui/material";
+import { Container } from "@mui/material";
+import EmptyState from "../../../shared/components/layout/EmptyState";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
-import { type PlayerWithUser } from "../components/TeamsSection";
+import type { PlayerWithUser } from "../components/teams/types";
+import PeladaTeamsView from "../components/teams/PeladaTeamsView";
 import DrawJustificationDialog from "../components/DrawJustificationDialog";
-import PeladaTeamsDesktopView from "../components/PeladaTeamsDesktopView";
-import PeladaTeamsMobileView from "../components/PeladaTeamsMobileView";
-import PeladaWizardStepper from "../components/PeladaWizardStepper";
 import { usePeladaDetail } from "../hooks/usePeladaDetail";
 import { useAuth } from "../../../app/providers/AuthContext";
 import { api } from "../../../shared/api/client";
@@ -32,8 +31,6 @@ import { getMinTeamsForFormat } from "../utils/formatUtils";
 
 export default function PeladaDetailPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const { id } = useParams();
   const peladaId = id!;
   const navigate = useNavigate();
@@ -300,8 +297,8 @@ export default function PeladaDetailPage() {
 
   if (error && !pelada)
     return (
-      <Container sx={{ mt: 4, px: { xs: 1, sm: 2 } }} disableGutters>
-        <Alert severity="error">{error}</Alert>
+      <Container sx={{ pt: 4 }}>
+        <EmptyState title={error} />
       </Container>
     );
   if (!pelada) return <Loading message={t("common.loading")} />;
@@ -342,110 +339,48 @@ export default function PeladaDetailPage() {
         {live}
       </div>
 
-      {isAdmin && (
-        <Box
-          sx={{
-            bgcolor: "background.default",
-            pt: 3,
-            px: { xs: 1.5, sm: 3 },
-          }}
-        >
-          <Box sx={{ maxWidth: 1124, mx: "auto" }}>
-            <PeladaWizardStepper peladaId={peladaId} activeStep={1} />
-          </Box>
-        </Box>
-      )}
-
-      {displayedError && (
-        <Container sx={{ mt: 2, px: { xs: 1, sm: 2 } }} disableGutters>
-          <Alert
-            severity="error"
-            onClose={() => {
-              setValidationError(null);
-              clearError();
-            }}
-          >
-            {displayedError}
-          </Alert>
-        </Container>
-      )}
-
-      {isDesktop ? (
-        <PeladaTeamsDesktopView
-          pelada={pelada}
-          teams={teams}
-          teamPlayers={teamPlayers}
-          benchPlayers={benchPlayers}
-          homeGk={homeGk}
-          awayGk={awayGk}
-          scores={scores}
-          isAdmin={isAdmin}
-          processing={processing}
-          onDragStartPlayer={onDragStartPlayer}
-          dropToTeam={handleDropToTeam}
-          dropToBench={dropToBench}
-          dropToFixedGk={dropToFixedGk}
-          removeFixedGk={removeFixedGk}
-          onMoveToTeam={handleMoveToTeam}
-          onSendToBench={handleSendToBench}
-          onMoveToFixedGk={handleMoveToFixedGk}
-          onRandomizeTeams={handleRandomizeTeams}
-          onUpdatePlayersPerTeam={handleUpdatePlayersPerTeam}
-          onUpdateNumTeams={handleUpdateNumTeams}
-          drawJustification={drawJustification}
-          onOpenJustificationDialog={() => setJustificationDialogOpen(true)}
-          onCreateTeam={handleCreateTeam}
-          onDeleteTeam={handleDeleteTeam}
-          onStartClick={handleStartPeladaClick}
-          onCopyAnnouncement={handleCopyAnnouncement}
-          onToggleFixedGk={handleToggleFixedGoalkeepers}
-          currentUser={user}
-          peladaTransactions={peladaTransactions}
-          onMarkPaid={handleMarkPaid}
-          onReversePayment={onReverseClick}
-          onAddPlayersClick={handleOpenAddPlayers}
-          onRemovePlayerFromPelada={handleRequestRemovePlayer}
-          onOpenArrivalOrder={() => setArrivalOrderOpen(true)}
-          onOpenCaptainDraft={() => setCaptainDraftOpen(true)}
-        />
-      ) : (
-        <PeladaTeamsMobileView
-          pelada={pelada}
-          teams={teams}
-          teamPlayers={teamPlayers}
-          benchPlayers={benchPlayers}
-          homeGk={homeGk}
-          awayGk={awayGk}
-          scores={scores}
-          isAdmin={isAdmin}
-          processing={processing}
-          dropToTeam={handleDropToTeam}
-          dropToBench={dropToBench}
-          dropToFixedGk={dropToFixedGk}
-          onMoveToTeam={handleMoveToTeam}
-          onSendToBench={handleSendToBench}
-          onMoveToFixedGk={handleMoveToFixedGk}
-          onRemoveFixedGk={removeFixedGk}
-          onRandomizeTeams={handleRandomizeTeams}
-          onUpdatePlayersPerTeam={handleUpdatePlayersPerTeam}
-          onUpdateNumTeams={handleUpdateNumTeams}
-          drawJustification={drawJustification}
-          onOpenJustificationDialog={() => setJustificationDialogOpen(true)}
-          onCreateTeam={handleCreateTeam}
-          onDeleteTeam={handleDeleteTeam}
-          onStartClick={handleStartPeladaClick}
-          onCopyAnnouncement={handleCopyAnnouncement}
-          onToggleFixedGk={handleToggleFixedGoalkeepers}
-          currentUser={user}
-          peladaTransactions={peladaTransactions}
-          onMarkPaid={handleMarkPaid}
-          onReversePayment={onReverseClick}
-          onAddPlayersClick={handleOpenAddPlayers}
-          onRemovePlayerFromPelada={handleRequestRemovePlayer}
-          onOpenArrivalOrder={() => setArrivalOrderOpen(true)}
-          onOpenCaptainDraft={() => setCaptainDraftOpen(true)}
-        />
-      )}
+      <PeladaTeamsView
+        pelada={pelada}
+        teams={teams}
+        teamPlayers={teamPlayers}
+        benchPlayers={benchPlayers}
+        homeGk={homeGk}
+        awayGk={awayGk}
+        scores={scores}
+        isAdmin={isAdmin}
+        processing={processing}
+        error={displayedError}
+        onDismissError={() => {
+          setValidationError(null);
+          clearError();
+        }}
+        onDragStartPlayer={onDragStartPlayer}
+        dropToTeam={handleDropToTeam}
+        dropToBench={dropToBench}
+        dropToFixedGk={dropToFixedGk}
+        removeFixedGk={removeFixedGk}
+        onMoveToTeam={handleMoveToTeam}
+        onSendToBench={handleSendToBench}
+        onMoveToFixedGk={handleMoveToFixedGk}
+        onRandomizeTeams={handleRandomizeTeams}
+        onUpdatePlayersPerTeam={handleUpdatePlayersPerTeam}
+        onUpdateNumTeams={handleUpdateNumTeams}
+        drawJustification={drawJustification}
+        onOpenJustificationDialog={() => setJustificationDialogOpen(true)}
+        onCreateTeam={handleCreateTeam}
+        onDeleteTeam={handleDeleteTeam}
+        onStartClick={handleStartPeladaClick}
+        onCopyAnnouncement={handleCopyAnnouncement}
+        onToggleFixedGk={handleToggleFixedGoalkeepers}
+        currentUser={user}
+        peladaTransactions={peladaTransactions}
+        onMarkPaid={handleMarkPaid}
+        onReversePayment={onReverseClick}
+        onAddPlayersClick={handleOpenAddPlayers}
+        onRemovePlayerFromPelada={handleRequestRemovePlayer}
+        onOpenArrivalOrder={() => setArrivalOrderOpen(true)}
+        onOpenCaptainDraft={() => setCaptainDraftOpen(true)}
+      />
 
       <DrawJustificationDialog
         open={justificationDialogOpen}
@@ -482,10 +417,12 @@ export default function PeladaDetailPage() {
           setPlayerToReverse(null);
         }}
         onConfirm={handleConfirmReverse}
-        title={t("finance.reversal.title")}
-        description={t("finance.reversal.confirm", {
-          amount: 0,
+        title={t("peladas.attendance.refund.title")}
+        description={t("peladas.attendance.refund.body", {
+          name: allConfirmedPlayers.find((p) => p.id === playerToReverse)?.user
+            ?.name,
         })}
+        confirmLabel={t("peladas.attendance.refund.confirm")}
         severity="warning"
       />
 

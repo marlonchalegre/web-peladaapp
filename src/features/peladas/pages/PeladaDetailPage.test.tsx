@@ -35,6 +35,7 @@ vi.mock("react-i18next", () => ({
 
 const MockPeladaView = (props: any) => (
   <div>
+    <p>{props.error}</p>
     {props.pelada?.fixed_goalkeepers && (
       <div data-testid="mock-fixed-gk-section" />
     )}
@@ -102,7 +103,7 @@ const MockPeladaView = (props: any) => (
       </button>
       <button
         data-testid="trigger-mark-paid"
-        onClick={() => props.onMarkPaid?.("10", 20)}
+        onClick={() => props.onMarkPaid?.("10")}
       >
         Mark Paid
       </button>
@@ -240,7 +241,7 @@ const MockPeladaView = (props: any) => (
       </button>
       <button
         data-testid="trigger-bench-mark-paid"
-        onClick={() => props.onMarkPaid?.("10", 25)}
+        onClick={() => props.onMarkPaid?.("10")}
       >
         Bench Mark Paid
       </button>
@@ -277,11 +278,7 @@ const MockPeladaView = (props: any) => (
   </div>
 );
 
-vi.mock("../components/PeladaTeamsDesktopView", () => ({
-  default: (props: any) => <MockPeladaView {...props} />,
-}));
-
-vi.mock("../components/PeladaTeamsMobileView", () => ({
+vi.mock("../components/teams/PeladaTeamsView", () => ({
   default: (props: any) => <MockPeladaView {...props} />,
 }));
 
@@ -342,7 +339,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.resolve([{ user_id: "1" }]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
     (api.post as Mock).mockResolvedValue({});
@@ -425,7 +422,7 @@ describe("PeladaDetailPage", () => {
         return Promise.resolve(mockFullDetails);
       if (path === "/api/organizations/101/admins") return Promise.resolve([]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -463,7 +460,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.resolve([{ user_id: "1" }]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -567,7 +564,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.resolve([{ user_id: "u2" }]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -585,7 +582,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.reject(new Error("check fail"));
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -610,7 +607,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.resolve([{ user_id: "1" }]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -748,7 +745,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.resolve([{ user_id: "1" }]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -783,7 +780,7 @@ describe("PeladaDetailPage", () => {
       if (path === "/api/organizations/101/admins")
         return Promise.resolve([{ user_id: "1" }]);
       if (path === "/api/organizations/101/finance")
-        return Promise.resolve({ base_price: 10 });
+        return Promise.resolve({ diarista_price: 20 });
       return Promise.resolve({});
     });
 
@@ -804,13 +801,6 @@ describe("PeladaDetailPage", () => {
     await waitFor(() => {
       expect(screen.getByText("Results Page Content")).toBeInTheDocument();
     });
-  });
-
-  it("renders wizard stepper for admin on open pelada", async () => {
-    renderPage();
-    await waitFor(() =>
-      expect(screen.getByTestId("pelada-wizard-stepper")).toBeInTheDocument(),
-    );
   });
 
   it("covers SwapPlayerDialog onClose", async () => {
@@ -854,7 +844,9 @@ describe("PeladaDetailPage", () => {
     // Open reverse payment dialog
     await user.click(screen.getByTestId("trigger-reverse-payment"));
     await waitFor(() => {
-      expect(screen.getByText("finance.reversal.title")).toBeInTheDocument();
+      expect(
+        screen.getByText("peladas.attendance.refund.title"),
+      ).toBeInTheDocument();
     });
 
     // Click Cancel in dialog
@@ -863,7 +855,7 @@ describe("PeladaDetailPage", () => {
 
     await waitFor(() =>
       expect(
-        screen.queryByText("finance.reversal.title"),
+        screen.queryByText("peladas.attendance.refund.title"),
       ).not.toBeInTheDocument(),
     );
   });
@@ -901,19 +893,19 @@ describe("PeladaDetailPage", () => {
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith(
         expect.stringContaining("/api/organizations/101/finance/transactions"),
-        expect.objectContaining({ player_id: "10", amount: 25 }),
+        expect.objectContaining({ player_id: "10", amount: 20 }),
       );
     });
 
     // 5. Bench Reverse Payment
     await user.click(screen.getByTestId("trigger-bench-reverse-payment"));
     await waitFor(() => {
-      expect(screen.getByText("finance.reversal.title")).toBeInTheDocument();
+      expect(
+        screen.getByText("peladas.attendance.refund.title"),
+      ).toBeInTheDocument();
     });
     // Click confirm to cover handleConfirmReverse
-    const confirmBtn = screen.getAllByRole("button", {
-      name: "common.confirm",
-    })[0];
+    const confirmBtn = screen.getByTestId("pretty-confirm-button");
     await user.click(confirmBtn);
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith(

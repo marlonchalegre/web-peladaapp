@@ -169,7 +169,7 @@ export default function MatchReportSummary({
             {h.goals > 1 && (
               <Typography
                 variant="caption"
-                sx={{ fontWeight: "bold", ml: 0.3, fontSize: "0.75rem" }}
+                sx={{ fontWeight: "bold", ml: 0.3, fontSize: "0.8125rem" }}
               >
                 x{h.goals}
               </Typography>
@@ -188,7 +188,7 @@ export default function MatchReportSummary({
             {h.assists > 1 && (
               <Typography
                 variant="caption"
-                sx={{ fontWeight: "bold", ml: 0.3, fontSize: "0.75rem" }}
+                sx={{ fontWeight: "bold", ml: 0.3, fontSize: "0.8125rem" }}
               >
                 x{h.assists}
               </Typography>
@@ -207,7 +207,7 @@ export default function MatchReportSummary({
             {h.ownGoals > 1 && (
               <Typography
                 variant="caption"
-                sx={{ fontWeight: "bold", ml: 0.3, fontSize: "0.75rem" }}
+                sx={{ fontWeight: "bold", ml: 0.3, fontSize: "0.8125rem" }}
               >
                 x{h.ownGoals}
               </Typography>
@@ -277,7 +277,6 @@ export default function MatchReportSummary({
               sx={{
                 color: "text.secondary",
                 fontWeight: "bold",
-                letterSpacing: 2,
               }}
             >
               {t("peladas.dashboard.summary.title", { seq: match.sequence })}
@@ -402,7 +401,6 @@ export default function MatchReportSummary({
                   color: "text.secondary",
                   display: "block",
                   fontWeight: "bold",
-                  textTransform: "uppercase",
                 }}
               >
                 {t("peladas.dashboard.summary.next_up")}
@@ -516,7 +514,6 @@ export default function MatchReportSummary({
                   color: "text.secondary",
                   display: "block",
                   fontWeight: "bold",
-                  textTransform: "uppercase",
                 }}
               >
                 {t("peladas.dashboard.summary.all_matches_finished")}

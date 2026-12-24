@@ -7,6 +7,7 @@ import {
   IconButton,
   Typography,
 } from "@mui/material";
+import { Close as CloseIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import type {
   Match,
@@ -63,21 +64,7 @@ type Props = {
   ) => Promise<void>;
 };
 
-const bottomSheetPaperSx = {
-  borderRadius: { xs: "24px 24px 0 0", sm: "20px" },
-  bgcolor: "background.paper",
-  m: 0,
-  width: "100%",
-  maxWidth: { xs: "100%", sm: "460px" },
-  position: { xs: "fixed", sm: "relative" } as const,
-  bottom: { xs: 0, sm: "auto" },
-  left: { xs: 0, sm: "auto" },
-  right: { xs: 0, sm: "auto" },
-  boxShadow: {
-    xs: "0 -8px 30px rgba(0,0,0,0.2)",
-    sm: "0 20px 50px rgba(0,0,0,0.3)",
-  },
-};
+const sheetPaperSx = { maxWidth: { sm: 460 } };
 
 const EVENT_TYPES: {
   type: MatchEventType;
@@ -196,7 +183,7 @@ export default function MatchEventSheets({
   };
 
   const positionLabel = (p: { player_id: string; is_goalkeeper?: boolean }) => {
-    if (p.is_goalkeeper) return "GOL";
+    if (p.is_goalkeeper) return "Gol";
     const data = orgPlayerIdToPlayer[p.player_id];
     const pos = (
       data?.position ||
@@ -204,10 +191,10 @@ export default function MatchEventSheets({
       "player"
     ).toLowerCase();
     const short: Record<string, string> = {
-      goalkeeper: "GOL",
-      defender: "ZAG",
-      midfielder: "MEI",
-      striker: "ATA",
+      goalkeeper: "Gol",
+      defender: "Zag",
+      midfielder: "Mei",
+      striker: "Ata",
     };
     return short[pos] || pos.toUpperCase();
   };
@@ -232,9 +219,9 @@ export default function MatchEventSheets({
               flexDirection: "column",
               alignItems: "flex-start",
               gap: "4px",
-              border: (theme) => `1.5px solid ${theme.palette.divider}`,
+              border: (theme) => `1px solid ${theme.palette.divider}`,
               bgcolor: "background.paper",
-              borderRadius: "14px",
+              borderRadius: "12px",
               p: "13px 12px",
               cursor: "pointer",
               textAlign: "left",
@@ -246,9 +233,8 @@ export default function MatchEventSheets({
           >
             <Typography
               sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 700,
-                fontSize: "13px",
+                fontWeight: 600,
+                fontSize: "0.875rem",
                 lineHeight: 1.15,
                 color: "text.primary",
                 overflow: "hidden",
@@ -263,16 +249,16 @@ export default function MatchEventSheets({
               sx={{
                 display: "flex",
                 gap: "7px",
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 700,
-                fontSize: "9.5px",
+                fontWeight: 600,
+                fontSize: "0.75rem",
                 lineHeight: 1,
-                letterSpacing: "0.08em",
                 color: "text.secondary",
               }}
             >
               <span>{positionLabel(p)}</span>
-              {showTeamTag && <span>{isHome ? "LARANJA" : "AZUL"}</span>}
+              {showTeamTag && (
+                <span>{isHome ? homeTeamName : awayTeamName}</span>
+              )}
             </Box>
           </Button>
         );
@@ -291,9 +277,9 @@ export default function MatchEventSheets({
             display: "flex",
             alignItems: "center",
             gap: "9px",
-            border: (theme) => `1.5px solid ${theme.palette.divider}`,
+            border: (theme) => `1px solid ${theme.palette.divider}`,
             bgcolor: "background.paper",
-            borderRadius: "14px",
+            borderRadius: "12px",
             p: "15px 13px",
             cursor: "pointer",
             textAlign: "left",
@@ -314,9 +300,8 @@ export default function MatchEventSheets({
           />
           <Typography
             sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "13.5px",
+              fontWeight: 700,
+              fontSize: "0.875rem",
               lineHeight: 1,
               color: "text.primary",
             }}
@@ -334,7 +319,7 @@ export default function MatchEventSheets({
       <Dialog
         open={Boolean(goalSheet)}
         onClose={() => setGoalSheet(null)}
-        slotProps={{ paper: { sx: bottomSheetPaperSx } }}
+        slotProps={{ paper: { sx: sheetPaperSx } }}
         data-testid={
           goalSheet?.step === "assist"
             ? "assist-select-dialog"
@@ -343,7 +328,7 @@ export default function MatchEventSheets({
               : "goal-select-dialog"
         }
       >
-        <DialogContent sx={{ p: { xs: "20px 18px 26px", sm: "22px" } }}>
+        <DialogContent sx={{ pt: 2.5 }}>
           <Box
             sx={{
               display: "flex",
@@ -369,49 +354,35 @@ export default function MatchEventSheets({
             <Typography
               sx={{
                 flex: 1,
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 800,
-                fontSize: "10px",
+                fontWeight: 700,
+                fontSize: "0.75rem",
                 lineHeight: 1,
-                letterSpacing: "0.16em",
                 color: "text.secondary",
               }}
             >
               {goalSheet?.step === "own_goal"
-                ? `GOL CONTRA A FAVOR DO ${goalSideName.toUpperCase()} · ${clockLabel}`
-                : `GOL DO ${goalSideName.toUpperCase()} · ${clockLabel}`}
+                ? t("peladas.matches.own_goal_sheet_title", {
+                    team: goalSideName,
+                    time: clockLabel,
+                  })
+                : t("peladas.matches.goal_sheet_title", {
+                    team: goalSideName,
+                    time: clockLabel,
+                  })}
             </Typography>
             <IconButton
               onClick={() => setGoalSheet(null)}
               aria-label={t("common.close")}
-              sx={{
-                border: "1.5px solid",
-                borderColor: "divider",
-                bgcolor: "background.paper",
-                color: "text.secondary",
-                width: 30,
-                height: 30,
-                borderRadius: "10px",
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 700,
-                fontSize: "13px",
-                lineHeight: 1,
-                p: 0,
-                "&:hover": {
-                  borderColor: "error.main",
-                  color: "error.main",
-                },
-              }}
+              edge="end"
             >
-              ✕
+              <CloseIcon />
             </IconButton>
           </Box>
 
           <Typography
             sx={{
-              fontFamily: "Archivo, sans-serif",
               fontWeight: 800,
-              fontSize: { xs: "21px", sm: "22px" },
+              fontSize: { xs: "1.375rem", sm: "1.375rem" },
               lineHeight: 1.2,
               color: "text.primary",
               mb: "14px",
@@ -454,44 +425,21 @@ export default function MatchEventSheets({
                   }
                 }}
                 data-testid="own-goal-option"
-                sx={{
-                  width: "100%",
-                  mt: "12px",
-                  border: 0,
-                  borderRadius: "13px",
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  py: "15px",
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 800,
-                  fontSize: "12.5px",
-                  lineHeight: 1,
-                  letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  "&:hover": { bgcolor: "primary.dark" },
-                }}
+                variant="contained"
+                size="large"
+                fullWidth
+                sx={{ mt: 1.5 }}
               >
-                {t("peladas.matches.own_goal_btn", "GOL CONTRA")}
+                {t("peladas.matches.own_goal_btn", "Gol contra")}
               </Button>
               <Button
                 onClick={handleSkipOwnGoal}
                 data-testid="own-goal-skip-option"
-                sx={{
-                  width: "100%",
-                  mt: "6px",
-                  borderRadius: "13px",
-                  bgcolor: "transparent",
-                  color: "text.secondary",
-                  py: "10px",
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 700,
-                  fontSize: "11px",
-                  letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  "&:hover": { bgcolor: "action.hover" },
-                }}
+                variant="text"
+                fullWidth
+                sx={{ mt: 1 }}
               >
-                {t("peladas.matches.goal_unidentified", "GOL NÃO IDENTIFICADO")}
+                {t("peladas.matches.goal_unidentified", "Gol não identificado")}
               </Button>
             </>
           ) : goalSheet?.step === "assist" ? (
@@ -505,24 +453,12 @@ export default function MatchEventSheets({
               <Button
                 onClick={() => commitGoal(undefined)}
                 data-testid="without-assistance-option"
-                sx={{
-                  width: "100%",
-                  mt: "12px",
-                  border: 0,
-                  borderRadius: "13px",
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  py: "15px",
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 800,
-                  fontSize: "12.5px",
-                  lineHeight: 1,
-                  letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  "&:hover": { bgcolor: "primary.dark" },
-                }}
+                variant="contained"
+                size="large"
+                fullWidth
+                sx={{ mt: 1.5 }}
               >
-                SEM ASSISTÊNCIA
+                {t("common.without_assistance")}
               </Button>
             </>
           ) : (
@@ -546,13 +482,10 @@ export default function MatchEventSheets({
                 />
                 <Typography
                   sx={{
-                    fontFamily: "Archivo, sans-serif",
-                    fontWeight: 800,
-                    fontSize: "11px",
+                    fontWeight: 700,
+                    fontSize: "0.75rem",
                     lineHeight: 1,
-                    letterSpacing: "0.08em",
                     color: "text.secondary",
-                    textTransform: "uppercase",
                   }}
                 >
                   {t(
@@ -573,26 +506,14 @@ export default function MatchEventSheets({
               <Button
                 onClick={handleSkipOwnGoal}
                 data-testid="unidentified-own-goal-option"
-                sx={{
-                  width: "100%",
-                  mt: "12px",
-                  border: 0,
-                  borderRadius: "13px",
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  py: "15px",
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 800,
-                  fontSize: "12.5px",
-                  lineHeight: 1,
-                  letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  "&:hover": { bgcolor: "primary.dark" },
-                }}
+                variant="contained"
+                size="large"
+                fullWidth
+                sx={{ mt: 1.5 }}
               >
                 {t(
                   "peladas.matches.own_goal_unidentified",
-                  "GOL CONTRA NÃO IDENTIFICADO",
+                  "Gol contra não identificado",
                 )}
               </Button>
 
@@ -603,22 +524,11 @@ export default function MatchEventSheets({
                   }
                 }}
                 data-testid="back-to-scorer-option"
-                sx={{
-                  width: "100%",
-                  mt: "6px",
-                  borderRadius: "13px",
-                  bgcolor: "transparent",
-                  color: "text.secondary",
-                  py: "10px",
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 700,
-                  fontSize: "11px",
-                  letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  "&:hover": { bgcolor: "action.hover" },
-                }}
+                variant="text"
+                fullWidth
+                sx={{ mt: 1 }}
               >
-                {t("common.back", "VOLTAR")}
+                {t("common.back", "Voltar")}
               </Button>
             </>
           )}
@@ -629,10 +539,10 @@ export default function MatchEventSheets({
       <Dialog
         open={Boolean(eventSheet)}
         onClose={() => setEventSheet(null)}
-        slotProps={{ paper: { sx: bottomSheetPaperSx } }}
+        slotProps={{ paper: { sx: sheetPaperSx } }}
         data-testid="record-event-dialog"
       >
-        <DialogContent sx={{ p: { xs: "20px 18px 26px", sm: "22px" } }}>
+        <DialogContent sx={{ pt: 2.5 }}>
           <Box
             sx={{
               display: "flex",
@@ -653,55 +563,35 @@ export default function MatchEventSheets({
             <Typography
               sx={{
                 flex: 1,
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 800,
-                fontSize: "10px",
+                fontWeight: 700,
+                fontSize: "0.75rem",
                 lineHeight: 1,
-                letterSpacing: "0.16em",
                 color: "text.secondary",
               }}
             >
-              {`REGISTRAR LANCE · ${clockLabel}`}
+              {t("peladas.matches.event_sheet_title", { time: clockLabel })}
             </Typography>
             <IconButton
               onClick={() => setEventSheet(null)}
               aria-label={t("common.close")}
-              sx={{
-                border: "1.5px solid",
-                borderColor: "divider",
-                bgcolor: "background.paper",
-                color: "text.secondary",
-                width: 30,
-                height: 30,
-                borderRadius: "10px",
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: 700,
-                fontSize: "13px",
-                lineHeight: 1,
-                p: 0,
-                "&:hover": {
-                  borderColor: "error.main",
-                  color: "error.main",
-                },
-              }}
+              edge="end"
             >
-              ✕
+              <CloseIcon />
             </IconButton>
           </Box>
 
           <Typography
             sx={{
-              fontFamily: "Archivo, sans-serif",
               fontWeight: 800,
-              fontSize: { xs: "21px", sm: "22px" },
+              fontSize: { xs: "1.375rem", sm: "1.375rem" },
               lineHeight: 1.2,
               color: "text.primary",
               mb: "14px",
             }}
           >
             {eventSheet?.step === "type"
-              ? "Que lance foi?"
-              : "Quem fez o lance?"}
+              ? t("peladas.matches.event_what")
+              : t("peladas.matches.event_who")}
           </Typography>
 
           {eventSheet?.step === "type" ? (
@@ -716,22 +606,11 @@ export default function MatchEventSheets({
               )}
               <Button
                 onClick={() => setEventSheet({ step: "type" })}
-                sx={{
-                  width: "100%",
-                  mt: "12px",
-                  borderRadius: "13px",
-                  bgcolor: "transparent",
-                  color: "text.secondary",
-                  py: "12px",
-                  fontFamily: "Archivo, sans-serif",
-                  fontWeight: 800,
-                  fontSize: "11px",
-                  lineHeight: 1,
-                  letterSpacing: "0.06em",
-                  "&:hover": { bgcolor: "action.hover" },
-                }}
+                variant="text"
+                fullWidth
+                sx={{ mt: 1 }}
               >
-                {t("common.back", "VOLTAR")}
+                {t("common.back", "Voltar")}
               </Button>
             </>
           )}

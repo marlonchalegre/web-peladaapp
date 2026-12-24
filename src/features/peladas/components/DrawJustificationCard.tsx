@@ -1,12 +1,11 @@
 import { useMemo, type ReactNode } from "react";
-import { Box, Typography, Button, Chip } from "@mui/material";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import PsychologyIcon from "@mui/icons-material/Psychology";
+import { Box, Typography, Button } from "@mui/material";
 import type {
   DrawJustification,
   DrawTacticalTeam,
   DrawChemistryTeam,
 } from "../../../shared/api/endpoints";
+import Section from "../../../shared/components/layout/Section";
 import { formatDecimal } from "../utils/formatNumber";
 import { useTranslation } from "react-i18next";
 
@@ -37,21 +36,18 @@ function MetricStat({
     <Box>
       <Typography
         sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 700,
-          fontSize: "8.5px",
+          fontWeight: 600,
+          fontSize: "0.8125rem",
           color: "text.secondary",
-          letterSpacing: ".08em",
-          textTransform: "uppercase",
         }}
       >
         {label}
       </Typography>
       <Typography
         sx={{
-          fontFamily: "'Archivo Narrow', Archivo, sans-serif",
+          fontStretch: "75%",
           fontWeight: 700,
-          fontSize: "16px",
+          fontSize: "1rem",
           color,
         }}
       >
@@ -82,10 +78,9 @@ function JustificationBullet({
       />
       <Typography
         sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 600,
-          fontSize: "11.5px",
-          lineHeight: 1.4,
+          fontWeight: 500,
+          fontSize: "0.875rem",
+          lineHeight: 1.45,
           color: "text.secondary",
         }}
       >
@@ -121,7 +116,6 @@ export default function DrawJustificationCard({
   }, [hasAverages, teamAverages]);
 
   const algorithm = justification?.algorithm;
-  const isAi = algorithm === "gpt" || algorithm === "gemini";
 
   const { topChampionPair, topAssistLink, topWinner, firstTimePair } = useMemo(
     () => ({
@@ -159,108 +153,14 @@ export default function DrawJustificationCard({
   );
 
   return (
-    <Box
-      sx={{
-        bgcolor: "background.paper",
-        border: "1.5px solid",
-        borderColor: "divider",
-        borderRadius: "16px",
-        p: 2,
-        mt: 2,
-        boxShadow: (theme) =>
-          theme.customShadows?.subtle || "0 2px 4px rgba(0,0,0,0.03)",
-      }}
+    <Section
+      title={t("peladas.draw.justification.title", "Por que ficou assim")}
     >
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 1.5,
-          flexWrap: "wrap",
-          gap: 1,
-        }}
-      >
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 700,
-            fontSize: "9.5px",
-            letterSpacing: ".14em",
-            color: "text.secondary",
-            textTransform: "uppercase",
-          }}
-        >
-          {t("peladas.draw.justification.title", "POR QUE FICOU ASSIM")}
+      {algorithm && (
+        <Typography sx={{ fontWeight: 700, mb: 1.5 }}>
+          {t(`peladas.detail.draw.algorithm.${algorithm}.name`)}
         </Typography>
-
-        {algorithm === "gemini" && (
-          <Chip
-            size="small"
-            icon={
-              <AutoAwesomeIcon
-                sx={{ "&&": { fontSize: "13px", color: "primary.main" } }}
-              />
-            }
-            label={t(
-              "peladas.draw.justification.chip_gemini",
-              "EQUILÍBRIO TÁTICO · GEMINI",
-            )}
-            sx={{
-              bgcolor: (theme) =>
-                theme.palette.status?.paid?.bg || "action.hover",
-              border: (theme) => `1px solid ${theme.palette.primary.main}`,
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "9px",
-              letterSpacing: ".06em",
-              color: "primary.main",
-              height: 22,
-            }}
-          />
-        )}
-        {algorithm === "gpt" && (
-          <Chip
-            size="small"
-            icon={
-              <PsychologyIcon
-                sx={{ "&&": { fontSize: "13px", color: "gold.main" } }}
-              />
-            }
-            label={t("peladas.draw.justification.chip_gpt", "POR REGRAS · GPT")}
-            sx={{
-              bgcolor: (theme) =>
-                theme.palette.gold?.subtleBg || "rgba(242, 161, 0, 0.15)",
-              border: (theme) =>
-                `1px solid ${theme.palette.gold?.main || theme.palette.primary.main}`,
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "9px",
-              letterSpacing: ".06em",
-              color: (theme) =>
-                theme.palette.gold?.subtleText || theme.palette.text.secondary,
-              height: 22,
-            }}
-          />
-        )}
-        {!isAi && (
-          <Chip
-            size="small"
-            label={t("peladas.draw.justification.chip_classic", "CLÁSSICO")}
-            sx={{
-              bgcolor: "background.default",
-              border: "1px solid",
-              borderColor: "divider",
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "9px",
-              letterSpacing: ".06em",
-              color: "text.secondary",
-              height: 22,
-            }}
-          />
-        )}
-      </Box>
+      )}
 
       {/* AI Metrics summary bar if available */}
       {justification && (
@@ -272,17 +172,17 @@ export default function DrawJustificationCard({
             mb: 1.75,
             p: 1.25,
             bgcolor: "background.default",
-            borderRadius: "10px",
+            borderRadius: "8px",
             border: "1px solid",
             borderColor: "divider",
           }}
         >
           <MetricStat
-            label={t("peladas.draw.justification.squad_mean", "MÉDIA ELENCO")}
+            label={t("peladas.draw.justification.squad_mean", "Média elenco")}
             value={formatDecimal(justification.metrics.squad_mean)}
           />
           <MetricStat
-            label={t("peladas.draw.justification.gap_overall", "GAP GERAL")}
+            label={t("peladas.draw.justification.gap_overall", "Gap geral")}
             value={
               justification.algorithm === "gpt"
                 ? formatDecimal(justification.metrics.team_mean_gap, 3)
@@ -295,19 +195,19 @@ export default function DrawJustificationCard({
               <MetricStat
                 label={t(
                   "peladas.draw.justification.gap_defense",
-                  "GAP DEFESA",
+                  "Gap defesa",
                 )}
                 value={formatDecimal(justification.metrics.defense_gap, 3)}
               />
               <MetricStat
-                label={t("peladas.draw.justification.gap_attack", "GAP ATAQUE")}
+                label={t("peladas.draw.justification.gap_attack", "Gap ataque")}
                 value={formatDecimal(justification.metrics.offense_gap, 3)}
               />
             </>
           )}
           {justification.algorithm === "gpt" && (
             <MetricStat
-              label={t("peladas.draw.justification.gap_sector", "GAP SETORIAL")}
+              label={t("peladas.draw.justification.gap_sector", "Gap setorial")}
               value={formatDecimal(justification.metrics.sector_gap, 3)}
             />
           )}
@@ -436,14 +336,13 @@ export default function DrawJustificationCard({
       {/* Heuristic footer disclaimer matching redesign reference */}
       <Typography
         sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 600,
-          fontSize: "10.5px",
+          fontWeight: 500,
+          fontSize: "0.8125rem",
           lineHeight: 1.45,
           color: "text.secondary",
           mt: 1.5,
           pt: 1.25,
-          borderTop: (theme) => `1.5px dashed ${theme.palette.divider}`,
+          borderTop: (theme) => `1px solid ${theme.palette.divider}`,
         }}
       >
         {t(
@@ -457,31 +356,15 @@ export default function DrawJustificationCard({
         <Button
           fullWidth
           variant="outlined"
-          size="small"
           onClick={onOpenDialog}
-          sx={{
-            mt: 1.75,
-            borderColor: "divider",
-            color: "text.primary",
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "11px",
-            letterSpacing: ".04em",
-            borderRadius: "10px",
-            py: 0.75,
-            textTransform: "uppercase",
-            "&:hover": {
-              bgcolor: "action.hover",
-              borderColor: "text.primary",
-            },
-          }}
+          sx={{ mt: 2 }}
         >
           {t(
             "peladas.draw.justification.view_full",
-            "VER JUSTIFICATIVA COMPLETA",
+            "Ver justificativa completa",
           )}
         </Button>
       )}
-    </Box>
+    </Section>
   );
 }

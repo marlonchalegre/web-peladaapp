@@ -1,23 +1,10 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import {
-  Container,
-  Typography,
-  Box,
-  Button,
-  Paper,
-  Alert,
-  Stack,
-  Chip,
-  Grid,
-  Divider,
-} from "@mui/material";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
-import PeladaWizardStepper from "../components/PeladaWizardStepper";
+import Section from "../../../shared/components/layout/Section";
+import PeladaWizardLayout from "../components/PeladaWizardLayout";
 import { api } from "../../../shared/api/client";
 import {
   createApi,
@@ -138,207 +125,143 @@ export default function PeladaSummaryPage() {
     plan[0] ||
     (teams.length >= 2 ? { home: teams[0].id, away: teams[1].id } : null);
 
+  const matches = isWso ? (wsoOpeningMatch ? [wsoOpeningMatch] : []) : plan;
+  const base = `/peladas/${peladaId}`;
+
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Box sx={{ mb: 3 }}>
-          <BreadcrumbNav
-            items={[
-              {
-                label: t("common.organization"),
-                path: `/organizations/${pelada?.organization_id}`,
-              },
-              {
-                label: t("peladas.detail.title"),
-                path: `/peladas/${peladaId}`,
-              },
-              { label: t("peladas.wizard.step_summary_title", "Resumo") },
-            ]}
-          />
-          <Typography
-            variant="h4"
-            sx={{ mt: 1, fontWeight: "bold" }}
-            data-testid="pelada-summary-page-title"
-          >
-            {t("peladas.wizard.summary.page_title", "Resumo e Confirmação")}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t(
-              "peladas.wizard.summary.page_subtitle",
-              "Revise o formato, os times e as partidas antes de iniciar a pelada.",
-            )}
-          </Typography>
-        </Box>
-
-        <PeladaWizardStepper peladaId={peladaId} activeStep={3} />
-
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
-
+    <PeladaWizardLayout
+      peladaId={peladaId}
+      activeStep={3}
+      title={t("peladas.wizard.summary.page_title")}
+      titleTestId="pelada-summary-page-title"
+      backTo={`${base}/build-schedule`}
+      error={error}
+      onDismissError={() => setError(null)}
+      actions={
+        <Button
+          variant="contained"
+          onClick={handleStartPelada}
+          disabled={starting || !canStart}
+          data-testid="start-pelada-button"
+        >
+          {starting
+            ? t("common.actions.starting", "Iniciando...")
+            : t("peladas.wizard.summary.start")}
+        </Button>
+      }
+    >
+      <Stack spacing={3} data-testid="pelada-summary-card">
         {missingPlan && (
           <Alert
             severity="warning"
-            sx={{ mb: 3 }}
             action={
               <Button
                 color="inherit"
                 size="small"
-                onClick={() => navigate(`/peladas/${peladaId}/build-schedule`)}
+                onClick={() => navigate(`${base}/build-schedule`)}
               >
-                {t("peladas.wizard.summary.go_to_schedule", "Definir Partidas")}
+                {t("peladas.wizard.summary.go_to_schedule")}
               </Button>
             }
           >
-            {t(
-              "peladas.wizard.summary.missing_plan",
-              "Nenhuma tabela de partidas salva. Volte ao passo 3 para gerar e salvar as partidas.",
-            )}
+            {t("peladas.wizard.summary.missing_plan")}
           </Alert>
         )}
 
-        <Stack spacing={3} data-testid="pelada-summary-card">
-          <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 1.5 }}>
-              {t(
-                "peladas.wizard.summary.format_section",
-                "1. Formato Escolhido",
-              )}
+        <Section title={t("peladas.wizard.step_format")}>
+          <Typography sx={{ fontWeight: 700 }}>
+            {getFormatLabel(format, t)}
+          </Typography>
+          {!isWso && (
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              {t("peladas.detail.schedule.per_team_option", {
+                count: matchesPerTeam,
+                total: plan.length,
+              })}
             </Typography>
-            <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
-              <Chip
-                label={getFormatLabel(format, t)}
-                color="primary"
-                variant="outlined"
-              />
-              {!isWso && (
-                <Chip
-                  label={`${t("peladas.wizard.summary.matches_per_team", "Jogos por time")}: ${matchesPerTeam}`}
-                  variant="outlined"
-                />
-              )}
-              {!isWso && (
-                <Chip
-                  label={`${t("peladas.wizard.summary.total_matches", "Total de partidas")}: ${plan.length}`}
-                  variant="outlined"
-                />
-              )}
-            </Stack>
-          </Paper>
+          )}
+        </Section>
 
-          <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 1.5 }}>
-              {t("peladas.wizard.summary.teams_section", "2. Times")} (
-              {teams.length})
-            </Typography>
-            <Grid container spacing={2}>
-              {teams.map((team) => (
-                <Grid key={team.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <Paper
-                    variant="outlined"
-                    sx={{ p: 2, borderRadius: 2, height: "100%" }}
-                  >
-                    <Typography
-                      variant="subtitle2"
-                      sx={{ fontWeight: 700, mb: 1 }}
-                    >
-                      {team.name}
-                    </Typography>
-                    <Stack spacing={0.5}>
-                      {(team.players || []).map((p) => (
-                        <Typography
-                          key={p.id}
-                          variant="body2"
-                          color="text.secondary"
-                        >
-                          {p.user?.name ||
-                            p.user_name ||
-                            t("common.player", "Jogador")}
-                          {p.is_goalkeeper ? " (GOL)" : ""}
-                        </Typography>
-                      ))}
-                    </Stack>
-                  </Paper>
-                </Grid>
-              ))}
-            </Grid>
-          </Paper>
-
-          <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 1.5 }}>
-              {t("peladas.wizard.summary.schedule_section", "3. Partidas")}
-            </Typography>
-            {isWso ? (
-              <Typography variant="body2" color="text.secondary">
-                {wsoOpeningMatch
-                  ? `${getTeamName(wsoOpeningMatch.home)} vs ${getTeamName(wsoOpeningMatch.away)} (${t("peladas.wizard.summary.wso_first_match", "1ª partida; próximas geradas automaticamente")})`
-                  : t("peladas.detail.schedule.warning.not_enough_teams")}
-              </Typography>
-            ) : (
-              <Stack spacing={1} divider={<Divider />}>
-                {plan.map((m, idx) => (
-                  <Stack
-                    key={`${m.home}-${m.away}-${idx}`}
-                    direction="row"
-                    spacing={1.5}
-                    sx={{ alignItems: "center", py: 0.5 }}
-                  >
-                    <Chip
-                      size="small"
-                      label={`#${idx + 1}`}
-                      variant="outlined"
-                    />
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {getTeamName(m.home)} vs {getTeamName(m.away)}
-                    </Typography>
-                  </Stack>
-                ))}
-              </Stack>
-            )}
-          </Paper>
-        </Stack>
-
-        <Stack
-          direction={{ xs: "column-reverse", sm: "row" }}
-          spacing={2}
-          sx={{ mt: 4, justifyContent: "space-between", alignItems: "center" }}
+        <Section
+          title={t("peladas.wizard.summary.teams_section", {
+            count: teams.length,
+          })}
         >
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon />}
-            onClick={() => navigate(`/peladas/${peladaId}/build-schedule`)}
-            disabled={starting}
-            data-testid="wizard-back-to-schedule"
-            sx={{ borderRadius: 3, px: 3, fontWeight: "bold" }}
-          >
-            {t("common.back", "Voltar")}
-          </Button>
-
-          <Button
-            variant="contained"
-            size="large"
-            color="primary"
-            startIcon={<PlayArrowIcon />}
-            onClick={handleStartPelada}
-            disabled={starting || !canStart}
-            data-testid="start-pelada-button"
+          <Box
             sx={{
-              borderRadius: 3,
-              px: 5,
-              py: 1.5,
-              fontWeight: "bold",
-              fontSize: "1.05rem",
-              boxShadow: (theme) => theme.customShadows?.card,
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "repeat(2, minmax(0, 1fr))",
+                sm: "repeat(3, minmax(0, 1fr))",
+              },
+              gap: 3,
             }}
           >
-            {starting
-              ? t("common.actions.starting", "Iniciando...")
-              : t("peladas.admin.start.title", "Confirmar Início da Pelada")}
-          </Button>
-        </Stack>
-      </Container>
-    </Box>
+            {teams.map((team) => (
+              <Box key={team.id} sx={{ minWidth: 0 }}>
+                <Typography component="h3" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  {team.name}
+                </Typography>
+                {(team.players || []).map((player) => (
+                  <Typography
+                    key={player.id}
+                    variant="body2"
+                    sx={{ color: "text.secondary", overflowWrap: "anywhere" }}
+                  >
+                    {player.user?.name ||
+                      player.user_name ||
+                      t("common.player", "Jogador")}
+                    {player.is_goalkeeper
+                      ? ` (${t("peladas.wizard.summary.goalkeeper")})`
+                      : ""}
+                  </Typography>
+                ))}
+              </Box>
+            ))}
+          </Box>
+        </Section>
+
+        {matches.length > 0 && (
+          <Section
+            flush
+            title={t("peladas.wizard.summary.schedule_section")}
+            description={
+              isWso ? t("peladas.wizard.summary.wso_first_match") : undefined
+            }
+          >
+            <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0 }}>
+              {matches.map((match, index) => (
+                <Box
+                  component="li"
+                  key={`${match.home}-${match.away}-${index}`}
+                  sx={{
+                    display: "flex",
+                    gap: 1.5,
+                    px: 2,
+                    py: 1.25,
+                    borderTop: index === 0 ? 0 : "1px solid",
+                    borderColor: "divider",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      width: 24,
+                      fontWeight: 800,
+                      fontStretch: "75%",
+                      color: "text.secondary",
+                    }}
+                  >
+                    {index + 1}
+                  </Typography>
+                  <Typography sx={{ fontWeight: 600 }}>
+                    {getTeamName(match.home)} × {getTeamName(match.away)}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Section>
+        )}
+      </Stack>
+    </PeladaWizardLayout>
   );
 }

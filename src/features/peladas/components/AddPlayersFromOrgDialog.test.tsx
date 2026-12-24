@@ -18,6 +18,7 @@ vi.mock("../../../shared/api/client", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: { language: "pt-BR" },
   }),
 }));
 

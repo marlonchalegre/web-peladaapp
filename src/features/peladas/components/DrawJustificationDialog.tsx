@@ -57,10 +57,9 @@ function MetricChip({ label, value }: { label: string; value: ReactNode }) {
         variant="caption"
         sx={{
           display: "block",
-          fontWeight: 900,
-          fontSize: "0.6rem",
+          fontWeight: 700,
+          fontSize: "0.75rem",
           color: "text.secondary",
-          textTransform: "uppercase",
           lineHeight: 1.2,
         }}
       >
@@ -117,16 +116,23 @@ function EvidenceList<T>({
 }
 
 function PlayerLine({ player }: { player: DrawPlayer }) {
+  const { t } = useTranslation();
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 0.25 }}>
       <Chip
         size="small"
         label={player.position_code}
-        sx={{ fontWeight: 900, height: 20, minWidth: 28, fontSize: "0.65rem" }}
+        sx={{ fontWeight: 700, height: 20, minWidth: 28, fontSize: "0.75rem" }}
       />
       <Typography variant="body2" sx={{ flexGrow: 1 }}>
         {player.name.trim()}
-        {player.is_anchor ? " ★" : ""}
+        {player.is_anchor && (
+          <StarIcon
+            titleAccess={t("peladas.detail.draw_report.anchor_hint")}
+            sx={{ fontSize: 16, ml: 0.5, verticalAlign: "-3px" }}
+            color="warning"
+          />
+        )}
         {player.short_history ? " *" : ""}
       </Typography>
       <Typography variant="body2" sx={{ fontWeight: 900 }}>

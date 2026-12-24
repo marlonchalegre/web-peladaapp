@@ -1,18 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import {
-  Container,
-  Typography,
-  Box,
-  Button,
-  Alert,
-  Stack,
-} from "@mui/material";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Loading } from "../../../shared/components/Loading";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
-import PeladaWizardStepper from "../components/PeladaWizardStepper";
+import PeladaWizardLayout from "../components/PeladaWizardLayout";
 import PeladaFormatSelector from "../components/PeladaFormatSelector";
 import { redirectByPeladaStatus } from "../utils/peladaNavigation";
 import { api } from "../../../shared/api/client";
@@ -139,72 +130,38 @@ export default function PeladaFormatPage() {
   if (loading) return <Loading />;
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh" }}>
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Box sx={{ mb: 3 }}>
-          <BreadcrumbNav
-            items={[
-              {
-                label: t("common.organization"),
-                path: `/organizations/${organizationId}`,
-              },
-              {
-                label: t("peladas.detail.title"),
-                path: `/peladas/${peladaId}`,
-              },
-              { label: t("peladas.wizard.step_format_title", "Formato") },
-            ]}
-          />
-          <Typography
-            variant="h4"
-            sx={{ mt: 1, fontWeight: "bold" }}
-            data-testid="pelada-format-page-title"
-          >
-            {t("peladas.formats.page_title", "Configurar Formato da Pelada")}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {t(
-              "peladas.formats.page_subtitle",
-              "Escolha o modelo e as regras da pelada antes de montar os times.",
-            )}
-          </Typography>
-        </Box>
-
-        <PeladaWizardStepper peladaId={peladaId} activeStep={0} />
-
-        {error && (
-          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        )}
-
-        <PeladaFormatSelector
-          teamCount={0}
-          format={format}
-          formatConfig={formatConfig}
-          matchesPerTeam={formatConfig.matches_per_team || 2}
-          onFormatChange={setFormat}
-          onFormatConfigChange={setFormatConfig}
-          onMatchesPerTeamChange={(val) =>
-            setFormatConfig((prev) => ({ ...prev, matches_per_team: val }))
-          }
-          showMatchesPerTeamSelect={false}
-        />
-
-        <Stack direction="row" sx={{ mt: 3, justifyContent: "flex-end" }}>
-          <Button
-            variant="contained"
-            size="large"
-            endIcon={<ArrowForwardIcon />}
-            onClick={handleNext}
-            disabled={saving}
-            data-testid="wizard-next-to-teams"
-            sx={{ borderRadius: 3, px: 4, fontWeight: "bold" }}
-          >
-            {t("peladas.wizard.next_teams", "Próximo: Montar Times")}
-          </Button>
-        </Stack>
-      </Container>
-    </Box>
+    <PeladaWizardLayout
+      peladaId={peladaId}
+      activeStep={0}
+      title={t("peladas.formats.page_title")}
+      titleTestId="pelada-format-page-title"
+      backTo={organizationId ? `/organizations/${organizationId}` : "/groups"}
+      backLabel={t("common.organization")}
+      error={error}
+      onDismissError={() => setError(null)}
+      actions={
+        <Button
+          variant="contained"
+          onClick={handleNext}
+          disabled={saving}
+          data-testid="wizard-next-to-teams"
+        >
+          {t("peladas.wizard.next_teams")}
+        </Button>
+      }
+    >
+      <PeladaFormatSelector
+        teamCount={0}
+        format={format}
+        formatConfig={formatConfig}
+        matchesPerTeam={formatConfig.matches_per_team || 2}
+        onFormatChange={setFormat}
+        onFormatConfigChange={setFormatConfig}
+        onMatchesPerTeamChange={(val) =>
+          setFormatConfig((prev) => ({ ...prev, matches_per_team: val }))
+        }
+        showMatchesPerTeamSelect={false}
+      />
+    </PeladaWizardLayout>
   );
 }

@@ -26,7 +26,7 @@ describe("MatchPlayerCard", () => {
     onSubClick: vi.fn(),
   };
 
-  it("renders player name and short position code", () => {
+  it("renders player name and position", () => {
     render(
       <ThemeContextProvider>
         <MatchPlayerCard {...defaultProps} />
@@ -34,7 +34,7 @@ describe("MatchPlayerCard", () => {
     );
 
     expect(screen.getByText("Marlon")).toBeInTheDocument();
-    expect(screen.getByText("ATA")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.striker")).toBeInTheDocument();
   });
 
   it("prioritizes is_goalkeeper status over player position", () => {
@@ -47,10 +47,10 @@ describe("MatchPlayerCard", () => {
       </ThemeContextProvider>,
     );
 
-    expect(screen.getByText("GOL")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.goalkeeper")).toBeInTheDocument();
   });
 
-  it("maps defender and midfielder to short codes", () => {
+  it("names the defender and midfielder positions", () => {
     const { rerender } = render(
       <ThemeContextProvider>
         <MatchPlayerCard
@@ -59,7 +59,7 @@ describe("MatchPlayerCard", () => {
         />
       </ThemeContextProvider>,
     );
-    expect(screen.getByText("ZAG")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.defender")).toBeInTheDocument();
 
     rerender(
       <ThemeContextProvider>
@@ -69,7 +69,7 @@ describe("MatchPlayerCard", () => {
         />
       </ThemeContextProvider>,
     );
-    expect(screen.getByText("MEI")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.midfielder")).toBeInTheDocument();
   });
 
   it("uses user_position when position is missing", () => {
@@ -87,10 +87,10 @@ describe("MatchPlayerCard", () => {
         />
       </ThemeContextProvider>,
     );
-    expect(screen.getByText("ZAG")).toBeInTheDocument();
+    expect(screen.getByText("common.positions.defender")).toBeInTheDocument();
   });
 
-  it("falls back to generic position label when unknown", () => {
+  it("shows no position when it is unknown", () => {
     render(
       <ThemeContextProvider>
         <MatchPlayerCard
@@ -105,7 +105,7 @@ describe("MatchPlayerCard", () => {
         />
       </ThemeContextProvider>,
     );
-    expect(screen.getByText(/common\.positions\.player/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("player-position-label")).toBeNull();
   });
 
   it("renders empty slot with add button for admins", () => {
@@ -198,32 +198,28 @@ describe("MatchPlayerCard", () => {
     expect(onSubClick).toHaveBeenCalled();
   });
 
-  it("mobile variant shows swap button with label", () => {
+  it("names the swap button after the player", () => {
     render(
       <ThemeContextProvider>
         <MatchPlayerCard {...defaultProps} />
       </ThemeContextProvider>,
     );
 
-    const swap = screen.getByTestId("sub-button");
-    expect(swap).toHaveTextContent(
-      /peladas\.dashboard\.live_state\.swap_button/i,
-    );
+    expect(screen.getByTestId("sub-button")).toHaveAccessibleName();
   });
 
-  it("desktop variant shows live stat and icon-only swap", () => {
+  it("shows what the player did next to the swap button", () => {
     render(
       <ThemeContextProvider>
         <MatchPlayerCard
           {...defaultProps}
-          variant="desktop"
           stats={{ goals: 1, assists: 2, ownGoals: 0 }}
         />
       </ThemeContextProvider>,
     );
 
-    expect(screen.getByText("1G")).toBeInTheDocument();
-    expect(screen.getByText("2A")).toBeInTheDocument();
+    expect(screen.getByTestId("player-stat-goals")).toBeInTheDocument();
+    expect(screen.getByTestId("player-stat-assists")).toBeInTheDocument();
     const swap = screen.getByTestId("sub-button");
     expect(swap.tagName).toBe("BUTTON");
     expect(swap).not.toHaveTextContent(/swap_button/i);
@@ -234,13 +230,12 @@ describe("MatchPlayerCard", () => {
       <ThemeContextProvider>
         <MatchPlayerCard
           {...defaultProps}
-          variant="desktop"
           stats={{ goals: 0, assists: 0, ownGoals: 1 }}
         />
       </ThemeContextProvider>,
     );
 
-    expect(screen.getByText("1GC")).toBeInTheDocument();
+    expect(screen.getByTestId("player-stat-own-goals")).toBeInTheDocument();
   });
 
   it("renders position label next to player name", () => {
@@ -251,16 +246,16 @@ describe("MatchPlayerCard", () => {
     );
 
     const posLabel = screen.getByTestId("player-position-label");
-    expect(posLabel).toHaveTextContent("ATA");
+    expect(posLabel).toHaveTextContent("common.positions.striker");
     expect(posLabel.parentElement).toContainElement(
       screen.getByTestId("player-name"),
     );
   });
 
-  it("desktop variant hides stat when player has no goals, assists, or own goals", () => {
+  it("hides the marks when player has no goals, assists, or own goals", () => {
     render(
       <ThemeContextProvider>
-        <MatchPlayerCard {...defaultProps} variant="desktop" />
+        <MatchPlayerCard {...defaultProps} />
       </ThemeContextProvider>,
     );
 

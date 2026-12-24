@@ -37,5 +37,5 @@ export function getWizardNextStepLabel(
   _format: PeladaFormat | string | null | undefined,
   t: TFunction,
 ): string {
-  return t("peladas.wizard.next_schedule", "PRÓXIMO: PARTIDAS");
+  return t("peladas.wizard.next_schedule", "Definir partidas");
 }

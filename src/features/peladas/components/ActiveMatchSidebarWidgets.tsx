@@ -1,641 +1,218 @@
-import { useMemo } from "react";
-import { Box, Button, Tooltip, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import VideocamOutlinedIcon from "@mui/icons-material/VideocamOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import { useTranslation } from "react-i18next";
 import type { Match } from "../../../shared/api/endpoints";
+import Section from "../../../shared/components/layout/Section";
 import { getStandingPoints, type StandingRow } from "../utils/standingsUtils";
 
-type LiveStandingsCardProps = {
+interface LiveStandingsCardProps {
   standings: StandingRow[];
   homeTeamId: string;
   awayTeamId: string;
-  homeTeamName: string;
-  awayTeamName: string;
-};
+}
 
 export function LiveStandingsCard({
   standings,
   homeTeamId,
   awayTeamId,
-  homeTeamName,
-  awayTeamName,
 }: LiveStandingsCardProps) {
   const { t } = useTranslation();
-
-  const liveMatchTable = useMemo(() => {
-    return standings.map((row, index) => {
-      const games = row.wins + row.draws + row.losses;
-      const v = row.wins;
-      const e = row.draws;
-      const d = row.losses;
-      const sg = row.goalsFor - row.goalsAgainst;
-      const p = getStandingPoints(row);
-
-      let color: string;
-      if (row.teamId === homeTeamId) {
-        color = "home.main";
-      } else if (row.teamId === awayTeamId) {
-        color = "away.main";
-      } else {
-        const palette = [
-          "primary.main",
-          "matchEvents.vish",
-          "gold.main",
-          "matchEvents.chute",
-        ];
-        color = palette[index % palette.length];
-      }
-
-      const teamName =
-        row.teamId === homeTeamId
-          ? homeTeamName || row.name
-          : row.teamId === awayTeamId
-            ? awayTeamName || row.name
-            : row.name;
-
-      return {
-        teamId: row.teamId,
-        position: index + 1,
-        name: teamName,
-        color,
-        record: `${games}J · ${v}V ${e}E ${d}D`,
-        sgLabel: (sg > 0 ? "+" : "") + sg,
-        p,
-        isPlaying: row.teamId === homeTeamId || row.teamId === awayTeamId,
-      };
-    });
-  }, [standings, homeTeamId, awayTeamId, homeTeamName, awayTeamName]);
+  if (standings.length === 0) return null;
 
   return (
-    <Box
-      sx={{
-        bgcolor: "background.paper",
-        border: (theme) => `1.5px solid ${theme.palette.divider}`,
-        borderRadius: "13px",
-        px: "13px",
-        py: "12px",
-      }}
+    <Section
+      title={t("peladas.panel.standings.title")}
+      flush
       data-testid="live-standings-card"
     >
-      <Typography
-        sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "9.5px",
-          lineHeight: 1,
-          letterSpacing: "0.14em",
-          color: "text.secondary",
-          mb: "9px",
-        }}
-      >
-        {t(
-          "peladas.dashboard.live_state.live_standings",
-          "CLASSIFICAÇÃO AO VIVO",
-        )}
-      </Typography>
-      {liveMatchTable.map((row) => (
-        <Box
-          key={row.teamId}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            py: "7px",
-            borderTop: (theme) => `1px solid ${theme.palette.divider}`,
-          }}
-        >
-          <Typography
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "11px",
-              lineHeight: 1,
-              color: "text.secondary",
-              width: "18px",
-              flexShrink: 0,
-            }}
-          >
-            {row.position}º
-          </Typography>
-          <Box
-            sx={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              bgcolor: row.color,
-              flexShrink: 0,
-            }}
-          />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography
-              noWrap
+      <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0 }}>
+        {standings.map((row, index) => {
+          const isPlaying =
+            row.teamId === homeTeamId || row.teamId === awayTeamId;
+          const difference = row.goalsFor - row.goalsAgainst;
+          return (
+            <Box
+              component="li"
+              key={row.teamId}
               sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontWeight: row.isPlaying ? 900 : 700,
-                fontSize: "12px",
-                lineHeight: 1,
-                color: "text.primary",
-                textTransform: "uppercase",
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                px: 2,
+                py: 1.25,
+                borderTop: index ? "1px solid" : 0,
+                borderColor: "divider",
+                bgcolor: isPlaying ? "action.selected" : "transparent",
               }}
             >
-              {row.name}
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: "Archivo, sans-serif",
-                fontSize: "9.5px",
-                fontWeight: 600,
-                lineHeight: 1,
-                color: "text.secondary",
-                mt: "3px",
-              }}
-            >
-              {row.record} · SG {row.sgLabel}
-            </Typography>
-          </Box>
-          <Typography
-            sx={{
-              fontFamily: "'Anton', sans-serif",
-              fontSize: "20px",
-              lineHeight: 1,
-              color: "text.primary",
-            }}
-          >
-            {row.p}
-          </Typography>
-        </Box>
-      ))}
-    </Box>
+              <Typography
+                component="span"
+                sx={{
+                  width: 24,
+                  fontSize: "0.875rem",
+                  color: "text.secondary",
+                }}
+              >
+                {`${index + 1}º`}
+              </Typography>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  component="span"
+                  noWrap
+                  sx={{
+                    display: "block",
+                    fontWeight: isPlaying ? 700 : 500,
+                    fontSize: "0.9375rem",
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {row.name}
+                </Typography>
+                <Typography
+                  component="span"
+                  sx={{
+                    display: "block",
+                    fontSize: "0.8125rem",
+                    lineHeight: 1.3,
+                    color: "text.secondary",
+                  }}
+                >
+                  {t("peladas.matches.team_record", {
+                    wins: row.wins,
+                    draws: row.draws,
+                    losses: row.losses,
+                    difference: difference > 0 ? `+${difference}` : difference,
+                    defaultValue:
+                      "{{wins}}V {{draws}}E {{losses}}D, saldo {{difference}}",
+                  })}
+                </Typography>
+              </Box>
+              <Typography
+                component="span"
+                sx={{
+                  fontWeight: 800,
+                  fontStretch: "75%",
+                  fontSize: "1.375rem",
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                {getStandingPoints(row)}
+              </Typography>
+            </Box>
+          );
+        })}
+      </Box>
+    </Section>
   );
 }
 
-type NextMatchCardProps = {
+interface NextMatchCardProps {
   nextMatch: Match | null;
   teamNameById: Record<string, string>;
-  isDesktop: boolean;
-};
+}
 
-export function NextMatchCard({
-  nextMatch,
-  teamNameById,
-  isDesktop,
-}: NextMatchCardProps) {
+export function NextMatchCard({ nextMatch, teamNameById }: NextMatchCardProps) {
   const { t } = useTranslation();
-
   if (!nextMatch) return null;
-  const homeName = teamNameById[nextMatch.home_team_id] || "TIME 3";
-  const awayName = teamNameById[nextMatch.away_team_id] || "TIME 4";
-
-  if (isDesktop) {
-    return (
-      <Box
-        sx={{
-          p: "12px 14px",
-          bgcolor: "background.paper",
-          border: (theme) => `1.5px solid ${theme.palette.divider}`,
-          borderRadius: "13px",
-        }}
-        data-testid="next-match-card"
-      >
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "9.5px",
-            lineHeight: 1,
-            letterSpacing: "0.14em",
-            color: "text.secondary",
-          }}
-        >
-          {t("peladas.dashboard.summary.next_up", "A SEGUIR")}
-        </Typography>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            mt: "8px",
-          }}
-        >
-          <Box
-            sx={{
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              bgcolor: "home.main",
-              border: "1px solid rgba(0,0,0,0.15)",
-              flexShrink: 0,
-            }}
-          />
-          <Typography
-            noWrap
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "13px",
-              lineHeight: 1,
-              color: "text.primary",
-            }}
-          >
-            {homeName.toUpperCase()}
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 700,
-              fontSize: "10px",
-              lineHeight: 1,
-              letterSpacing: "0.08em",
-              color: "text.secondary",
-            }}
-          >
-            LARANJA
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 600,
-              fontSize: "11px",
-              lineHeight: 1,
-              color: "text.secondary",
-            }}
-          >
-            vs
-          </Typography>
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            mt: "6px",
-          }}
-        >
-          <Box
-            sx={{
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              bgcolor: "away.main",
-              border: "1px solid rgba(0,0,0,0.15)",
-              flexShrink: 0,
-            }}
-          />
-          <Typography
-            noWrap
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 800,
-              fontSize: "13px",
-              lineHeight: 1,
-              color: "text.primary",
-            }}
-          >
-            {awayName.toUpperCase()}
-          </Typography>
-          <Typography
-            sx={{
-              fontFamily: "Archivo, sans-serif",
-              fontWeight: 700,
-              fontSize: "10px",
-              lineHeight: 1,
-              letterSpacing: "0.08em",
-              color: "text.secondary",
-            }}
-          >
-            AZUL
-          </Typography>
-        </Box>
-      </Box>
-    );
-  }
+  const nameOf = (teamId: string) =>
+    teamNameById[teamId] || t("peladas.matches.team_fallback");
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: "10px",
-        mt: 0,
-        mb: "8px",
-        p: "12px 14px",
-        bgcolor: "action.hover",
-        borderRadius: "13px",
-      }}
+    <Section
+      title={t("peladas.dashboard.summary.next_up")}
       data-testid="next-match-card"
     >
-      <Typography
-        sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "10px",
-          lineHeight: 1,
-          letterSpacing: "0.14em",
-          color: "text.secondary",
-        }}
-      >
-        {t("peladas.dashboard.summary.next_up", "A SEGUIR")}
+      <Typography sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+        {nameOf(nextMatch.home_team_id)}
+        <Box component="span" sx={{ color: "text.secondary", mx: 1 }}>
+          ×
+        </Box>
+        {nameOf(nextMatch.away_team_id)}
       </Typography>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: "7px",
-          flex: 1,
-          minWidth: 0,
-        }}
-      >
-        <Box
-          sx={{
-            width: 10,
-            height: 10,
-            borderRadius: "50%",
-            bgcolor: "home.main",
-            border: "1px solid rgba(0,0,0,0.15)",
-            flexShrink: 0,
-          }}
-        />
-        <Typography
-          noWrap
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "12.5px",
-            lineHeight: 1,
-            color: "text.primary",
-          }}
-        >
-          {homeName}
-        </Typography>
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 600,
-            fontSize: "11px",
-            lineHeight: 1,
-            color: "text.secondary",
-          }}
-        >
-          vs
-        </Typography>
-        <Box
-          sx={{
-            width: 10,
-            height: 10,
-            borderRadius: "50%",
-            bgcolor: "away.main",
-            border: "1px solid rgba(0,0,0,0.15)",
-            flexShrink: 0,
-          }}
-        />
-        <Typography
-          noWrap
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "12.5px",
-            lineHeight: 1,
-            color: "text.primary",
-          }}
-        >
-          {awayName}
-        </Typography>
-      </Box>
-    </Box>
+    </Section>
   );
 }
 
-type MatchSupportRowProps = {
+interface MatchSupportRowProps {
   match: Match;
   getPlayerName: (playerId: string) => string;
-  isDesktop: boolean;
   onNavigateToSupportTab?: () => void;
-};
-
-interface SupportPersonItemProps {
-  testId: string;
-  iconTestId: string;
-  title: string;
-  name: string | null;
-  unassignedLabel: string;
-  IconComponent: typeof VideocamOutlinedIcon;
-  iconSize: number;
-  fontSize: string;
-  gap: string;
-  truncateContainer?: boolean;
-}
-
-function SupportPersonItem({
-  testId,
-  iconTestId,
-  title,
-  name,
-  unassignedLabel,
-  IconComponent,
-  iconSize,
-  fontSize,
-  gap,
-  truncateContainer = false,
-}: SupportPersonItemProps) {
-  const color = name ? "text.primary" : "text.secondary";
-  return (
-    <Box
-      data-testid={testId}
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap,
-        minWidth: 0,
-        ...(truncateContainer ? { overflow: "hidden" } : {}),
-      }}
-    >
-      <Tooltip title={title}>
-        <IconComponent
-          data-testid={iconTestId}
-          aria-label={title}
-          sx={{ fontSize: iconSize, color, flexShrink: 0 }}
-        />
-      </Tooltip>
-      <Typography
-        noWrap
-        sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 600,
-          fontSize,
-          lineHeight: 1.2,
-          color,
-        }}
-      >
-        {name || unassignedLabel}
-      </Typography>
-    </Box>
-  );
 }
 
 export function MatchSupportRow({
   match,
   getPlayerName,
-  isDesktop,
   onNavigateToSupportTab,
 }: MatchSupportRowProps) {
   const { t } = useTranslation();
-
-  const cam = match.support_camera_player_id
-    ? getPlayerName(match.support_camera_player_id)
-    : null;
-  const stats = match.support_stats_player_id
-    ? getPlayerName(match.support_stats_player_id)
-    : null;
-  const unassigned = t(
-    "peladas.matches.support_lineup.unassigned",
-    "Não definido",
-  );
-  const camTitle = t("peladas.matches.support_lineup.camera_short", "Câmera");
-  const statsTitle = t("peladas.matches.support_lineup.stats_short", "Súmula");
-  const escalaLink = onNavigateToSupportTab && (
-    <Button
-      onClick={onNavigateToSupportTab}
-      data-testid="view-full-support-schedule"
-      sx={{
-        minWidth: 0,
-        p: 0,
-        fontFamily: "Archivo, sans-serif",
-        fontWeight: 700,
-        fontSize: "11.5px",
-        lineHeight: 1,
-        color: "primary.main",
-        "&:hover": { bgcolor: "transparent", textDecoration: "underline" },
-      }}
-    >
-      {t("peladas.support_lineup.view_escalation", "Escala")}
-    </Button>
-  );
-
-  if (isDesktop) {
-    return (
-      <Box
-        sx={{
-          p: "12px 14px",
-          bgcolor: "background.paper",
-          border: (theme) => `1.5px solid ${theme.palette.divider}`,
-          borderRadius: "13px",
-        }}
-        data-testid="active-match-support-lineup-card"
-      >
-        <Typography
-          sx={{
-            fontFamily: "Archivo, sans-serif",
-            fontWeight: 800,
-            fontSize: "9.5px",
-            lineHeight: 1,
-            letterSpacing: "0.14em",
-            color: "text.secondary",
-          }}
-        >
-          {t("peladas.dashboard.live_state.support_label", "SUPORTE")}
-        </Typography>
-        <Box
-          sx={{
-            mt: "7px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-          }}
-        >
-          <SupportPersonItem
-            testId="support-camera-person"
-            iconTestId="support-camera-icon"
-            title={camTitle}
-            name={cam}
-            unassignedLabel={unassigned}
-            IconComponent={VideocamOutlinedIcon}
-            iconSize={16}
-            fontSize="12px"
-            gap="7px"
-          />
-          <SupportPersonItem
-            testId="support-stats-person"
-            iconTestId="support-stats-icon"
-            title={statsTitle}
-            name={stats}
-            unassignedLabel={unassigned}
-            IconComponent={AssignmentOutlinedIcon}
-            iconSize={16}
-            fontSize="12px"
-            gap="7px"
-          />
-        </Box>
-      </Box>
-    );
-  }
+  const duties = [
+    {
+      key: "camera",
+      label: t("peladas.matches.support_lineup.camera_short"),
+      playerId: match.support_camera_player_id,
+      Icon: VideocamOutlinedIcon,
+    },
+    {
+      key: "stats",
+      label: t("peladas.matches.support_lineup.stats_short"),
+      playerId: match.support_stats_player_id,
+      Icon: AssignmentOutlinedIcon,
+    },
+  ];
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: "10px",
-        mt: 0,
-        mb: "12px",
-        p: "12px 14px",
-        bgcolor: "background.paper",
-        border: (theme) => `1.5px solid ${theme.palette.divider}`,
-        borderRadius: "13px",
-      }}
+    <Section
+      title={t("peladas.dashboard.live_state.support_label")}
       data-testid="active-match-support-lineup-card"
+      action={
+        onNavigateToSupportTab && (
+          <Button
+            variant="text"
+            size="small"
+            onClick={onNavigateToSupportTab}
+            data-testid="view-full-support-schedule"
+          >
+            {t("peladas.matches.support_lineup.view_full_schedule")}
+          </Button>
+        )
+      }
     >
-      <Typography
-        sx={{
-          fontFamily: "Archivo, sans-serif",
-          fontWeight: 800,
-          fontSize: "10px",
-          lineHeight: 1,
-          letterSpacing: "0.14em",
-          color: "text.secondary",
-          flexShrink: 0,
-        }}
-      >
-        {t("peladas.dashboard.live_state.support_label", "SUPORTE")}
-      </Typography>
-
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          flex: 1,
-          minWidth: 0,
-          overflow: "hidden",
-        }}
-      >
-        <SupportPersonItem
-          testId="support-camera-person"
-          iconTestId="support-camera-icon"
-          title={camTitle}
-          name={cam}
-          unassignedLabel={unassigned}
-          IconComponent={VideocamOutlinedIcon}
-          iconSize={15}
-          fontSize="11.5px"
-          gap="5px"
-          truncateContainer
-        />
-        <SupportPersonItem
-          testId="support-stats-person"
-          iconTestId="support-stats-icon"
-          title={statsTitle}
-          name={stats}
-          unassignedLabel={unassigned}
-          IconComponent={AssignmentOutlinedIcon}
-          iconSize={15}
-          fontSize="11.5px"
-          gap="5px"
-          truncateContainer
-        />
+      <Box component="dl" sx={{ m: 0, display: "grid", gap: 1 }}>
+        {duties.map(({ key, label, playerId, Icon }) => (
+          <Box
+            key={key}
+            data-testid={`support-${key}-person`}
+            sx={{ display: "flex", alignItems: "center", gap: 1.25 }}
+          >
+            <Icon
+              data-testid={`support-${key}-icon`}
+              sx={{ fontSize: 20, color: "text.secondary" }}
+            />
+            <Typography
+              component="dt"
+              sx={{ fontSize: "0.875rem", color: "text.secondary", width: 64 }}
+            >
+              {label}
+            </Typography>
+            <Typography
+              component="dd"
+              noWrap
+              sx={{
+                m: 0,
+                minWidth: 0,
+                fontSize: "0.9375rem",
+                fontWeight: playerId ? 600 : 400,
+                color: playerId ? "text.primary" : "text.secondary",
+              }}
+            >
+              {playerId
+                ? getPlayerName(playerId)
+                : t("peladas.matches.support_lineup.unassigned")}
+            </Typography>
+          </Box>
+        ))}
       </Box>
-
-      {escalaLink}
-    </Box>
+    </Section>
   );
 }

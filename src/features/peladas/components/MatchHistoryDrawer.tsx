@@ -44,7 +44,6 @@ export default function MatchHistoryDrawer({
         <Typography
           variant="h6"
           sx={{
-            fontFamily: "Archivo, sans-serif",
             fontWeight: "bold",
             mb: 3,
             px: 1,
@@ -84,13 +83,13 @@ export default function MatchHistoryDrawer({
                     borderRadius: 3,
                     border: "1px solid",
                     borderColor: isSelected ? "primary.main" : "divider",
-                    bgcolor: isSelected ? "primary.lighter" : "transparent",
+                    bgcolor: isSelected ? "action.selected" : "transparent",
                     flexDirection: "column",
                     alignItems: "stretch",
                     gap: 1,
                     p: 1.5,
                     "&:hover": {
-                      bgcolor: isSelected ? "primary.lighter" : "action.hover",
+                      bgcolor: isSelected ? "action.selected" : "action.hover",
                     },
                   }}
                   data-testid={`match-history-item-${m.sequence}`}
@@ -113,7 +112,7 @@ export default function MatchHistoryDrawer({
                         sx={{
                           width: 24,
                           height: 24,
-                          fontSize: "0.75rem",
+                          fontSize: "0.8125rem",
                           bgcolor: isSelected
                             ? "primary.main"
                             : "text.secondary",
@@ -126,13 +125,12 @@ export default function MatchHistoryDrawer({
                         variant="caption"
                         color={isSelected ? "primary.main" : "text.secondary"}
                         sx={{
-                          fontFamily: "Archivo, sans-serif",
                           fontWeight: "bold",
                         }}
                       >
                         {t("peladas.matches.match_label", {
                           seq: m.sequence,
-                        }).toUpperCase()}
+                        })}
                       </Typography>
                     </Stack>
                     <Chip
@@ -142,9 +140,8 @@ export default function MatchHistoryDrawer({
                       variant={status === "running" ? "filled" : "outlined"}
                       sx={{
                         height: 20,
-                        fontSize: "0.65rem",
+                        fontSize: "0.75rem",
                         fontWeight: "bold",
-                        textTransform: "uppercase",
                       }}
                     />
                   </Box>

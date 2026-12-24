@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import PlayerStatsPanel, { type PlayerStatRow } from "./PlayerStatsPanel";
 import { ThemeContextProvider } from "../../../app/providers/ThemeProvider";
@@ -7,6 +7,7 @@ import { ThemeContextProvider } from "../../../app/providers/ThemeProvider";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: { language: "pt-BR" },
   }),
 }));
 
@@ -60,7 +61,6 @@ describe("PlayerStatsPanel", () => {
         <PlayerStatsPanel
           playerStats={mockStats}
           onToggleSort={onToggleSort}
-          showHighlights={true}
           {...props}
         />
       </ThemeContextProvider>,
@@ -68,7 +68,7 @@ describe("PlayerStatsPanel", () => {
   };
 
   it("renders player stats in the table", () => {
-    renderComponent({ showHighlights: false });
+    renderComponent();
 
     expect(screen.getByText("Alice")).toBeInTheDocument();
     expect(screen.getByText("Bob")).toBeInTheDocument();
@@ -80,31 +80,8 @@ describe("PlayerStatsPanel", () => {
     expect(screen.getAllByText("1").length).toBeGreaterThan(0); // Bob ownGoals
   });
 
-  it("renders highlight cards for top scorers and assists when there are non-zero stats", () => {
-    renderComponent({ showHighlights: true });
-
-    expect(
-      screen.getByText("peladas.dashboard.summary.highlights"),
-    ).toBeInTheDocument();
-
-    // Top scorer should have Alice and Bob (both have 3 goals)
-    // Bob should also be highlighted as top assists (5 assists)
-    expect(screen.getAllByText("5").length).toBeGreaterThan(0);
-  });
-
-  it("does not render summary highlights if goals and assists are all 0", () => {
-    const zeroStats = [
-      { playerId: "p1", name: "Alice", goals: 0, assists: 0, ownGoals: 0 },
-    ];
-    renderComponent({ playerStats: zeroStats, showHighlights: true });
-
-    expect(
-      screen.queryByText("peladas.dashboard.summary.highlights"),
-    ).not.toBeInTheDocument();
-  });
-
   it("triggers onToggleSort when goals or assists headers are clicked", () => {
-    renderComponent({ showHighlights: false });
+    renderComponent();
 
     const sortButtons = screen.getAllByTestId("SwapVertIcon");
     expect(sortButtons).toHaveLength(2);
@@ -118,42 +95,10 @@ describe("PlayerStatsPanel", () => {
     expect(onToggleSort).toHaveBeenCalledWith("assists");
   });
 
-  it("renders highlights cleanly for both scorers and assists without cutting off cards in compact/landscape layouts", () => {
-    const statsWithLongNames: PlayerStatRow[] = [
-      {
-        playerId: "p1",
-        userId: "u1",
-        name: "Felipe Bruce With Very Long Name That Might Overflow",
-        goals: 4,
-        assists: 1,
-        ownGoals: 0,
-        matchesPlayed: 4,
-      },
-      {
-        playerId: "p2",
-        userId: "u2",
-        name: "Igor Matos",
-        goals: 2,
-        assists: 3,
-        ownGoals: 0,
-        matchesPlayed: 4,
-      },
-    ];
+  it("adds up goals and assists of each player", () => {
+    renderComponent();
 
-    renderComponent({ playerStats: statsWithLongNames, showHighlights: true });
-
-    // Scorer title and player name
-    expect(screen.getAllByText("common.goals").length).toBeGreaterThan(0);
-    const scorerNames = screen.getAllByText(
-      "Felipe Bruce With Very Long Name That Might Overflow",
-    );
-    expect(scorerNames.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("4").length).toBeGreaterThan(0);
-
-    // Assists title and player name (which was previously cut off in tablet landscape)
-    expect(screen.getByText("common.assists")).toBeInTheDocument();
-    const assistNames = screen.getAllByText("Igor Matos");
-    expect(assistNames.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("3").length).toBeGreaterThan(0);
+    const bob = screen.getByText("Bob").closest("tr")!;
+    expect(within(bob).getByText("8")).toBeInTheDocument();
   });
 });
