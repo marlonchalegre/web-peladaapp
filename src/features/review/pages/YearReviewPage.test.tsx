@@ -15,9 +15,9 @@ vi.mock("../../../app/providers/AuthContext", () => ({
   useAuth: () => ({ user }),
 }));
 
-const open = () =>
+const open = (path = "/year-review/2026") =>
   render(
-    <MemoryRouter initialEntries={["/year-review/2026"]}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/year-review/:year" element={<YearReviewPage />} />
       </Routes>
@@ -51,5 +51,11 @@ describe("YearReviewPage", () => {
     (api.get as Mock).mockRejectedValue(new Error("offline"));
     open();
     expect(await screen.findByRole("link")).toHaveAttribute("href", "/home");
+  });
+
+  it("shows an error without calling the API for an invalid year", async () => {
+    open("/year-review/abc");
+    expect(await screen.findByRole("link")).toHaveAttribute("href", "/home");
+    expect(api.get).not.toHaveBeenCalled();
   });
 });

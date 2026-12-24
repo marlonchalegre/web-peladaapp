@@ -742,7 +742,7 @@ export type YearReview =
         goals_rank: number | null;
         assists_rank: number | null;
         group_goals: number;
-        goals_share: number;
+        goals_share: number | null;
         decisive_wins: number;
         best_night: {
           pelada_id: string;

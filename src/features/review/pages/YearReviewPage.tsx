@@ -52,6 +52,7 @@ export default function YearReviewPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const year = Number(useParams().year);
+  const validYear = Number.isInteger(year) && year > 0;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -63,8 +64,13 @@ export default function YearReviewPage() {
   const avatar = user?.avatar_filename;
 
   useEffect(() => {
+    if (!validYear) {
+      setFailed(true);
+      return;
+    }
     if (!userId) return;
     let active = true;
+    setFailed(false);
     const load = async () => {
       const [review, photo] = await Promise.all([
         endpoints.getYearReview(userId, year),
@@ -80,7 +86,7 @@ export default function YearReviewPage() {
     return () => {
       active = false;
     };
-  }, [userId, avatar, year]);
+  }, [userId, avatar, year, validYear]);
 
   const name = user?.name ?? "";
   const slides = useMemo(
