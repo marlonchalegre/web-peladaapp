@@ -1,16 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Stack,
-  Typography,
-  Alert,
-  Link as MLink,
-} from "@mui/material";
+import { TextField, Button, Typography, Alert } from "@mui/material";
 import { forgotPassword } from "../../../shared/api/client";
+import AuthShell from "../components/AuthShell";
+import AuthLink from "../components/AuthLink";
 import { useTranslation } from "react-i18next";
 import { useAuthRedirect } from "../hooks/useAuthRedirect";
 
@@ -40,93 +33,59 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flex: 1,
-        backgroundColor: "background.default",
-      }}
-    >
-      <Paper
-        sx={{ p: { xs: 3, sm: 4 }, maxWidth: 420, width: "100%", mx: 2 }}
-        elevation={3}
+  const backToLogin = (
+    <Typography>
+      <AuthLink
+        to={`/login${redirectQuery}`}
+        data-analytics-id="back-to-login-link"
       >
-        {success ? (
-          <Stack spacing={2}>
-            <Typography variant="h5" component="h1" align="center">
-              {t("auth.forgot_password.title")}
-            </Typography>
-            <Alert severity="success">
-              {t("auth.forgot_password.success")}
-            </Alert>
-            <Button variant="text" href={`/login${redirectQuery}`} fullWidth>
-              {t("auth.forgot_password.link.back_to_login")}
-            </Button>
-          </Stack>
-        ) : (
-          <form onSubmit={onSubmit}>
-            <Stack spacing={2}>
-              <Typography
-                variant="h5"
-                component="h1"
-                align="center"
-                gutterBottom
-              >
-                {t("auth.forgot_password.title")}
-              </Typography>
-              <Typography
-                variant="body2"
-                align="center"
-                sx={{
-                  color: "text.secondary",
-                }}
-              >
-                {t("auth.forgot_password.description")}
-              </Typography>
-              {error && <Alert severity="error">{error}</Alert>}
-              <TextField
-                id="email"
-                label={
-                  t("common.fields.username") + " / " + t("common.fields.email")
-                }
-                type="text"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                fullWidth
-                slotProps={{
-                  htmlInput: { "data-testid": "forgot-password-email" },
-                }}
-              />
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={loading}
-                size="large"
-                data-testid="forgot-password-submit"
-                data-analytics-id="forgot-password-submit-btn"
-              >
-                {loading
-                  ? t("auth.forgot_password.button.loading")
-                  : t("auth.forgot_password.button.submit")}
-              </Button>
-              <Typography variant="body2" align="center">
-                <MLink
-                  href={`/login${redirectQuery}`}
-                  underline="hover"
-                  data-analytics-id="back-to-login-link"
-                >
-                  {t("auth.forgot_password.link.back_to_login")}
-                </MLink>
-              </Typography>
-            </Stack>
-          </form>
-        )}
-      </Paper>
-    </Box>
+        {t("auth.forgot_password.link.back_to_login")}
+      </AuthLink>
+    </Typography>
+  );
+
+  if (success) {
+    return (
+      <AuthShell title={t("auth.forgot_password.title")}>
+        <Alert severity="success">{t("auth.forgot_password.success")}</Alert>
+        {backToLogin}
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell
+      title={t("auth.forgot_password.title")}
+      description={t("auth.forgot_password.description")}
+      error={error}
+      onSubmit={onSubmit}
+    >
+      <TextField
+        id="email"
+        label={t("auth.login.identifier")}
+        type="text"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        fullWidth
+        slotProps={{
+          htmlInput: { "data-testid": "forgot-password-email" },
+        }}
+      />
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={loading}
+        size="large"
+        data-testid="forgot-password-submit"
+        data-analytics-id="forgot-password-submit-btn"
+      >
+        {loading
+          ? t("auth.forgot_password.button.loading")
+          : t("auth.forgot_password.button.submit")}
+      </Button>
+      {backToLogin}
+    </AuthShell>
   );
 }
