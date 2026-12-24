@@ -183,6 +183,50 @@ describe("PeladaTimeline", () => {
     expect(screen.getByText(/common.assist: User One/)).toBeInTheDocument();
   });
 
+  it("lists a finished match without events and leaves out one not played", () => {
+    const match = (sequence: number, status: string) => ({
+      id: `m${sequence}`,
+      sequence,
+      status,
+      home_team_id: "t1",
+      away_team_id: "t2",
+      home_score: 0,
+      away_score: 0,
+    });
+    render(
+      <PeladaTimeline
+        events={
+          [
+            { id: "e1", event_type: "goal", player_id: "p1", match_id: "m2" },
+          ] as any[]
+        }
+        userIdToName={userIdToName}
+        orgPlayerIdToUserId={orgPlayerIdToUserId}
+        teamNameById={{ t1: "Time A", t2: "Time B" }}
+        matches={
+          [
+            match(1, "finished"),
+            match(2, "finished"),
+            match(3, "scheduled"),
+          ] as any[]
+        }
+      />,
+      {
+        wrapper: ({ children }) => (
+          <ThemeProvider theme={getTheme("light", "en")}>
+            {children}
+          </ThemeProvider>
+        ),
+      },
+    );
+    expect(
+      screen.getAllByText("peladas.timeline.match_and_length"),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByText("peladas.timeline.match_without_events"),
+    ).toHaveLength(1);
+  });
+
   it("copies the timeline to the clipboard in tabular format when the export button is clicked", async () => {
     const mockEvents = [
       {
