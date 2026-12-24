@@ -252,6 +252,13 @@ export function createApi(client: ApiClient) {
       client.post<Pelada>("/api/peladas", payload),
     updatePelada: (id: string, payload: Partial<Pelada>) =>
       client.put<Pelada>(`/api/peladas/${id}`, payload),
+    updatePeladaYoutubeVideo: (
+      id: string,
+      payload: {
+        youtube_video_url?: string | null;
+        video_offset_ms?: number | null;
+      },
+    ) => client.put<Pelada>(`/api/peladas/${id}/youtube-video`, payload),
     deletePelada: (id: string) => client.delete(`/api/peladas/${id}`),
     beginPelada: (
       id: string,

@@ -59,6 +59,7 @@ import EmptyState from "../../../shared/components/layout/EmptyState";
 import { calculateElapsedMs } from "../hooks/usePeladaTimer";
 import PrettyConfirmDialog from "../../../shared/components/PrettyConfirmDialog";
 import OfflineSyncManager from "../components/OfflineSyncManager";
+import YoutubeVideoSyncDialog from "../components/YoutubeVideoSyncDialog";
 
 const endpoints = createApi(api);
 
@@ -95,6 +96,7 @@ export default function PeladaMatchesPage() {
     null,
   );
   const [closePeladaConfirmOpen, setClosePeladaConfirmOpen] = useState(false);
+  const [youtubeDialogOpen, setYoutubeDialogOpen] = useState(false);
   const [shareMenuAnchor, setShareMenuAnchor] = useState<null | HTMLElement>(
     null,
   );
@@ -434,8 +436,11 @@ export default function PeladaMatchesPage() {
           lineupsByMatch={lineupsByMatch}
           teamPlayers={teamPlayers}
           isAdmin={isAdmin}
+          youtubeVideoId={pelada?.youtube_video_id}
+          videoOffsetMs={pelada?.video_offset_ms}
           onEditClick={(event) => setEditEventDialogOpen(event)}
           onDeleteClick={(event) => setDeleteEventConfirmOpen(event)}
+          onOpenYoutubeDialog={() => setYoutubeDialogOpen(true)}
         />
       </Box>
     ),
@@ -449,6 +454,8 @@ export default function PeladaMatchesPage() {
       lineupsByMatch,
       teamPlayers,
       isAdmin,
+      pelada?.youtube_video_id,
+      pelada?.video_offset_ms,
     ],
   );
 
@@ -995,6 +1002,29 @@ export default function PeladaMatchesPage() {
           orgPlayerIdToTeamId={orgPlayerIdToTeamId}
           matchEvents={matchEvents}
           attendance={attendance}
+        />
+      )}
+      {youtubeDialogOpen && (
+        <YoutubeVideoSyncDialog
+          open={youtubeDialogOpen}
+          onClose={() => setYoutubeDialogOpen(false)}
+          initialVideoId={pelada?.youtube_video_id}
+          initialOffsetMs={pelada?.video_offset_ms}
+          events={matchEvents}
+          getPlayerName={(playerId) => orgPlayerNameById[playerId] || playerId}
+          onSave={async (videoUrlOrId, offsetMs) => {
+            await endpoints.updatePeladaYoutubeVideo(peladaId, {
+              youtube_video_url: videoUrlOrId,
+              video_offset_ms: offsetMs,
+            });
+            await refreshStats();
+            setToast(
+              t(
+                "peladas.timeline.youtube.save_success",
+                "Vídeo do YouTube atualizado!",
+              ),
+            );
+          }}
         />
       )}
     </>

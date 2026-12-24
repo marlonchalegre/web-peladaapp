@@ -66,6 +66,7 @@ describe("GeneralSettingsSection", () => {
         priority_confirmation_limit_hours: 48,
         default_max_players: null,
         default_location: null,
+        youtube_channel_url: null,
       });
       expect(onUpdateSuccess).toHaveBeenCalled();
     });
@@ -94,6 +95,7 @@ describe("GeneralSettingsSection", () => {
         priority_confirmation_limit_hours: 24,
         default_max_players: 14,
         default_location: null,
+        youtube_channel_url: null,
       });
       expect(onUpdateSuccess).toHaveBeenCalled();
     });
@@ -126,6 +128,38 @@ describe("GeneralSettingsSection", () => {
         priority_confirmation_limit_hours: 24,
         default_max_players: null,
         default_location: "Arena Central · Quadra 1",
+        youtube_channel_url: null,
+      });
+      expect(onUpdateSuccess).toHaveBeenCalled();
+    });
+  });
+
+  it("submits updated youtube_channel_url", async () => {
+    mockUpdateOrganization.mockResolvedValue({});
+    const onUpdateSuccess = vi.fn();
+
+    render(
+      <GeneralSettingsSection
+        organization={mockOrganization}
+        onUpdateSuccess={onUpdateSuccess}
+      />,
+    );
+
+    const youtubeInput = screen.getByTestId("youtube-channel-input");
+    fireEvent.change(youtubeInput, {
+      target: { value: "https://www.youtube.com/@minhapelada" },
+    });
+
+    const saveBtn = screen.getByTestId("save-general-settings-btn");
+    fireEvent.click(saveBtn);
+
+    await waitFor(() => {
+      expect(mockUpdateOrganization).toHaveBeenCalledWith("org-123", {
+        name: "Test Org",
+        priority_confirmation_limit_hours: 24,
+        default_max_players: null,
+        default_location: null,
+        youtube_channel_url: "https://www.youtube.com/@minhapelada",
       });
       expect(onUpdateSuccess).toHaveBeenCalled();
     });

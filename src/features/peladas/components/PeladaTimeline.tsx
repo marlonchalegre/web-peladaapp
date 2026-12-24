@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import { Box, Button, IconButton, Tooltip, Typography } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import PlayCircleIcon from "@mui/icons-material/PlayCircle";
+import OndemandVideoIcon from "@mui/icons-material/OndemandVideo";
+import SyncIcon from "@mui/icons-material/Sync";
 import SportsSoccerIcon from "@mui/icons-material/SportsSoccer";
 import ErrorOutlinedIcon from "@mui/icons-material/ErrorOutlined";
 import StarsIcon from "@mui/icons-material/Stars";
@@ -18,7 +21,10 @@ import type {
   Match,
   MatchEventType,
 } from "../../../shared/api/endpoints";
-import { formatMs } from "../../../shared/utils/timeUtils";
+import {
+  buildYoutubeWatchUrl,
+  formatMs,
+} from "../../../shared/utils/timeUtils";
 import {
   getPlayerTeamInMatch,
   isAssistForGoal,
@@ -96,6 +102,18 @@ function groupMatchTimelineEvents(matchEvents: MatchEvent[]): GroupedEvent[] {
   return grouped.sort((a, b) => a.timeMs - b.timeMs);
 }
 
+function buildYoutubeTimestampUrl(
+  videoId: string,
+  sessionTimeMs: number,
+  videoOffsetMs?: number | null,
+): string {
+  const seconds = Math.max(
+    0,
+    Math.floor((sessionTimeMs + (videoOffsetMs ?? 0)) / 1000),
+  );
+  return buildYoutubeWatchUrl(videoId, seconds);
+}
+
 interface PeladaTimelineProps {
   events: MatchEvent[];
   userIdToName: Record<string, string>;
@@ -106,8 +124,11 @@ interface PeladaTimelineProps {
   lineupsByMatch?: Record<string, Record<string, { player_id: string }[]>>;
   teamPlayers?: Record<string, { player_id: string }[]>;
   isAdmin?: boolean;
+  youtubeVideoId?: string | null;
+  videoOffsetMs?: number | null;
   onEditClick?: (event: MatchEvent) => void;
   onDeleteClick?: (event: MatchEvent) => void;
+  onOpenYoutubeDialog?: () => void;
 }
 
 const EVENT_ICONS: Record<string, typeof SportsSoccerIcon> = {
@@ -127,6 +148,8 @@ interface TimelineRowProps {
   /** Side of the player's team; null when the match is unknown. */
   side: "home" | "away" | null;
   isAdmin: boolean;
+  youtubeVideoId?: string | null;
+  videoOffsetMs?: number | null;
   onEditClick?: (event: MatchEvent) => void;
   onDeleteClick?: (event: MatchEvent) => void;
   getPlayerName: (playerId: string) => string;
@@ -137,6 +160,8 @@ function TimelineRow({
   groupedEvent,
   side,
   isAdmin,
+  youtubeVideoId,
+  videoOffsetMs,
   onEditClick,
   onDeleteClick,
   getPlayerName,
@@ -225,22 +250,55 @@ function TimelineRow({
           </Typography>
         )}
       </Box>
-      {isAdmin && event && (
-        <Box sx={{ display: "flex", flexShrink: 0 }}>
-          <IconButton
-            onClick={() => onEditClick?.(event)}
-            aria-label={t("peladas.timeline.edit_named", { event: title })}
-            data-testid={`edit-event-${event.id}`}
-          >
-            <EditIcon sx={{ fontSize: 20 }} />
-          </IconButton>
-          <IconButton
-            onClick={() => onDeleteClick?.(event)}
-            aria-label={t("peladas.timeline.delete_named", { event: title })}
-            data-testid={`delete-event-${event.id}`}
-          >
-            <DeleteIcon sx={{ fontSize: 20 }} />
-          </IconButton>
+      {(youtubeVideoId || (isAdmin && event)) && (
+        <Box sx={{ display: "flex", flexShrink: 0, alignItems: "center" }}>
+          {youtubeVideoId && (
+            <Tooltip
+              title={t(
+                "peladas.timeline.youtube.watch_event",
+                "Assistir lance no YouTube",
+              )}
+            >
+              <IconButton
+                component="a"
+                href={buildYoutubeTimestampUrl(
+                  youtubeVideoId,
+                  groupedEvent.timeMs,
+                  videoOffsetMs,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t(
+                  "peladas.timeline.youtube.watch_event",
+                  "Assistir lance no YouTube",
+                )}
+                data-testid={`youtube-event-${groupedEvent.id}`}
+                color="error"
+              >
+                <PlayCircleIcon sx={{ fontSize: 22 }} />
+              </IconButton>
+            </Tooltip>
+          )}
+          {isAdmin && event && (
+            <>
+              <IconButton
+                onClick={() => onEditClick?.(event)}
+                aria-label={t("peladas.timeline.edit_named", { event: title })}
+                data-testid={`edit-event-${event.id}`}
+              >
+                <EditIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+              <IconButton
+                onClick={() => onDeleteClick?.(event)}
+                aria-label={t("peladas.timeline.delete_named", {
+                  event: title,
+                })}
+                data-testid={`delete-event-${event.id}`}
+              >
+                <DeleteIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+            </>
+          )}
         </Box>
       )}
     </Box>
@@ -257,8 +315,11 @@ export default function PeladaTimeline({
   lineupsByMatch,
   teamPlayers,
   isAdmin = false,
+  youtubeVideoId,
+  videoOffsetMs,
   onEditClick,
   onDeleteClick,
+  onOpenYoutubeDialog,
 }: PeladaTimelineProps) {
   const { t } = useTranslation();
   const [toast, setToast] = useState<string | null>(null);
@@ -406,7 +467,14 @@ export default function PeladaTimeline({
     p: 0,
     "& > li:first-of-type": { borderTop: 0 },
   } as const;
-  const rowProps = { isAdmin, onEditClick, onDeleteClick, getPlayerName };
+  const rowProps = {
+    isAdmin,
+    youtubeVideoId,
+    videoOffsetMs,
+    onEditClick,
+    onDeleteClick,
+    getPlayerName,
+  };
 
   return (
     <Box
@@ -419,7 +487,8 @@ export default function PeladaTimeline({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 2,
+          flexWrap: "wrap",
+          gap: 1.5,
         }}
       >
         <Typography sx={{ color: "text.secondary" }}>
@@ -427,15 +496,51 @@ export default function PeladaTimeline({
             count: events.length,
           })}
         </Typography>
-        <Button
-          variant="outlined"
-          color="inherit"
-          startIcon={<ContentCopyIcon />}
-          onClick={handleExportTimeline}
-          data-testid="export-tabular-button"
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            flexWrap: "wrap",
+          }}
         >
-          {t("peladas.timeline.export_tabular")}
-        </Button>
+          {youtubeVideoId && (
+            <Button
+              component="a"
+              href={buildYoutubeWatchUrl(youtubeVideoId)}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outlined"
+              color="error"
+              startIcon={<OndemandVideoIcon />}
+              data-testid="watch-pelada-youtube-button"
+            >
+              {t("peladas.timeline.youtube.watch_full", "Assistir Pelada")}
+            </Button>
+          )}
+          {isAdmin && onOpenYoutubeDialog && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<SyncIcon />}
+              onClick={onOpenYoutubeDialog}
+              data-testid="sync-youtube-button"
+            >
+              {youtubeVideoId
+                ? t("peladas.timeline.youtube.sync_button", "Sincronizar Vídeo")
+                : t("peladas.timeline.youtube.link_button", "Vincular Vídeo")}
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={<ContentCopyIcon />}
+            onClick={handleExportTimeline}
+            data-testid="export-tabular-button"
+          >
+            {t("peladas.timeline.export_tabular")}
+          </Button>
+        </Box>
       </Box>
 
       {!matches || matches.length === 0 ? (

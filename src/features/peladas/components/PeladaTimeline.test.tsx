@@ -363,4 +363,40 @@ describe("PeladaTimeline", () => {
     fireEvent.click(screen.getByTestId("delete-event-g1"));
     expect(onDeleteEvent).toHaveBeenCalledWith(mockEvents[0]);
   });
+
+  it("renders YouTube links for each event with applied videoOffsetMs", () => {
+    const mockEvents = [
+      {
+        id: "g1",
+        event_type: "goal",
+        player_id: "p1",
+        session_time_ms: 90000,
+        match_time_ms: 90000,
+        match_id: "m1",
+      },
+    ] as any[];
+
+    render(
+      <PeladaTimeline
+        events={mockEvents}
+        userIdToName={userIdToName}
+        orgPlayerIdToUserId={orgPlayerIdToUserId}
+        teamNameById={{ t1: "Time A" }}
+        youtubeVideoId="abc12345678"
+        videoOffsetMs={30000}
+      />,
+    );
+
+    const watchFullBtn = screen.getByTestId("watch-pelada-youtube-button");
+    expect(watchFullBtn).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/watch?v=abc12345678",
+    );
+
+    const eventLink = screen.getByTestId("youtube-event-g1");
+    expect(eventLink).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/watch?v=abc12345678&t=120s",
+    );
+  });
 });

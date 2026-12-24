@@ -5,6 +5,8 @@ export interface Organization {
   priority_confirmation_limit_hours?: number | null;
   default_max_players?: number | null;
   default_location?: string | null;
+  youtube_channel_url?: string | null;
+  youtube_channel_id?: string | null;
   waha_api_url?: string | null;
   waha_instance?: string | null;
   waha_group_id?: string | null;
@@ -190,6 +192,8 @@ export interface Pelada {
   format_config?: PeladaFormatConfig | null;
   org_default_format?: PeladaFormat | null;
   org_default_format_config?: PeladaFormatConfig | null;
+  youtube_video_id?: string | null;
+  video_offset_ms?: number | null;
 }
 
 export interface PeladaHistoryUserLine {

@@ -13,6 +13,33 @@ export function formatMs(ms?: number | null): string {
   return `${pad(minutes)}:${pad(seconds)}`;
 }
 
+/** Parses "mm:ss" or "hh:mm:ss" into milliseconds, or null if invalid. */
+export function parseTimestampToMs(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parts = trimmed.split(":").map((p) => Number(p));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) {
+    const [mins, secs] = parts;
+    return (mins * 60 + secs) * 1000;
+  }
+  if (parts.length === 3) {
+    const [hrs, mins, secs] = parts;
+    return (hrs * 3600 + mins * 60 + secs) * 1000;
+  }
+  return null;
+}
+
+/** Builds a YouTube watch URL, optionally seeking to a start offset in seconds. */
+export function buildYoutubeWatchUrl(
+  videoId: string,
+  startSeconds?: number,
+): string {
+  const base = `https://www.youtube.com/watch?v=${videoId}`;
+  if (startSeconds === undefined) return base;
+  return `${base}&t=${Math.max(0, Math.floor(startSeconds))}s`;
+}
+
 let serverTimeOffsetMs = 0;
 let hasSyncedServerTime = false;
 

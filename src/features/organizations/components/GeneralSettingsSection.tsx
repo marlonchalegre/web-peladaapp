@@ -39,6 +39,12 @@ export default function GeneralSettingsSection({
     organization.default_location != null ? organization.default_location : "",
   );
 
+  const [youtubeChannelUrl, setYoutubeChannelUrl] = useState<string>(
+    organization.youtube_channel_url != null
+      ? organization.youtube_channel_url
+      : "",
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSuccess(false);
@@ -57,14 +63,19 @@ export default function GeneralSettingsSection({
     const parsedLocation =
       defaultLocation.trim() === "" ? null : defaultLocation.trim();
 
+    const parsedYoutubeChannel =
+      youtubeChannelUrl.trim() === "" ? null : youtubeChannelUrl.trim();
+
     const currentValue = organization.priority_confirmation_limit_hours ?? null;
     const currentMax = organization.default_max_players ?? null;
     const currentLocation = organization.default_location ?? null;
+    const currentYoutubeChannel = organization.youtube_channel_url ?? null;
 
     if (
       parsedValue === currentValue &&
       parsedMaxPlayers === currentMax &&
-      parsedLocation === currentLocation
+      parsedLocation === currentLocation &&
+      parsedYoutubeChannel === currentYoutubeChannel
     ) {
       setSuccess(true);
       return;
@@ -77,6 +88,7 @@ export default function GeneralSettingsSection({
         priority_confirmation_limit_hours: parsedValue,
         default_max_players: parsedMaxPlayers,
         default_location: parsedLocation,
+        youtube_channel_url: parsedYoutubeChannel,
       });
 
       setSuccess(true);
@@ -193,6 +205,27 @@ export default function GeneralSettingsSection({
                 "Endereço ou arena padrão preenchido automaticamente ao criar novas peladas. Suporta busca via OpenStreetMap.",
               )}
               dataTestId="default-location-autocomplete"
+            />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <TextField
+              fullWidth
+              label={t(
+                "organizations.management.settings.youtube_channel",
+                "Canal do YouTube da Pelada",
+              )}
+              value={youtubeChannelUrl}
+              onChange={(e) => setYoutubeChannelUrl(e.target.value)}
+              placeholder="https://www.youtube.com/@suapelada"
+              slotProps={{
+                htmlInput: {
+                  "data-testid": "youtube-channel-input",
+                },
+              }}
+              helperText={t(
+                "organizations.management.settings.youtube_channel_help",
+                "URL do canal, @handle ou ID (UC...) usado para identificar vídeos das peladas automaticamente.",
+              )}
             />
           </Grid>
         </Grid>
