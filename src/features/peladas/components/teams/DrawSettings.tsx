@@ -2,6 +2,7 @@ import type { DragEvent } from "react";
 import {
   Box,
   Button,
+  Chip,
   FormControlLabel,
   IconButton,
   Radio,
@@ -153,6 +154,8 @@ function FixedGkSlot({ side, player, onDrop, onRemove }: FixedGkSlotProps) {
 export interface DrawSettingsProps {
   algorithm: DrawAlgorithm;
   onAlgorithmChange: (algorithm: DrawAlgorithm) => void;
+  favorDrought: boolean;
+  onFavorDroughtChange: (value: boolean) => void;
   useHistory: boolean;
   onUseHistoryChange: (value: boolean) => void;
   numTeams: number;
@@ -176,6 +179,8 @@ export interface DrawSettingsProps {
 export default function DrawSettings({
   algorithm,
   onAlgorithmChange,
+  favorDrought,
+  onFavorDroughtChange,
   useHistory,
   onUseHistoryChange,
   numTeams,
@@ -216,7 +221,20 @@ export default function DrawSettings({
             <FormControlLabel
               value={method.id}
               control={<Radio />}
-              label={method.name}
+              label={
+                <>
+                  {method.name}
+                  {method.id === "balanced" && (
+                    <Chip
+                      component="span"
+                      label={t("peladas.detail.draw.algorithm.balanced.tag")}
+                      color="primary"
+                      size="small"
+                      sx={{ ml: 1, height: 20, fontWeight: 700 }}
+                    />
+                  )}
+                </>
+              }
               sx={{
                 minHeight: 44,
                 width: 1,
@@ -237,6 +255,20 @@ export default function DrawSettings({
           </Box>
         ))}
       </RadioGroup>
+
+      {algorithm === "balanced" && (
+        <FormControlLabel
+          labelPlacement="start"
+          sx={switchRow}
+          control={
+            <Switch
+              checked={favorDrought}
+              onChange={(event) => onFavorDroughtChange(event.target.checked)}
+            />
+          }
+          label={t("peladas.teams.favor_drought")}
+        />
+      )}
 
       {algorithm !== "classic" && (
         <FormControlLabel

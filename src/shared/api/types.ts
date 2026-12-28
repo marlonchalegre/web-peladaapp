@@ -553,6 +553,7 @@ export const DRAW_ALGORITHMS = [
   "classic",
   "gemini",
   "gpt",
+  "balanced",
   "arrival_fifo",
   "arrival_first_balanced",
 ] as const;
@@ -596,7 +597,33 @@ interface DrawTeamBase {
   champion_pairs?: DrawPairEvidence[];
 }
 
+export interface TeamBalance {
+  grade: number;
+  attack: number;
+  defending: number;
+  velocity: number;
+}
+
+export interface SwapImpact {
+  team_id: string;
+  name: string;
+  before: TeamBalance;
+  after: TeamBalance;
+  changes: Record<keyof TeamBalance, "up" | "down" | "flat">;
+  weaknesses: (keyof TeamBalance)[];
+  extreme_attack: boolean;
+  overcorrection: boolean;
+  weakest_both: boolean;
+}
+
+export interface SwapPreview {
+  teams: SwapImpact[];
+  overall: "improved" | "worse" | "neutral";
+}
+
 export interface DrawTacticalTeam extends DrawTeamBase {
+  team_id?: string;
+  balance?: TeamBalance;
   total?: number;
   diff_to_squad_mean?: number;
   main_sector?: string;
@@ -623,6 +650,12 @@ export interface DrawChemistryTeam extends DrawTeamBase {
 export type DrawTeamReport = DrawTacticalTeam | DrawChemistryTeam;
 
 export interface DrawTacticalMetrics {
+  attack_gap?: number;
+  defending_gap?: number;
+  velocity_gap?: number;
+  recent_pairs?: number;
+  priority?: string[];
+  drought?: number;
   squad_mean?: number;
   team_mean_gap?: number;
   sector_gap?: number;
@@ -658,7 +691,7 @@ export interface DrawChemistryMetrics {
 }
 
 interface DrawJustificationBase {
-  benched: { name: string; grade: number }[];
+  benched: { name: string; grade: number | null }[];
   use_history: boolean;
   players_considered: number;
   source: "confirmed_attendance" | "board";
@@ -678,7 +711,7 @@ interface DrawJustificationBase {
 }
 
 export interface DrawTacticalJustification extends DrawJustificationBase {
-  algorithm: "gpt";
+  algorithm: "gpt" | "balanced";
   teams: DrawTacticalTeam[];
   metrics: DrawTacticalMetrics;
 }

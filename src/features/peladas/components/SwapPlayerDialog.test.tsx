@@ -4,6 +4,10 @@ import SwapPlayerDialog from "./SwapPlayerDialog";
 import { ThemeContextProvider } from "../../../app/providers/ThemeProvider";
 import type { Player, User } from "../../../shared/api/endpoints";
 
+import { api } from "../../../shared/api/client";
+
+vi.mock("../../../shared/api/client", () => ({ api: { post: vi.fn() } }));
+
 const mockUser = (id: number, name: string, position: string): User => ({
   id: String(id),
   name,
@@ -34,6 +38,9 @@ describe("SwapPlayerDialog", () => {
     render(
       <ThemeContextProvider>
         <SwapPlayerDialog
+          peladaId="night"
+          targetId="target"
+          sourceId={null}
           open={true}
           onClose={() => {}}
           incomingPlayer={incomingPlayer}
@@ -51,11 +58,37 @@ describe("SwapPlayerDialog", () => {
     expect(playerNames[2]).toContain("Striker One");
   });
 
-  it("calls onSwap with correct player ID when clicked", () => {
+  it("warns before confirming a swap and never swaps on a failed preview", async () => {
+    const stats = { grade: 8, attack: 0.4, defending: 3, velocity: 4 };
+    vi.mocked(api.post)
+      .mockRejectedValueOnce(new Error("stale"))
+      .mockResolvedValueOnce({
+        overall: "worse",
+        teams: [
+          {
+            team_id: "target",
+            name: "Team A",
+            before: stats,
+            after: { ...stats, attack: 0.2, defending: 2 },
+            changes: {
+              grade: "flat",
+              attack: "down",
+              defending: "down",
+              velocity: "flat",
+            },
+            weaknesses: ["attack", "defending"],
+            overcorrection: true,
+            weakest_both: true,
+          },
+        ],
+      });
     const onSwap = vi.fn();
     render(
       <ThemeContextProvider>
         <SwapPlayerDialog
+          peladaId="night"
+          targetId="target"
+          sourceId={null}
           open={true}
           onClose={() => {}}
           incomingPlayer={incomingPlayer}
@@ -67,6 +100,14 @@ describe("SwapPlayerDialog", () => {
     );
 
     fireEvent.click(screen.getByText("Defender One"));
+    await screen.findByText("peladas.dialog.swap.error");
+    expect(screen.queryByTestId("confirm-swap")).toBeNull();
+    fireEvent.click(screen.getByText("common.back"));
+    fireEvent.click(screen.getByText("Defender One"));
+    await screen.findByText("peladas.dialog.swap.warning");
+    expect(screen.getByText("peladas.dialog.swap.worse")).toBeVisible();
+    expect(onSwap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("confirm-swap"));
     expect(onSwap).toHaveBeenCalledWith("1");
   });
 
@@ -75,6 +116,9 @@ describe("SwapPlayerDialog", () => {
     render(
       <ThemeContextProvider>
         <SwapPlayerDialog
+          peladaId="night"
+          targetId="target"
+          sourceId={null}
           open={true}
           onClose={onClose}
           incomingPlayer={incomingPlayer}

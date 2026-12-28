@@ -36,6 +36,7 @@ declare module "@mui/material/styles" {
     glass: string;
   }
   interface Palette {
+    decline: string;
     home: Palette["primary"] & { subtleBg: string; subtleText: string };
     away: Palette["primary"] & { subtleBg: string; subtleText: string };
     pitch: Palette["primary"] & { subtle: string };
@@ -146,6 +147,7 @@ declare module "@mui/material/styles" {
     };
   }
   interface PaletteOptions {
+    decline?: string;
     home?: PaletteOptions["primary"] & {
       subtleBg?: string;
       subtleText?: string;
@@ -251,6 +253,7 @@ const CHALK = "#f6f4ee";
  * resulting theme tokens and never branch on `palette.mode`.
  */
 const light = {
+  decline: "#b42332",
   green: { main: "#146b3a", dark: "#0f5c33", light: "#dcefe3", on: "#ffffff" },
   greenText: "#0f5c33",
   terracotta: {
@@ -304,6 +307,7 @@ const light = {
 };
 
 const dark: typeof light = {
+  decline: "#ff929c",
   green: { main: "#7fcb9d", dark: "#5fb382", light: "#1e3b2b", on: "#0d2e1d" },
   greenText: "#9ed9b5",
   terracotta: {
@@ -429,6 +433,7 @@ export const getTheme = (mode: PaletteMode, language = "pt-BR") => {
     {
       palette: {
         mode,
+        decline: c.decline,
         primary: {
           main: c.green.main,
           dark: c.green.dark,

@@ -475,9 +475,29 @@ describe("PeladaDetailPage", () => {
     await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
     expect(screen.getByText("Player 1")).toBeInTheDocument();
 
+    (api.post as Mock).mockResolvedValueOnce({
+      overall: "neutral",
+      teams: [
+        {
+          team_id: "1",
+          name: "A",
+          before: { grade: 8, attack: 0, defending: 0, velocity: 0 },
+          after: { grade: 7, attack: 0, defending: 0, velocity: 0 },
+          changes: {
+            grade: "down",
+            attack: "flat",
+            defending: "flat",
+            velocity: "flat",
+          },
+          weaknesses: [],
+        },
+      ],
+    });
     // Select Player 1 to be replaced
     await user.click(screen.getByText("Player 1"));
 
+    expect(api.delete).not.toHaveBeenCalled();
+    await user.click(await screen.findByTestId("confirm-swap"));
     // Confirm that api endpoints were called:
     // 1. remove player 1 ("10") from team 1 ("1")
     // 2. add player 2 ("11") to team 1 ("1")

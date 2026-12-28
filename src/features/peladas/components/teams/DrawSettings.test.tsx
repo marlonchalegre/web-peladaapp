@@ -7,6 +7,8 @@ describe("DrawSettings", () => {
   const makeProps = () => ({
     algorithm: "classic" as const,
     onAlgorithmChange: vi.fn(),
+    favorDrought: false,
+    onFavorDroughtChange: vi.fn(),
     useHistory: false,
     onUseHistoryChange: vi.fn(),
     numTeams: 3,
@@ -24,6 +26,22 @@ describe("DrawSettings", () => {
     onDraw: vi.fn(),
     onOpenArrivalOrder: vi.fn(),
     onOpenCaptainDraft: vi.fn(),
+  });
+
+  it("marks only the performance draw as beta before selection", () => {
+    render(<DrawSettings {...makeProps()} />);
+    expect(screen.getByTestId("algo-balanced")).toContainElement(
+      screen.getByText("peladas.detail.draw.algorithm.balanced.tag"),
+    );
+  });
+
+  it("offers the drought tie-break only for the performance draw", () => {
+    const props = makeProps();
+    const { rerender } = render(<DrawSettings {...props} />);
+    expect(screen.queryByText("peladas.teams.favor_drought")).toBeNull();
+    rerender(<DrawSettings {...props} algorithm="balanced" />);
+    fireEvent.click(screen.getByText("peladas.teams.favor_drought"));
+    expect(props.onFavorDroughtChange).toHaveBeenCalledWith(true);
   });
 
   it("increments and decrements team count and players per team", () => {

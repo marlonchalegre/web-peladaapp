@@ -153,7 +153,7 @@ export default function DrawJustificationDialog({
   const { algorithm, history, benched } = justification;
 
   const summaryMetrics: { label: string; value: ReactNode }[] =
-    justification.algorithm === "gpt"
+    justification.algorithm !== "gemini"
       ? [
           [
             "metric.squad_mean",
@@ -163,6 +163,22 @@ export default function DrawJustificationDialog({
             "metric.team_mean_gap",
             formatDecimal(justification.metrics.team_mean_gap, 3),
           ],
+          ...(justification.algorithm === "balanced"
+            ? [
+                [
+                  "metric.offense_gap",
+                  formatDecimal(justification.metrics.attack_gap, 3),
+                ],
+                [
+                  "metric.marking_gap",
+                  formatDecimal(justification.metrics.defending_gap, 2),
+                ],
+                [
+                  "metric.speed_gap",
+                  formatDecimal(justification.metrics.velocity_gap, 2),
+                ],
+              ]
+            : []),
           [
             "metric.sector_gap",
             formatDecimal(justification.metrics.sector_gap, 3),
@@ -276,7 +292,7 @@ export default function DrawJustificationDialog({
   );
 
   const renderTeam = (team: DrawTacticalTeam | DrawChemistryTeam) => {
-    const tactical = justification.algorithm === "gpt";
+    const tactical = justification.algorithm !== "gemini";
     const anchors = tactical ? (team as DrawTacticalTeam).anchors : undefined;
     const titlesTotal = tactical
       ? undefined
@@ -344,9 +360,19 @@ export default function DrawJustificationDialog({
               ))}
             </Box>
             <Divider />
-            {justification.algorithm === "gpt"
-              ? tacticalEvidence(team as DrawTacticalTeam)
-              : chemistryEvidence(team as DrawChemistryTeam)}
+            {"balance" in team && team.balance ? (
+              <Typography variant="body2">
+                {t("peladas.detail.draw_report.profile", {
+                  attack: formatDecimal(team.balance.attack, 3),
+                  defending: formatDecimal(team.balance.defending),
+                  velocity: formatDecimal(team.balance.velocity),
+                })}
+              </Typography>
+            ) : justification.algorithm === "gpt" ? (
+              tacticalEvidence(team as DrawTacticalTeam)
+            ) : (
+              chemistryEvidence(team as DrawChemistryTeam)
+            )}
           </Stack>
         </AccordionDetails>
       </Accordion>
@@ -378,9 +404,15 @@ export default function DrawJustificationDialog({
             size="small"
             variant="outlined"
             label={
-              history.enabled
-                ? t("peladas.detail.draw_report.history_on")
-                : t("peladas.detail.draw_report.history_off")
+              algorithm === "balanced"
+                ? t(
+                    history.enabled
+                      ? "peladas.detail.draw_report.recentOn"
+                      : "peladas.detail.draw_report.recentOff",
+                  )
+                : history.enabled
+                  ? t("peladas.detail.draw_report.history_on")
+                  : t("peladas.detail.draw_report.history_off")
             }
             sx={{ fontWeight: 700 }}
           />
@@ -407,6 +439,36 @@ export default function DrawJustificationDialog({
         </Stack>
 
         <Stack spacing={1}>
+          {justification.algorithm === "balanced" && (
+            <>
+              <Typography variant="body2">
+                {t("peladas.detail.draw_report.method", {
+                  limit: formatDecimal(justification.metrics.tolerance),
+                })}
+              </Typography>
+              {history.enabled && (
+                <Typography variant="body2">
+                  {t("peladas.detail.draw_report.recent", {
+                    pairs: justification.metrics.recent_pairs,
+                  })}
+                </Typography>
+              )}
+              {!!justification.metrics.priority?.length && (
+                <Typography variant="body2">
+                  {t("peladas.detail.draw_report.priority", {
+                    names: justification.metrics.priority.join(", "),
+                    nights: justification.metrics.drought,
+                  })}
+                </Typography>
+              )}
+              {(!justification.metrics.tolerance_respected ||
+                !justification.metrics.anchors_respected) && (
+                <Typography color="warning.main">
+                  {t("peladas.detail.draw_report.constraints")}
+                </Typography>
+              )}
+            </>
+          )}
           {justification.algorithm === "gpt" ? (
             <EvidenceList
               icon={<StarIcon fontSize="small" />}

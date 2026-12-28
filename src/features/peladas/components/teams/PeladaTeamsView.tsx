@@ -84,6 +84,7 @@ export interface PeladaTeamsViewProps {
   onRandomizeTeams: (options: {
     algorithm: DrawAlgorithm;
     useHistory: boolean;
+    favorDrought?: boolean;
   }) => void;
   onUpdatePlayersPerTeam: (count: number) => void;
   onUpdateNumTeams: (count: number) => void;
@@ -144,7 +145,8 @@ export default function PeladaTeamsView({
   const { t } = useTranslation();
   const isPhone = useMediaQuery(useTheme().breakpoints.down("md"));
   const [algorithm, setAlgorithm] = useState<DrawAlgorithm>("classic");
-  const [useHistory, setUseHistory] = useState(true);
+  const [favorDrought, setFavorDrought] = useState(false);
+  const [useHistory, setUseHistory] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuTarget, setMenuTarget] = useState<MenuTarget | null>(null);
   const [teamToDelete, setTeamToDelete] = useState<Team | null>(null);
@@ -222,6 +224,7 @@ export default function PeladaTeamsView({
     setSettingsOpen(false);
     onRandomizeTeams({
       algorithm,
+      ...(algorithm === "balanced" && { favorDrought }),
       useHistory: algorithm !== "classic" && useHistory,
     });
   };
@@ -299,6 +302,8 @@ export default function PeladaTeamsView({
           <DrawSettings
             algorithm={algorithm}
             onAlgorithmChange={setAlgorithm}
+            favorDrought={favorDrought}
+            onFavorDroughtChange={setFavorDrought}
             useHistory={useHistory}
             onUseHistoryChange={setUseHistory}
             numTeams={numTeams}

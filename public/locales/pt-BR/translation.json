@@ -1091,6 +1091,13 @@
         }
       },
       "draw_report": {
+        "profile": "Ataque {{attack}} · Marcação {{defending}} · Velocidade {{velocity}}",
+        "method": "A diferença de nota entre os times só sofre penalidade acima de {{limit}}. O ataque combina gols e assistências por jogo com dez jogos na média do grupo. Habilidades ausentes usam a média dos avaliados. Zero pode indicar falta de dados.",
+        "recentOn": "Evitar duplas recentes",
+        "recentOff": "Permitir duplas recentes",
+        "recent": "{{pairs}} duplas já jogaram juntas nas últimas três peladas.",
+        "priority": "Desempate por seca de {{nights}} peladas sem título para {{names}}.",
+        "constraints": "Não foi possível conciliar uma referência por time e a faixa de nota.",
         "title": "Justificativas do sorteio",
         "history_on": "Histórico ativo",
         "history_off": "Sem histórico",
@@ -1119,6 +1126,8 @@
           "short_history": "Máx. poucas noites/time",
           "overall_gap": "Dif. geral",
           "defense_gap": "Dif. defesa",
+          "marking_gap": "Dif. marcação",
+          "speed_gap": "Dif. velocidade",
           "offense_gap": "Dif. ataque",
           "overall": "Geral",
           "defense": "Defesa",
@@ -1142,6 +1151,11 @@
             "tag": "Equilíbrio tático",
             "description": "Põe uma referência em cada time, nivela o meio-campo e distribui quem joga pouco."
           },
+          "balanced": {
+            "name": "Equilíbrio por desempenho",
+            "tag": "Beta",
+            "description": "Equilibra o ataque pelo histórico de gols e assistências, distribui marcação e velocidade e evita concentrar referências e novatos."
+          },
           "arrival_fifo": {
             "name": "Ordem de chegada",
             "tag": "Nativo",
@@ -1157,6 +1171,28 @@
     },
     "dialog": {
       "swap": {
+        "attack": "Ataque",
+        "defending": "Marcação",
+        "velocity": "Velocidade",
+        "grade": "Nota média",
+        "preview": "Impacto da troca",
+        "before": "Antes",
+        "after": "Depois",
+        "delta": "Variação",
+        "up": "Melhora de {{delta}}",
+        "down": "Queda de {{delta}}",
+        "flat": "Sem mudança relevante",
+        "improved": "A troca melhora o equilíbrio geral entre os times.",
+        "worse": "Desequilíbrio. A troca aumenta a diferença geral entre os times.",
+        "neutral": "O equilíbrio geral muda pouco com esta troca.",
+        "attention": "Atenção. O time fica bem abaixo da média dos demais em {{metrics}}.",
+        "multiple": "Possível excesso de correção. O time perde força e fica bem abaixo dos demais em {{metrics}}.",
+        "extreme": "Possível excesso de correção. O ataque cai para pelo menos 0,08 abaixo da média dos outros times.",
+        "hint": "↑ Melhora · ↓ Piora · ≈ Variação pequena ou nula. O ataque estima gols e assistências por jogador e partida. Zero pode indicar falta de dados.",
+        "confirm": "Confirmar troca",
+        "error": "Não foi possível conferir os times. Volte e tente de novo ou atualize a página.",
+        "warning": "Possível excesso de correção. O time perde ataque e marcação e fica com as menores médias nos dois.",
+        "cumulative": "Possível excesso de correção. Desde o sorteio, o time caiu para as menores médias de ataque e marcação.",
         "title": "Substituir jogador",
         "description": "{{incomingPlayer}} irá substituir qual jogador no {{teamName}}?"
       }
@@ -1436,6 +1472,7 @@
       "increase": "Aumentar {{label}}",
       "gk_empty": "Escolha pelas setas do jogador",
       "gk_remove": "Tirar {{name}} do gol",
+      "favor_drought": "Em caso de equilíbrio, favorecer quem está há mais peladas sem título",
       "avoid_repeats": "Evitar times parecidos com os últimos",
       "players_per_team": "Jogadores por time",
       "fixed_gk_hint": "Ficam no gol a pelada toda e não entram no sorteio.",
