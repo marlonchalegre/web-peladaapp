@@ -34,6 +34,7 @@ describe("reportWebVitals", () => {
       rating: "good",
       entries: [],
       navigationType: "navigate",
+      navigationId: 1,
     });
     expect(logSpy).toHaveBeenCalledWith(
       "web_vitals",
@@ -48,6 +49,7 @@ describe("reportWebVitals", () => {
       rating: "needs-improvement",
       entries: [],
       navigationType: "navigate",
+      navigationId: 1,
     });
     expect(logSpy).toHaveBeenCalledWith(
       "web_vitals",
