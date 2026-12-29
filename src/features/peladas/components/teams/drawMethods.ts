@@ -14,6 +14,7 @@ export function getDrawMethods(t: TFunction): DrawMethod[] {
       "classic",
       "gemini",
       "gpt",
+      "balanced",
       "arrival_fifo",
       "arrival_first_balanced",
     ] as const

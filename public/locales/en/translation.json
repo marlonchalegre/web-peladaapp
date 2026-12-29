@@ -1091,6 +1091,13 @@
         }
       },
       "draw_report": {
+        "profile": "Attack {{attack}} · Marking {{defending}} · Speed {{velocity}}",
+        "method": "Rating gaps only count above {{limit}}. Attack combines goals and assists per game with ten games at the group average. Missing skills use the rated players’ average. Zero can indicate missing data.",
+        "recentOn": "Avoid recent pairs",
+        "recentOff": "Allow recent pairs",
+        "recent": "{{pairs}} pairs played together in the last three sessions.",
+        "priority": "Tie-break for {{names}} after {{nights}} sessions without a title.",
+        "constraints": "The draw could not meet both the rating tolerance and one top player per team.",
         "title": "Draw justifications",
         "history_on": "History on",
         "history_off": "No history",
@@ -1119,6 +1126,8 @@
           "short_history": "Max few-nights/team",
           "overall_gap": "Overall gap",
           "defense_gap": "Defense gap",
+          "marking_gap": "Marking gap",
+          "speed_gap": "Speed gap",
           "offense_gap": "Attack gap",
           "overall": "Overall",
           "defense": "Defense",
@@ -1142,6 +1151,11 @@
             "tag": "Tactical balance",
             "description": "Puts one leader in each team, levels the midfield and spreads out occasional players."
           },
+          "balanced": {
+            "name": "Performance balance",
+            "tag": "Beta",
+            "description": "Balances attack using goals and assists, distributes marking and speed, and spreads top-rated players and newcomers."
+          },
           "arrival_fifo": {
             "name": "Arrival order",
             "tag": "Built in",
@@ -1157,6 +1171,28 @@
     },
     "dialog": {
       "swap": {
+        "attack": "Attack",
+        "defending": "Marking",
+        "velocity": "Speed",
+        "grade": "Mean rating",
+        "preview": "Swap impact",
+        "before": "Before",
+        "after": "After",
+        "delta": "Change",
+        "up": "Increase of {{delta}}",
+        "down": "Decrease of {{delta}}",
+        "flat": "No meaningful change",
+        "improved": "This swap improves overall team balance.",
+        "worse": "Imbalance. This swap increases the overall gap between teams.",
+        "neutral": "This swap has little effect on overall balance.",
+        "attention": "Caution. This team falls well below the other teams’ average in {{metrics}}.",
+        "multiple": "Possible overcorrection. This team loses ground and falls well below the other teams in {{metrics}}.",
+        "extreme": "Possible overcorrection. Attack drops to at least 0.08 below the other teams’ average.",
+        "hint": "↑ Better · ↓ Worse · ≈ Little or no change. Attack estimates goals and assists per player per game. Zero may indicate missing data.",
+        "confirm": "Confirm swap",
+        "error": "Unable to check teams. Go back and try again or refresh the page.",
+        "warning": "Possible overcorrection. The team loses attack and marking and ranks last in both.",
+        "cumulative": "Possible overcorrection. Since the draw the team has dropped to last in both attack and marking.",
         "title": "Substitute player",
         "description": "{{incomingPlayer}} will replace which player in {{teamName}}?"
       }
@@ -1436,6 +1472,7 @@
       "increase": "Increase {{label}}",
       "gk_empty": "Pick from a player's arrows",
       "gk_remove": "Take {{name}} out of goal",
+      "favor_drought": "Break close ties in favor of players on the longest title drought",
       "avoid_repeats": "Avoid teams like the last ones",
       "players_per_team": "Players per team",
       "fixed_gk_hint": "They stay in goal all game and are left out of the draw.",

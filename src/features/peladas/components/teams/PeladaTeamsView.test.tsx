@@ -119,6 +119,29 @@ describe("PeladaTeamsView", () => {
     expect(props.onMoveToTeam).toHaveBeenCalledWith("b", "t1");
   });
 
+  it("only avoids recent pairings when the organizer opts in", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(
+      within(screen.getByTestId("algo-balanced")).getByRole("radio"),
+    );
+    const avoidRepeats = screen.getByRole("switch", {
+      name: "peladas.teams.avoid_repeats",
+    });
+    expect(avoidRepeats).not.toBeChecked();
+    const draw = screen.getByTestId("draw-again-button");
+    await user.click(draw);
+    expect(props.onRandomizeTeams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ algorithm: "balanced", useHistory: false }),
+    );
+
+    await user.click(avoidRepeats);
+    await user.click(draw);
+    expect(props.onRandomizeTeams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ algorithm: "balanced", useHistory: true }),
+    );
+  });
+
   it("creates a new team with a unique default name and draws teams", async () => {
     const user = userEvent.setup();
     show();

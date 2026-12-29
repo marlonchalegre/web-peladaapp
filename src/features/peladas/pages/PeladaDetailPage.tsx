@@ -445,18 +445,26 @@ export default function PeladaDetailPage() {
         severity="error"
       />
 
-      <SwapPlayerDialog
-        open={!!pendingSwap}
-        onClose={() => setPendingSwap(null)}
-        incomingPlayer={pendingSwap?.incomingPlayer || null}
-        targetTeamName={
-          teams.find((t) => t.id === pendingSwap?.targetTeamId)?.name || ""
-        }
-        targetTeamPlayers={
-          pendingSwap ? teamPlayers[pendingSwap.targetTeamId] || [] : []
-        }
-        onSwap={handlePerformSwap}
-      />
+      {pendingSwap && (
+        <SwapPlayerDialog
+          open
+          peladaId={peladaId}
+          targetId={pendingSwap.targetTeamId}
+          sourceId={pendingSwap.sourceTeamId}
+          initialTeams={
+            drawJustification?.algorithm === "balanced"
+              ? drawJustification.teams
+              : undefined
+          }
+          onClose={() => setPendingSwap(null)}
+          incomingPlayer={pendingSwap.incomingPlayer}
+          targetTeamName={
+            teams.find((t) => t.id === pendingSwap.targetTeamId)?.name || ""
+          }
+          targetTeamPlayers={teamPlayers[pendingSwap.targetTeamId] || []}
+          onSwap={handlePerformSwap}
+        />
+      )}
 
       <AddPlayersFromOrgDialog
         open={addPlayersDialogOpen}

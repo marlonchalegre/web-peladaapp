@@ -184,7 +184,7 @@ export default function DrawJustificationCard({
           <MetricStat
             label={t("peladas.draw.justification.gap_overall", "Gap geral")}
             value={
-              justification.algorithm === "gpt"
+              justification.algorithm !== "gemini"
                 ? formatDecimal(justification.metrics.team_mean_gap, 3)
                 : formatDecimal(justification.metrics.overall_gap, 3)
             }
@@ -204,6 +204,12 @@ export default function DrawJustificationCard({
                 value={formatDecimal(justification.metrics.offense_gap, 3)}
               />
             </>
+          )}
+          {justification.algorithm === "balanced" && (
+            <MetricStat
+              label={t("peladas.draw.justification.gap_attack")}
+              value={formatDecimal(justification.metrics.attack_gap, 3)}
+            />
           )}
           {justification.algorithm === "gpt" && (
             <MetricStat
@@ -229,15 +235,17 @@ export default function DrawJustificationCard({
 
         {justification && (
           <JustificationBullet>
-            {justification.algorithm === "gpt"
-              ? t(
-                  "peladas.draw.justification.rule_summary_gpt",
-                  "Sorteio por regras e restrições: notas e posições equilibradas sem concentração técnica.",
-                )
-              : t(
-                  "peladas.draw.justification.rule_summary_gemini",
-                  "Sorteio com equilíbrio tático: duplas campeãs separadas e entrosamento distribuído.",
-                )}
+            {justification.algorithm === "balanced"
+              ? t("peladas.detail.draw.algorithm.balanced.description")
+              : justification.algorithm === "gpt"
+                ? t(
+                    "peladas.draw.justification.rule_summary_gpt",
+                    "Sorteio por regras e restrições: notas e posições equilibradas sem concentração técnica.",
+                  )
+                : t(
+                    "peladas.draw.justification.rule_summary_gemini",
+                    "Sorteio com equilíbrio tático: duplas campeãs separadas e entrosamento distribuído.",
+                  )}
           </JustificationBullet>
         )}
 

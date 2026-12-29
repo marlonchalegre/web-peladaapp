@@ -390,6 +390,7 @@ export function usePeladaDetail(peladaId: string) {
       playerIds: string[],
       algorithm: DrawAlgorithm,
       useHistory: boolean,
+      favorDrought = false,
     ) => {
       if (!peladaId) return;
       const playersPerTeam = pelada?.players_per_team || 5;
@@ -402,6 +403,7 @@ export function usePeladaDetail(peladaId: string) {
           num_teams: numTeams,
           algorithm,
           use_history: useHistory,
+          ...(algorithm === "balanced" && { favor_drought: favorDrought }),
         },
       );
       updateDrawJustification(response?.justification ?? null);
@@ -418,6 +420,7 @@ export function usePeladaDetail(peladaId: string) {
   const handleRandomizeTeams = async (options: {
     algorithm: DrawAlgorithm;
     useHistory: boolean;
+    favorDrought?: boolean;
   }) => {
     if (!peladaId || processing) return;
     setProcessing(true);
@@ -432,6 +435,7 @@ export function usePeladaDetail(peladaId: string) {
         allPlayerIds,
         options.algorithm,
         options.useHistory,
+        options.favorDrought,
       );
       await fetchPeladaData();
     } catch (error: unknown) {
