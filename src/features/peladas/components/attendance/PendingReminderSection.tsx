@@ -38,7 +38,7 @@ export default function PendingReminderSection({
           day: "2-digit",
           month: "2-digit",
         }) ?? "",
-        t,
+        (key, options) => (options ? t(key, options) : t(key)),
       ),
     );
   };
