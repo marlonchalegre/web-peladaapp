@@ -7,6 +7,7 @@ import type {
   Pelada,
 } from "../../../shared/api/endpoints";
 import { getInitials as getSharedInitials } from "../../../shared/utils/initials";
+import { isMensalista as isSharedMensalista } from "../../../shared/utils/memberType";
 
 export const POSITION_ORDER: Record<string, number> = {
   goalkeeper: 0,
@@ -413,12 +414,7 @@ export function distinctById<T extends { id: string }>(
   });
 }
 
-/**
- * Checks whether a player member type is considered a monthly member (mensalista or mensalista_temporario).
- */
-export function isMensalista(memberType?: string | null): boolean {
-  return memberType === "mensalista" || memberType === "mensalista_temporario";
-}
+export const isMensalista = isSharedMensalista;
 
 /**
  * Formats a player's member type to a display label.

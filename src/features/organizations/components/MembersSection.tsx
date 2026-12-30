@@ -16,11 +16,23 @@ import SearchIcon from "@mui/icons-material/Search";
 import { useTranslation } from "react-i18next";
 import { type User, type Player } from "../../../shared/api/endpoints";
 import { SecureAvatar } from "../../../shared/components/SecureAvatar";
+import ChoiceBar, {
+  type Choice,
+} from "../../../shared/components/layout/ChoiceBar";
 import EmptyState from "../../../shared/components/layout/EmptyState";
 import Section from "../../../shared/components/layout/Section";
+import { normalizeMemberType } from "../../../shared/utils/memberType";
 
 const MEMBER_TYPES = ["convidado", "diarista", "mensalista"] as const;
 const TEMPORARY_TYPES = ["mensalista_temporario", "diarista_temporario"];
+const MEMBER_TYPE_FILTERS = [
+  "all",
+  "mensalista",
+  "diarista",
+  "convidado",
+] as const;
+
+type MemberTypeFilter = (typeof MEMBER_TYPE_FILTERS)[number];
 
 interface MembersSectionProps {
   players: Player[];
@@ -53,15 +65,50 @@ export default function MembersSection({
 }: MembersSectionProps) {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
+  const [memberTypeFilter, setMemberTypeFilter] =
+    useState<MemberTypeFilter>("all");
+
+  const memberCounts = useMemo(() => {
+    const counts: Record<MemberTypeFilter, number> = {
+      all: players.length,
+      mensalista: 0,
+      diarista: 0,
+      convidado: 0,
+    };
+    for (const player of players) {
+      counts[normalizeMemberType(player.member_type)] += 1;
+    }
+    return counts;
+  }, [players]);
+
+  const filterOptions = useMemo<Choice<MemberTypeFilter>[]>(
+    () =>
+      MEMBER_TYPE_FILTERS.map((key) => ({
+        key,
+        label: t(`organizations.management.members.filters.${key}`, {
+          count: memberCounts[key],
+        }),
+        testId: `members-filter-${key}`,
+      })),
+    [t, memberCounts],
+  );
 
   const filteredPlayers = useMemo(() => {
+    if (memberTypeFilter === "all" && !searchTerm) return players;
+    const search = searchTerm.toLowerCase();
     return players.filter((player) => {
+      if (
+        memberTypeFilter !== "all" &&
+        normalizeMemberType(player.member_type) !== memberTypeFilter
+      ) {
+        return false;
+      }
+      if (!search) return true;
       const user = usersMap.get(player.user_id);
       const name = (user?.name || "").toLowerCase();
-      const search = searchTerm.toLowerCase();
       return name.includes(search);
     });
-  }, [players, usersMap, searchTerm]);
+  }, [players, usersMap, searchTerm, memberTypeFilter]);
 
   const paginatedPlayers = useMemo(() => {
     return filteredPlayers.slice(
@@ -112,7 +159,16 @@ export default function MembersSection({
         )
       }
     >
-      <Box sx={{ p: 2, borderBottom: "1px solid", borderColor: "divider" }}>
+      <Box
+        sx={{
+          p: 2,
+          borderBottom: "1px solid",
+          borderColor: "divider",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.5,
+        }}
+      >
         <TextField
           fullWidth
           size="small"
@@ -131,6 +187,16 @@ export default function MembersSection({
                 </InputAdornment>
               ),
             },
+          }}
+        />
+        <ChoiceBar
+          label={t("organizations.management.members.filter_label")}
+          options={filterOptions}
+          value={memberTypeFilter}
+          onChange={(next) => {
+            if (next === memberTypeFilter) return;
+            setMemberTypeFilter(next);
+            if (page !== 0) onPageChange(0);
           }}
         />
       </Box>

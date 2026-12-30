@@ -688,7 +688,14 @@
         "invite": "Invite",
         "remove": "Remove {{name}}",
         "type_of": "Type of {{name}}",
-        "empty": "No players found"
+        "empty": "No players found",
+        "filter_label": "Filter by member type",
+        "filters": {
+          "all": "All ({{count}})",
+          "mensalista": "Mensalistas ({{count}})",
+          "diarista": "Diaristas ({{count}})",
+          "convidado": "Guests ({{count}})"
+        }
       },
       "remove_member_title": "Remove member?",
       "revoke_invitation_title": "Revoke invitation?",
